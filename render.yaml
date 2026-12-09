@@ -1,4 +1,4 @@
-# Render.com blueprint (free plan). NOT tested by the author: follow the README and check with `npm run doctor -- --url https://YOUR-APP.onrender.com`
+# Render.com blueprint (free plan). After deploying, check it with `npm run doctor -- --url https://YOUR-APP.onrender.com`
 # Free plan notes: the server sleeps after ~15 minutes without visitors (first visit afterwards takes about a minute to wake up),
 # and its files are erased on restart - meetings only live while it is awake. Fine for trying it out.
 services:
@@ -6,6 +6,7 @@ services:
     name: talkworld-ai
     runtime: node
     plan: free
+    region: singapore   # closest to India; change to oregon / frankfurt / ohio / virginia if you prefer
     buildCommand: npm ci --omit=dev
     startCommand: node server/index.js
     healthCheckPath: /api/health

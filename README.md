@@ -3,6 +3,8 @@
 Free video meetings: meeting link + QR, camera/mic, screen share, chat, emojis, groups (breakout rooms), host controls, data saver, live captions, **Telugu / Hindi / English interface**, recording on your own device, and a **host-only meeting record (who joined, who chatted with whom)**.
 Works on phones first, then tablet and desktop.
 
+> 🌍 **Main feature (planned): AI Live Voice Translation** — live speech translation between languages. This is the next big step and is **not built yet** (see section 9).
+
 > **Honest status (చదవండి):** ✅ చేసినవి నిజంగా పనిచేస్తాయి & test చేశాను. ❌ **AI voice translation, accounts, cloud recording, admin panel — ఇంకా build చేయలేదు** (README చివర "Not built yet" చూడండి).
 
 ---

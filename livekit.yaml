@@ -1,0 +1,11 @@
+# Settings for YOUR OWN LiveKit server (used by docker-compose.yml --profile livekit).
+# The key/secret here must be the same as LIVEKIT_API_KEY / LIVEKIT_API_SECRET in .env
+port: 7880
+rtc:
+  tcp_port: 7881
+  port_range_start: 50000
+  port_range_end: 50100
+  # On a cloud server with a public IP, let LiveKit find it automatically:
+  use_external_ip: true
+keys:
+  devkey: change-me-to-a-long-random-text-at-least-32-characters

@@ -1,0 +1,11 @@
+{
+  "name": "TalkWorld AI",
+  "short_name": "TalkWorld",
+  "description": "One World. Every Language. One Voice. Free video meetings.",
+  "start_url": "/meet",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#060a18",
+  "theme_color": "#060a18",
+  "icons": [{ "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

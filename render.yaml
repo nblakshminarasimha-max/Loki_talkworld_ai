@@ -1,0 +1,20 @@
+# Render.com blueprint (free plan). NOT tested by the author: follow the README and check with `npm run doctor -- --url https://YOUR-APP.onrender.com`
+# Free plan notes: the server sleeps after ~15 minutes without visitors (first visit afterwards takes about a minute to wake up),
+# and its files are erased on restart - meetings only live while it is awake. Fine for trying it out.
+services:
+  - type: web
+    name: talkworld-ai
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: node server/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: APP_SECRET
+        generateValue: true
+      # Optional LiveKit Cloud (set these in the Render dashboard; see README):
+      # LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET

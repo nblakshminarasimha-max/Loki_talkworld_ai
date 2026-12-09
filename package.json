@@ -1,0 +1,35 @@
+{
+  "name": "talkworld-ai",
+  "version": "0.2.0",
+  "description": "TalkWorld AI - free multilingual video meetings. Works with LiveKit Cloud, self-hosted LiveKit, or direct peer-to-peer.",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test test/*.test.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "build:standalone": "node scripts/build-standalone.mjs",
+    "typecheck": "tsc -p jsconfig.json"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "express": "^5.3.0",
+    "livekit-client": "^2.26.2",
+    "livekit-server-sdk": "^2.20.1",
+    "qrcode-generator": "^2.0.4",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "@types/ws": "^8.18.2",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TalkWorld AI · One World. Every Language. One Voice.</title>
+<meta name="description" content="TalkWorld AI: video and audio meetings with consent-based AI voice translation, Help Me Understand, and low-data modes.">
+<meta name="theme-color" content="#0a0f1f">
+<link rel="stylesheet" href="/css/home.css">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+</head>
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="TalkWorld AI home">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <defs>
+          <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#3b82f6"/>
+            <stop offset=".55" stop-color="#8b5cf6"/>
+            <stop offset="1" stop-color="#22d3ee"/>
+          </linearGradient>
+        </defs>
+        <circle cx="24" cy="24" r="20" fill="none" stroke="url(#lg)" stroke-width="2.5"/>
+        <path d="M16 20v8M20 16v16M24 13v22M28 17v14M32 21v6" stroke="url(#lg)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="11" cy="13" r="2.2" fill="#22d3ee"/>
+        <circle cx="37" cy="13" r="2.2" fill="#22d3ee"/>
+        <circle cx="24" cy="39" r="2.2" fill="#22d3ee"/>
+      </svg>
+      <span>TalkWorld <span class="grad-text">AI</span></span>
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#live-meeting">Live Meetings</a></li>
+        <li><a href="#voice-translation">AI Voice Translation</a></li>
+        <li><a href="#help-me-understand">Help Me Understand</a></li>
+        <li class="langli"><span id="langslot"></span></li>
+        <li><a class="btn btn-primary nav-cta" href="/meet">🚀 Start a meeting</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- Hero with 3D globe -->
+  <div class="wrap hero">
+    <div class="globe-wrap" role="img" aria-label="Animated globe showing people and cities connected across the world">
+      <div class="globe-glow" aria-hidden="true"></div>
+      <canvas id="globe" aria-hidden="true"></canvas>
+    </div>
+    <div>
+      <span class="eyebrow">🌍 Free-first · Meetings are live</span>
+      <h1>One World. <span class="grad-text">Every Language.</span><br>One Voice.</h1>
+      <p class="lead">Video and audio meetings where each person speaks and hears in their own language. Translation is delivered as speech and subtitles, uses the speaker's voice only with explicit consent, and includes low-data modes for weak connections.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="/meet">🚀 Start a meeting</a>
+        <a class="btn btn-ghost" href="/meet">🔗 Join with a link or code</a>
+      </div>
+      <p class="notice">✅ Working now: video meetings with chat, emojis, groups and screen sharing. 🛠️ Not built yet: AI voice translation and AI explanations — they are the next step.</p>
+      <div class="chips" aria-label="Example languages">
+        <span class="chip">🇮🇳 Telugu</span>
+        <span class="chip">🇮🇳 Hindi</span>
+        <span class="chip">🇮🇳 Tamil</span>
+        <span class="chip">🇬🇧 English</span>
+        <span class="chip">🇪🇸 Spanish</span>
+        <span class="chip">🇫🇷 French</span>
+        <span class="chip">🇯🇵 Japanese</span>
+        <span class="chip">🇸🇦 Arabic</span>
+      </div>
+      <p class="notice">Languages people can pick as “I speak” today. Automatic translation between them is planned and depends on the speech and translation providers chosen.</p>
+    </div>
+  </div>
+
+  <!-- Section 1: Live Meetings -->
+  <section class="block" id="live-meeting" aria-labelledby="live-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="live-title">🎥 Live Meetings, Made Simple <span class="status ok">✅ Working now</span></h2>
+        <p>Start an instant meeting, join with a meeting ID or invitation link, or schedule one for later. Video, audio-only, screen sharing, chat, emoji reactions, groups and host controls live in one room.</p>
+      </div>
+      <div class="grid grid-2">
+        <div class="mock" aria-hidden="true">
+          <div class="tiles">
+            <div class="tile active">T<span class="tag">Host · Telugu</span></div>
+            <div class="tile">H<span class="tag">Guest · Hindi</span></div>
+            <div class="tile">E<span class="tag">Guest · English</span></div>
+            <div class="tile">Ta<span class="tag">Guest · Tamil</span></div>
+          </div>
+          <div class="controls">
+            <button class="ctl" type="button" tabindex="-1">Mic</button>
+            <button class="ctl" type="button" tabindex="-1">Camera</button>
+            <button class="ctl" type="button" tabindex="-1">Share</button>
+            <button class="ctl" type="button" tabindex="-1">Chat</button>
+            <button class="ctl end" type="button" tabindex="-1">Leave</button>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <h3>Everything for a smooth call</h3>
+            <p>Built for phones first, with desktop and tablet layouts that scale up.</p>
+            <ul class="check">
+              <li>🔗 Unique meeting link and code, QR code, WhatsApp / Telegram / email sharing</li>
+              <li>🚪 Waiting room, 🔒 password and meeting lock</li>
+              <li>🎤 Camera, microphone and 🖥️ screen-sharing controls</li>
+              <li>💬 Chat with private messages, 😀 emoji picker and floating reactions, ✋ raise hand</li>
+              <li>🧩 Group rooms (breakouts) with timer and announcements</li>
+              <li>👑 Host controls: mute, remove, end for everyone</li>
+              <li>📴 Audio-only and data-saver modes, 🔄 reconnects after brief network drops</li>
+            </ul>
+          </div>
+          <p class="caption">The picture on the left is an illustration. <a href="/meet">Open the real meeting room →</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: AI Voice Translation -->
+  <section class="block" id="voice-translation" aria-labelledby="voice-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="voice-title">🗣️ AI Voice Translation <span class="status next">🛠️ Next step — not built yet</span></h2>
+        <p>Speak in your own language. Each listener hears the translation in their chosen language and sees live subtitles. The speaker's voice is used only after explicit consent, and nobody's voice is cloned without permission.</p>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="wave" aria-hidden="true">
+            <span style="--d:0s;--h:55%"></span>
+            <span style="--d:.1s;--h:90%"></span>
+            <span style="--d:.2s;--h:45%"></span>
+            <span style="--d:.3s;--h:80%"></span>
+            <span style="--d:.4s;--h:60%"></span>
+            <span style="--d:.5s;--h:95%"></span>
+            <span style="--d:.15s;--h:50%"></span>
+            <span style="--d:.25s;--h:85%"></span>
+            <span style="--d:.35s;--h:40%"></span>
+            <span style="--d:.45s;--h:70%"></span>
+            <span style="--d:.05s;--h:65%"></span>
+            <span style="--d:.55s;--h:92%"></span>
+          </div>
+          <ol class="steps">
+            <li><div><b>Speak</b> in your own language.</div></li>
+            <li><div><b>Recognize</b> the speech and turn it into text.</div></li>
+            <li><div><b>Translate</b> the meaning for each listener.</div></li>
+            <li><div><b>Deliver</b> translated audio and subtitles.</div></li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>Consent first, speed you can check</h3>
+          <p>Voice identity is adapted only when the speaker has agreed. Translation delay is measured and shown in the app, so no speed is promised until it has been tested.</p>
+          <ul class="check">
+            <li>Explicit consent before any voice identity is used</li>
+            <li>Live subtitles alongside translated audio</li>
+            <li>Each participant picks their own receiving language</li>
+            <li>On-screen delay and quality indicators</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Help Me Understand -->
+  <section class="block" id="help-me-understand" aria-labelledby="help-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="help-title">🙋 Help Me Understand <span class="status part">✅ Quick signals · 🛠️ AI explanations next</span></h2>
+        <p>Missed something? In a meeting, open ⋯ More → “Help me understand” to quietly tell everyone what you need — “please repeat”, “slower”, “explain simply”. Automatic AI explanations of what was said are planned.</p>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Ask about what was just said</h3>
+          <p>Explain the last sentence, the last 30 seconds, or a selected part of the transcript. Difficult words, technical terms and idioms are explained in plain language.</p>
+          <div class="pills" aria-label="Help options">
+            <span class="pill">Explain last sentence</span>
+            <span class="pill">Explain last 30 seconds</span>
+            <span class="pill">Explain selected transcript</span>
+            <span class="pill">Simplify difficult words</span>
+            <span class="pill">Explain idioms</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="example">
+            <p class="label">Example of the planned AI explanation (illustrative only)</p>
+            <p class="quote">"We'll need to revisit the budget once the vendor confirms the revised timeline."</p>
+            <p class="label">Plain-language explanation</p>
+            <p>The team will check the money plan again after the supplier confirms the new dates.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>© 2026 TalkWorld AI · Meetings work today; AI translation is still to come.</p>
+    <nav aria-label="Legal">
+      <a href="/meet">Start a meeting</a> · <a href="#live-meeting">What works today</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="/js/i18n.js"></script>
+<script src="/js/home.js"></script>
+</body>
+</html>

@@ -91,7 +91,7 @@ export function createTranslator(tc, { fetchImpl = globalThis.fetch, now = Date.
   const timeoutMs = tc?.timeoutMs || 8000;
   const cache = new Map();
   const inflight = new Map();
-  const state = { day: dayKey(now()), used: 0, fails: 0, openUntil: 0, quotaUntil: 0, probe: null, calls: 0, cacheHits: 0 };
+  const state = { day: dayKey(now()), used: 0, fails: 0, openUntil: 0, quotaUntil: 0, probe: null, note: '', calls: 0, cacheHits: 0 };
 
   function rollDay() {
     const k = dayKey(now());
@@ -114,7 +114,13 @@ export function createTranslator(tc, { fetchImpl = globalThis.fetch, now = Date.
     try { return await res.json(); } catch { return null; }
   }
 
-  const quota = () => new TranslateError(429, 'quota', 'The free translation limit for today is used up. It resets later.', { retryAfter: secondsToUtcMidnight(now()) });
+  // Our own daily budget resets at UTC midnight. When the PROVIDER says "quota" (free tiers are often shared by IP address)
+  // we look again after 15 minutes instead of giving up for the whole day.
+  const quota = (own = false, note = '') => {
+    const e = new TranslateError(429, 'quota', 'The free translation limit for today is used up. It resets later.', { retryAfter: own ? secondsToUtcMidnight(now()) : Math.min(900, secondsToUtcMidnight(now())) });
+    if (note) e.note = String(note).replace(/\s+/g, ' ').slice(0, 160); // provider's own words, never user text; only shown by the status probe
+    return e;
+  };
   const upstreamBad = () => new TranslateError(502, 'upstream', 'The translation service gave an unexpected answer.');
 
   function statusError(res, body) {
@@ -139,7 +145,9 @@ export function createTranslator(tc, { fetchImpl = globalThis.fetch, now = Date.
       if (!b || typeof b !== 'object') throw res.ok ? upstreamBad() : statusError(res, b);
       const code = Number(b.responseStatus);
       const out = b.responseData?.translatedText;
-      if (b.quotaFinished === true || code === 429 || /MYMEMORY WARNING/i.test(String(out || '')) || /MYMEMORY WARNING/i.test(String(b.responseDetails || ''))) throw quota();
+      if (b.quotaFinished === true || code === 429 || /MYMEMORY WARNING/i.test(String(out || '')) || /MYMEMORY WARNING/i.test(String(b.responseDetails || ''))) {
+        throw quota(false, /MYMEMORY WARNING/i.test(String(out || '')) ? out : (b.responseDetails || `provider answered ${code || res.status}`));
+      }
       if (code === 403 || code === 400 || code === 404) throw new TranslateError(422, 'unsupported', 'This language pair is not supported by the translation service.');
       if (!res.ok || (Number.isFinite(code) && code !== 200) || typeof out !== 'string') throw upstreamBad();
       parts.push(decodeEntities(out));
@@ -201,7 +209,7 @@ export function createTranslator(tc, { fetchImpl = globalThis.fetch, now = Date.
     if (state.quotaUntil > t) throw new TranslateError(429, 'quota', 'The free translation limit for today is used up. It resets later.', { retryAfter: Math.max(60, Math.ceil((state.quotaUntil - t) / 1000)) });
     if (tc.dailyChars > 0 && state.used + text.length > tc.dailyChars) {
       state.quotaUntil = t + secondsToUtcMidnight(t) * 1000;
-      throw quota();
+      throw quota(true);
     }
     if (state.openUntil > t) throw new TranslateError(503, 'unavailable', 'Translation is paused for a moment because the service is not answering.', { retryAfter: Math.ceil((state.openUntil - t) / 1000) });
     state.calls += 1;
@@ -212,7 +220,8 @@ export function createTranslator(tc, { fetchImpl = globalThis.fetch, now = Date.
       return out;
     } catch (e) {
       if (e instanceof TranslateError && e.code === 'quota') {
-        state.quotaUntil = now() + secondsToUtcMidnight(now()) * 1000;
+        state.quotaUntil = now() + (e.extra?.retryAfter || secondsToUtcMidnight(now())) * 1000;
+        if (e.note) state.note = e.note;
       } else if (e instanceof TranslateError && (e.code === 'unavailable' || e.code === 'upstream')) {
         state.fails += 1;
         if (state.fails >= BREAKER_FAILS) { state.openUntil = now() + BREAKER_OPEN_MS; state.fails = 0; }
@@ -268,7 +277,7 @@ export function createTranslator(tc, { fetchImpl = globalThis.fetch, now = Date.
       usedToday: state.used,
       paused: state.quotaUntil > now() ? 'quota' : state.openUntil > now() ? 'errors' : null,
     };
-    if (includeProbe) s.probe = state.probe ? { ok: state.probe.ok, code: state.probe.code, at: state.probe.at } : null;
+    if (includeProbe) s.probe = state.probe ? { ok: state.probe.ok, code: state.probe.code, at: state.probe.at, ...(state.note && !state.probe.ok ? { note: state.note } : {}) } : null;
     return s;
   }
 

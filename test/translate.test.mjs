@@ -219,7 +219,7 @@ test('provider quota becomes a friendly 429 and later calls do not hit the provi
   const q = await x.tr({ text: 'second', from: 'en', to: 'te' });
   assert.equal(q.status, 429);
   assert.equal(q.body.error.code, 'quota');
-  assert.ok(q.body.error.retryAfter >= 60);
+  assert.ok(q.body.error.retryAfter >= 60 && q.body.error.retryAfter <= 900, 'a provider-side limit is looked at again within 15 minutes');
   assert.ok(Number(q.headers.get('retry-after')) >= 60);
   assert.doesNotMatch(JSON.stringify(q.body), /MYMEMORY WARNING/);
   const calls = x.up.calls.length;
@@ -364,6 +364,16 @@ test('status endpoint: numbers only; probe is cached and makes at most one provi
   const bad = await setup((b) => ({ LIBRETRANSLATE_URL: b }), () => [500, {}]);
   assert.equal((await bad.s.api('GET', '/api/translate/status?probe=1')).body.probe.ok, false);
   await bad.close();
+
+  // when the provider says its limit is reached, the probe shows the provider's own words (no user text) so the owner can see why
+  const lim = await setup((b) => ({ MYMEMORY_URL: b + '/get' }), () => [200, { responseData: { translatedText: 'MYMEMORY WARNING: YOU USED ALL AVAILABLE FREE TRANSLATIONS FOR TODAY. NEXT AVAILABLE IN 05 HOURS' }, responseStatus: 429, quotaFinished: true }]);
+  await lim.tr({ text: 'private words', from: 'en', to: 'te' });
+  const pr = (await lim.s.api('GET', '/api/translate/status?probe=1')).body;
+  assert.equal(pr.paused, 'quota');
+  assert.equal(pr.probe.ok, false);
+  assert.match(pr.probe.note, /MYMEMORY WARNING/);
+  assert.equal(JSON.stringify(pr).includes('private words'), false);
+  await lim.close();
 });
 
 test('translated or original text is never written to the console', async () => {

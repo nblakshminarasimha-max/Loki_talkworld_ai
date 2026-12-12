@@ -374,6 +374,13 @@ test('status endpoint: numbers only; probe is cached and makes at most one provi
   assert.match(pr.probe.note, /MYMEMORY WARNING/);
   assert.equal(JSON.stringify(pr).includes('private words'), false);
   await lim.close();
+
+  // a plain HTTP 429 from the provider is explained too
+  const http429 = await setup((b) => ({ LIBRETRANSLATE_URL: b }), () => [429, { error: 'Slowdown' }]);
+  const pr429 = (await http429.s.api('GET', '/api/translate/status?probe=1')).body;
+  assert.equal(pr429.probe.code, 'quota');
+  assert.match(pr429.probe.note, /HTTP 429/);
+  await http429.close();
 });
 
 test('translated or original text is never written to the console', async () => {

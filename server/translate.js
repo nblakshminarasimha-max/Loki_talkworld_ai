@@ -124,7 +124,7 @@ export function createTranslator(tc, { fetchImpl = globalThis.fetch, now = Date.
   const upstreamBad = () => new TranslateError(502, 'upstream', 'The translation service gave an unexpected answer.');
 
   function statusError(res, body) {
-    if (res.status === 429 || (res.status === 403 && /quota|limit/i.test(JSON.stringify(body || '')))) return quota();
+    if (res.status === 429 || (res.status === 403 && /quota|limit/i.test(JSON.stringify(body || '')))) return quota(false, `provider answered HTTP ${res.status}${body ? '' : ' (not JSON)'}`);
     if (res.status === 400 || res.status === 404 || res.status === 422) return new TranslateError(422, 'unsupported', 'This language pair is not supported by the translation service.');
     if (res.status === 401 || res.status === 403) return new TranslateError(503, 'unavailable', 'The translation service refused the request. Check the translation key on the server.');
     return new TranslateError(502, 'upstream', 'The translation service had a problem. Please try again.');

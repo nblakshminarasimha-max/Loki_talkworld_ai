@@ -78,6 +78,13 @@ test('provider choice is automatic, explicit when asked, and warns about missing
   const onlyKey = c({ AZURE_TRANSLATOR_KEY: 'k' });
   assert.equal(onlyKey.translate.provider, 'mymemory');
   assert.ok(onlyKey.warnings.some((w) => /AZURE_TRANSLATOR_REGION/.test(w)));
+  const cf = c({ CLOUDFLARE_ACCOUNT_ID: 'acc1', CLOUDFLARE_API_TOKEN: 'tok1' });
+  assert.equal(cf.translate.provider, 'cloudflare');
+  assert.equal(cf.translate.dailyChars, 40000);
+  assert.equal(c({ CLOUDFLARE_ACCOUNT_ID: 'acc1', CLOUDFLARE_API_TOKEN: 'tok1', AZURE_TRANSLATOR_KEY: 'k', AZURE_TRANSLATOR_REGION: 'r' }).translate.provider, 'azure', 'Azure is preferred when both are set');
+  const half = c({ CLOUDFLARE_ACCOUNT_ID: 'acc1' });
+  assert.equal(half.translate.provider, 'mymemory');
+  assert.ok(half.warnings.some((w) => /CLOUDFLARE_API_TOKEN/.test(w)));
   assert.equal(c({ LIBRETRANSLATE_URL: 'https://lt.example.org/' }).translate.libreUrl, 'https://lt.example.org');
   assert.equal(c({ LIBRETRANSLATE_URL: 'https://lt.example.org' }).translate.provider, 'libretranslate');
   assert.equal(c({ LIBRETRANSLATE_URL: 'https://lt.example.org' }).translate.dailyChars, 0);
@@ -276,6 +283,34 @@ test('Azure Translator request and response shape', async () => {
   assert.equal(x.up.calls[0].url.searchParams.get('api-version'), '3.0');
   assert.equal((await x.tr({ text: 'Nihao', from: 'zh', to: 'en' })).body.text, 'Z:zh-Hans>en:Nihao');
   assert.equal(JSON.stringify(r.body).includes('AZ-KEY-1'), false);
+  await x.close();
+});
+
+test('Cloudflare Workers AI request and response shape', async () => {
+  let mode = 'ok';
+  const x = await setup((b) => ({ CLOUDFLARE_AI_URL: b + '/client/v4', CLOUDFLARE_ACCOUNT_ID: 'ACC-1', CLOUDFLARE_API_TOKEN: 'CF-TOKEN-1' }),
+    (req, body) => {
+      if (mode === 'limit') return [429, { success: false, errors: [{ code: 4006, message: 'you have used up your daily free allocation of 10,000 neurons' }], messages: [], result: null }];
+      const j = JSON.parse(body);
+      return [200, { result: { translated_text: `C:${j.source_lang}>${j.target_lang}:${j.text}` }, success: true, errors: [], messages: [] }];
+    });
+  const r = await x.tr({ text: 'Thank you', from: 'en', to: 'te' });
+  assert.equal(r.body.provider, 'cloudflare');
+  assert.equal(r.body.text, 'C:en>te:Thank you');
+  const call = x.up.calls[0];
+  assert.equal(call.url.pathname, '/client/v4/accounts/ACC-1/ai/run/@cf/meta/m2m100-1.2b');
+  assert.equal(call.headers.authorization, 'Bearer CF-TOKEN-1');
+  assert.equal((await x.tr({ text: 'Magandang umaga', from: 'fil', to: 'en' })).body.text, 'C:tl>en:Magandang umaga');
+  const auto = await x.tr({ text: 'who knows', from: 'auto', to: 'en' });
+  assert.equal(auto.status, 422, 'this model cannot detect the source language');
+  assert.equal(auto.body.error.code, 'unsupported');
+  mode = 'limit';
+  const lim = await x.tr({ text: 'over the free allowance', from: 'en', to: 'te' });
+  assert.equal(lim.status, 429);
+  assert.equal(lim.body.error.code, 'quota');
+  const st = (await x.s.api('GET', '/api/translate/status?probe=1')).body;
+  assert.match(st.probe.note, /Cloudflare error 4006/);
+  assert.equal(JSON.stringify([r.body, lim.body, st]).includes('CF-TOKEN-1'), false);
   await x.close();
 });
 

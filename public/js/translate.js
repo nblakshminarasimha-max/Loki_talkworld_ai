@@ -92,7 +92,7 @@
   const Room = TW.Room;
   if (!Room) return; // (unit tests load only the part above)
 
-  const PROVIDER_NAMES = { mymemory: 'MyMemory (free)', google: 'Google Translate', azure: 'Microsoft Translator', libretranslate: 'LibreTranslate' };
+  const PROVIDER_NAMES = { mymemory: 'MyMemory (free)', google: 'Google Translate', azure: 'Microsoft Translator', cloudflare: 'Cloudflare Workers AI', libretranslate: 'LibreTranslate' };
   const ERR_TEXT = {
     quota: '🌐 Today’s free translation limit is used up. It resets later',
     rate_limited: '🌐 Too many translations at once. Please wait a moment',

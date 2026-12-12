@@ -5,7 +5,7 @@ import { cleanText } from './security.js';
  * and this module never logs the text or any key.
  *
  * Providers: mymemory (free, no key), google (Cloud Translation v2 key), azure (Translator v3 key + region),
- * libretranslate (any LibreTranslate URL, including one you host yourself).
+ * cloudflare (Workers AI m2m100, free daily allowance), libretranslate (any LibreTranslate URL, including one you host yourself).
  */
 
 const CACHE_MAX = 3000;
@@ -189,6 +189,32 @@ export function createTranslator(tc, { fetchImpl = globalThis.fetch, now = Date.
     return out;
   }
 
+  const CF_MODEL = '@cf/meta/m2m100-1.2b';
+  const cfCode = (c) => (c === 'fil' ? 'tl' : c);
+
+  async function viaCloudflare(text, from, to) {
+    // m2m100 needs to be told the source language; it cannot detect it.
+    if (from === 'auto') throw new TranslateError(422, 'unsupported', 'This translation service needs to know the speaker’s language.');
+    const url = `${tc.urls.cloudflare}/accounts/${encodeURIComponent(tc.cfAccount)}/ai/run/${CF_MODEL}`;
+    const res = await http(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${tc.cfToken}` },
+      body: JSON.stringify({ text, source_lang: cfCode(from), target_lang: cfCode(to) }),
+    });
+    const b = await json(res);
+    if (b && b.success === false) {
+      const first = Array.isArray(b.errors) ? b.errors[0] : null;
+      const msg = first ? `Cloudflare error ${first.code || ''}: ${String(first.message || '').slice(0, 100)}` : 'Cloudflare reported an error';
+      if (res.status === 429 || /4006|neuron|allocation|quota|limit/i.test(msg)) throw quota(false, msg);
+      if (!res.ok) throw statusError(res, b);
+      throw upstreamBad();
+    }
+    if (!res.ok) throw statusError(res, b);
+    const out = b?.result?.translated_text ?? b?.translated_text;
+    if (typeof out !== 'string') throw upstreamBad();
+    return out;
+  }
+
   async function viaLibre(text, from, to) {
     const body = { q: text, source: from, target: to, format: 'text' };
     if (tc.libreKey) body.api_key = tc.libreKey;
@@ -200,7 +226,7 @@ export function createTranslator(tc, { fetchImpl = globalThis.fetch, now = Date.
     return out;
   }
 
-  const providers = { mymemory: viaMyMemory, google: viaGoogle, azure: viaAzure, libretranslate: viaLibre };
+  const providers = { mymemory: viaMyMemory, google: viaGoogle, azure: viaAzure, cloudflare: viaCloudflare, libretranslate: viaLibre };
 
   /** One real call to the provider, with the daily budget, quota memory and circuit breaker around it. */
   async function upstream(text, from, to) {

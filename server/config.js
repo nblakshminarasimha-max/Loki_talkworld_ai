@@ -67,7 +67,7 @@ function parseTrustProxy(v) {
   return Number.isFinite(n) ? n : false;
 }
 
-const TRANSLATE_PROVIDERS = ['mymemory', 'google', 'azure', 'libretranslate', 'none'];
+const TRANSLATE_PROVIDERS = ['mymemory', 'google', 'azure', 'cloudflare', 'libretranslate', 'none'];
 
 /**
  * Live-translation settings. Free-first: with no keys at all it uses MyMemory (anonymous, small shared daily quota).
@@ -78,16 +78,20 @@ export function loadTranslateConfig(env, warnings = []) {
   const googleKey = t(env.GOOGLE_TRANSLATE_KEY);
   const azureKey = t(env.AZURE_TRANSLATOR_KEY);
   const azureRegion = t(env.AZURE_TRANSLATOR_REGION);
+  const cfAccount = t(env.CLOUDFLARE_ACCOUNT_ID);
+  const cfToken = t(env.CLOUDFLARE_API_TOKEN);
   const libreUrl = t(env.LIBRETRANSLATE_URL).replace(/\/+$/, '');
   const libreKey = t(env.LIBRETRANSLATE_KEY);
   const email = t(env.MYMEMORY_EMAIL);
   const have = {
     google: Boolean(googleKey),
     azure: Boolean(azureKey && azureRegion),
+    cloudflare: Boolean(cfAccount && cfToken),
     libretranslate: Boolean(libreUrl),
     mymemory: true,
   };
   if (azureKey && !azureRegion) warnings.push('AZURE_TRANSLATOR_KEY needs AZURE_TRANSLATOR_REGION too (for example centralindia). Azure translation was not used.');
+  if (Boolean(cfAccount) !== Boolean(cfToken)) warnings.push('Cloudflare translation needs both CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN. Cloudflare translation was not used.');
   const asked = t(env.TRANSLATE_PROVIDER || 'auto').toLowerCase();
   let provider;
   if (asked === 'none' || asked === 'off' || asked === 'false') provider = 'none';
@@ -98,22 +102,25 @@ export function loadTranslateConfig(env, warnings = []) {
         ? `TRANSLATE_PROVIDER=${asked} needs its key or URL. Picking another provider automatically.`
         : `TRANSLATE_PROVIDER=${asked} is not known (use auto, mymemory, google, azure, libretranslate or none). Picking one automatically.`);
     }
-    provider = have.google ? 'google' : have.azure ? 'azure' : have.libretranslate ? 'libretranslate' : 'mymemory';
+    provider = have.google ? 'google' : have.azure ? 'azure' : have.cloudflare ? 'cloudflare' : have.libretranslate ? 'libretranslate' : 'mymemory';
   }
   // Characters per day this server will send to the provider. Protects the free quota. 0 = no limit of our own.
-  const defaults = { mymemory: email ? 45000 : 4500, google: 15000, azure: 60000, libretranslate: 0, none: 0 };
+  const defaults = { mymemory: email ? 45000 : 4500, google: 15000, azure: 60000, cloudflare: 40000, libretranslate: 0, none: 0 };
   return {
     provider,
     enabled: provider !== 'none',
     googleKey,
     azureKey,
     azureRegion,
+    cfAccount,
+    cfToken,
     libreUrl,
     libreKey,
     email,
     urls: {
       mymemory: t(env.MYMEMORY_URL) || 'https://api.mymemory.translated.net/get',
       google: t(env.GOOGLE_TRANSLATE_URL) || 'https://translation.googleapis.com/language/translate/v2',
+      cloudflare: (t(env.CLOUDFLARE_AI_URL) || 'https://api.cloudflare.com/client/v4').replace(/\/+$/, ''),
       azure: (t(env.AZURE_TRANSLATOR_URL) || 'https://api.cognitive.microsofttranslator.com').replace(/\/+$/, ''),
     },
     dailyChars: int(env.TRANSLATE_DAILY_CHARS, defaults[provider], 0, 100_000_000),

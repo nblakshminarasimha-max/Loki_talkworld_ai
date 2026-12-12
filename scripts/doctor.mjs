@@ -104,7 +104,7 @@ if (!tr.enabled) {
   warn('Translation is switched off (TRANSLATE_PROVIDER=none)', 'Captions and chat will stay in the speaker\'s language.');
 } else if (tr.provider === 'mymemory') {
   warn('Translation uses MyMemory (free, no key). The daily limit is small (about ' + tr.dailyChars + ' characters per day on this server)',
-    'Fine for trying it out. For real meetings add a free Google Translate key (GOOGLE_TRANSLATE_KEY), a Microsoft Translator key (AZURE_TRANSLATOR_KEY + AZURE_TRANSLATOR_REGION), or set MYMEMORY_EMAIL to raise the MyMemory limit about 10 times.');
+    'Fine for trying it out. For real meetings add a free Google Translate key (GOOGLE_TRANSLATE_KEY), a Microsoft Translator key (AZURE_TRANSLATOR_KEY + AZURE_TRANSLATOR_REGION), Cloudflare Workers AI (CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN), or set MYMEMORY_EMAIL to raise the MyMemory limit about 10 times.');
 } else {
   good('Translation uses ' + tr.provider, tr.dailyChars ? 'This server sends at most ' + tr.dailyChars + ' characters per day to protect the free quota.' : 'No daily limit of its own.');
 }

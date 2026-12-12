@@ -7,10 +7,11 @@ import { RateLimiter } from './security.js';
 import { Hub } from './hub.js';
 import { DirectAdapter } from './adapters/direct.js';
 import { LiveKitAdapter } from './adapters/livekit.js';
+import { createTranslator } from './translate.js';
 import { createApp } from './app.js';
 
 /** Builds and starts the server. Used by `npm start` and by the tests. */
-export async function startServer(cfg = loadConfig(), { adapter: customAdapter = null, persist = true } = {}) {
+export async function startServer(cfg = loadConfig(), { adapter: customAdapter = null, persist = true, fetchImpl } = {}) {
   const store = new MeetingStore({ file: persist ? path.join(cfg.dataDir, 'meetings.json') : null, ttlMs: cfg.meetingTtlMs });
   store.load();
   const limiter = new RateLimiter();
@@ -25,7 +26,8 @@ export async function startServer(cfg = loadConfig(), { adapter: customAdapter =
     }
   }
 
-  const app = createApp({ cfg, store, adapter, limiter });
+  const translator = createTranslator(cfg.translate, fetchImpl ? { fetchImpl } : {});
+  const app = createApp({ cfg, store, adapter, limiter, translator });
   const server = http.createServer(app);
   server.requestTimeout = 30_000;
   server.headersTimeout = 20_000;
@@ -51,7 +53,7 @@ export async function startServer(cfg = loadConfig(), { adapter: customAdapter =
     });
   }
 
-  return { server, app, store, adapter, hub, cfg, port, close };
+  return { server, app, store, adapter, hub, translator, cfg, port, close };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -72,6 +74,9 @@ if (isMain) {
   if (cfg.mediaMode === 'direct') {
     console.log(`   Note:   direct mode suits up to ${cfg.meshMax} people. Add LiveKit for bigger meetings.`);
   }
+  console.log(cfg.translate.enabled
+    ? `   Translate: ${cfg.translate.provider}${cfg.translate.dailyChars ? ` (limit ${cfg.translate.dailyChars} characters per day)` : ''}`
+    : '   Translate: off');
   console.log('   Phones need HTTPS for camera/mic (use your deployed https:// link).\n');
   const stop = async () => {
     await s.close();

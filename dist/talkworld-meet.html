@@ -167,6 +167,10 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--muted); p
 .captions { position: absolute; z-index: 9; left: 50%; bottom: 10px; transform: translateX(-50%); width: min(92%, 720px); display: grid; gap: 4px; pointer-events: none; }
 .captions div { background: rgba(0, 0, 0, .72); padding: 6px 12px; border-radius: 10px; font-size: 16px; text-align: center; }
 .captions b { color: var(--accent2); font-size: 13px; margin-right: 6px; }
+.captions .cap-main { color: #fff; }
+.captions .cap-interim { opacity: .65; }
+.captions .cap-wait { opacity: .7; font-size: 12px; }
+.captions .cap-orig { display: block; opacity: .7; font-size: 12px; margin-top: 2px; }
 
 /* ---------- controls ---------- */
 .controls { display: flex; justify-content: flex-start; align-items: center; gap: 6px; padding: 8px 8px calc(var(--safe-b) + 10px); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
@@ -211,6 +215,12 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--muted); p
 .msg.dm { border: 1px dashed rgba(251, 191, 36, .6); }
 .msg .who { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 2px; display: flex; gap: 8px; }
 .msg.sys { background: transparent; color: var(--muted); font-size: 13px; text-align: center; justify-self: center; padding: 2px 8px; }
+.msg-tr { margin-top: 6px; padding: 6px 10px; border-left: 3px solid var(--accent2); background: rgba(255, 255, 255, .06); border-radius: 8px; }
+.msg-acts { margin-top: 2px; display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; }
+.msg-acts.muted { color: var(--muted); }
+.linkbtn { background: none; border: 0; color: var(--accent2); padding: 4px 0; font: inherit; font-size: 12px; cursor: pointer; min-height: 32px; text-decoration: underline; text-underline-offset: 3px; }
+.tr-consent p { margin: 0 0 10px; line-height: 1.45; }
+.tr-settings { display: grid; gap: 2px; margin-bottom: 8px; }
 .chatform { display: flex; gap: 8px; align-items: flex-end; }
 .chatform .input { flex: 1; min-height: 44px; max-height: 120px; resize: none; }
 .emoji-picker { position: absolute; bottom: calc(100% + 4px); left: 8px; right: 8px; background: #121a40; border: 1px solid var(--line); border-radius: 16px; padding: 8px; box-shadow: 0 16px 40px rgba(0, 0, 0, .5); z-index: 40; }
@@ -2597,6 +2607,7 @@ var qrcode = function() {
     touch: safe(() => matchMedia('(pointer:coarse)').matches, false),
     mobile: safe(() => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent), false),
     speech: safe(() => Boolean(global.SpeechRecognition || global.webkitSpeechRecognition), false),
+    tts: safe(() => Boolean(global.speechSynthesis && global.SpeechSynthesisUtterance), false),
     share: safe(() => typeof navigator.share === 'function', false),
     fullscreen: safe(() => Boolean(document.documentElement.requestFullscreen), false),
   };
@@ -2818,7 +2829,7 @@ var qrcode = function() {
  * screens translated too). Names, chat messages and anything typed by people are never touched.
  * Anything without a translation simply stays in English - nothing breaks.
  *
- * This translates the INTERFACE only. It is not AI translation of what people say.
+ * This translates the INTERFACE only. Translating what people say is a separate feature (translate.js, server-side).
  */
 (function (global) {
   'use strict';
@@ -2855,7 +2866,7 @@ var qrcode = function() {
     ['Please enter your name', 'దయచేసి మీ పేరు నమోదు చేయండి', 'कृपया अपना नाम दर्ज करें'],
     ['That does not look like a meeting link or code', 'ఇది మీటింగ్ లింక్ లేదా కోడ్‌లా లేదు', 'यह मीटिंग लिंक या कोड जैसा नहीं लगता'],
     ['Camera and microphone start only when you allow them', 'మీరు అనుమతిస్తేనే కెమెరా, మైక్రోఫోన్ ప్రారంభమవుతాయి', 'कैमरा और माइक्रोफ़ोन तभी शुरू होते हैं जब आप अनुमति दें'],
-    ['AI voice translation and recordings are not part of this version yet — what you see here is real, working video, chat and groups', 'AI వాయిస్ అనువాదం ఈ వెర్షన్‌లో ఇంకా లేదు — ఇక్కడ కనిపించేవి నిజంగా పనిచేసే వీడియో, చాట్, గ్రూపులు', 'AI वॉइस अनुवाद अभी इस संस्करण में नहीं है — यहाँ जो दिखता है वह असली, काम करने वाला वीडियो, चैट और ग्रुप है'],
+    ['Voice-to-voice translation and AI explanations are not part of this version yet — what you see here is real, working video, chat, groups and text translation (beta)', 'వాయిస్-టు-వాయిస్ అనువాదం, AI వివరణలు ఈ వెర్షన్‌లో ఇంకా లేవు — ఇక్కడ కనిపించేవి నిజంగా పనిచేసే వీడియో, చాట్, గ్రూపులు, టెక్స్ట్ అనువాదం (బీటా)', 'वॉइस-टू-वॉइस अनुवाद और AI व्याख्या अभी इस संस्करण में नहीं हैं — यहाँ जो दिखता है वह असली, काम करने वाला वीडियो, चैट, ग्रुप और टेक्स्ट अनुवाद (बीटा) है'],
 
     /* ---- looking up / joining ---- */
     ['Looking for your meeting', 'మీ మీటింగ్ కోసం వెతుకుతున్నాం', 'आपकी मीटिंग खोज रहे हैं'],
@@ -2976,6 +2987,34 @@ var qrcode = function() {
     ['The host ended the meeting for everyone', 'హోస్ట్ అందరికీ మీటింగ్ ముగించారు', 'होस्ट ने सभी के लिए मीटिंग खत्म की'],
     ['Everyone was brought back to the main room', 'అందరినీ ప్రధాన గదికి తిరిగి తీసుకువచ్చారు', 'सभी को मुख्य कमरे में वापस लाया गया'],
 
+    /* ---- live translation ---- */
+    ['Translation: on', 'అనువాదం: ఆన్', 'अनुवाद: चालू'], ['Translate for me (beta)', 'నా కోసం అనువదించు (బీటా)', 'मेरे लिए अनुवाद करें (बीटा)'],
+    ['Turn on translation', 'అనువాదం ఆన్ చేయాలా', 'अनुवाद चालू करें'],
+    ['TalkWorld will translate other people’s live captions, and chat messages you tap Translate on, into your language', 'ఇతరుల లైవ్ క్యాప్షన్లను, మీరు అనువదించు నొక్కిన చాట్ సందేశాలను TalkWorld మీ భాషలోకి అనువదిస్తుంది', 'TalkWorld दूसरों के लाइव कैप्शन और आपके द्वारा अनुवाद दबाए गए चैट संदेशों को आपकी भाषा में अनुवाद करेगा'],
+    ['Only text is sent to the translation service, through this TalkWorld server. Your voice and video are never sent to it', 'అనువాద సేవకు టెక్స్ట్ మాత్రమే ఈ TalkWorld సర్వర్ ద్వారా పంపబడుతుంది. మీ గొంతు, వీడియో దానికి ఎప్పటికీ పంపబడవు', 'अनुवाद सेवा को सिर्फ़ टेक्स्ट इस TalkWorld सर्वर के ज़रिए भेजा जाता है। आपकी आवाज़ और वीडियो उसे कभी नहीं भेजे जाते'],
+    ['Your own captions use your browser’s speech service, which may send your voice to its provider', 'మీ స్వంత క్యాప్షన్లు మీ బ్రౌజర్ స్పీచ్ సేవను వాడతాయి; అది మీ గొంతును దాని ప్రొవైడర్‌కు పంపవచ్చు', 'आपके अपने कैप्शन आपके ब्राउज़र की स्पीच सेवा का उपयोग करते हैं, जो आपकी आवाज़ उसके प्रदाता को भेज सकती है'],
+    ['Translation service', 'అనువాద సేవ', 'अनुवाद सेवा'],
+    ['Translations can be wrong. For important things, ask the person again', 'అనువాదాలు తప్పు కావచ్చు. ముఖ్యమైన విషయాలకు ఆ వ్యక్తిని మళ్లీ అడగండి', 'अनुवाद गलत हो सकते हैं। ज़रूरी बातों के लिए व्यक्ति से दोबारा पूछें'],
+    ['Not now', 'ఇప్పుడు కాదు', 'अभी नहीं'], ['Turn on', 'ఆన్ చేయండి', 'चालू करें'],
+    ['Translation is on', 'అనువాదం ఆన్‌లో ఉంది', 'अनुवाद चालू है'], ['Translation is off', 'అనువాదం ఆఫ్‌లో ఉంది', 'अनुवाद बंद है'],
+    ['Translation is not available here', 'ఇక్కడ అనువాదం అందుబాటులో లేదు', 'यहाँ अनुवाद उपलब्ध नहीं है'],
+    ['This browser cannot caption your own voice (try Chrome). You can still read translations of others', 'ఈ బ్రౌజర్ మీ గొంతుకు క్యాప్షన్లు ఇవ్వలేదు (Chrome ప్రయత్నించండి). ఇతరుల అనువాదాలను మీరు ఇప్పటికీ చదవవచ్చు', 'यह ब्राउज़र आपकी आवाज़ के कैप्शन नहीं बना सकता (Chrome आज़माएँ)। आप दूसरों के अनुवाद अब भी पढ़ सकते हैं'],
+    ['Today’s free translation limit is used up. It resets later', 'ఈ రోజు ఉచిత అనువాద పరిమితి అయిపోయింది. తర్వాత రీసెట్ అవుతుంది', 'आज की मुफ़्त अनुवाद सीमा खत्म हो गई है। यह बाद में रीसेट होगी'],
+    ['Too many translations at once. Please wait a moment', 'ఒకేసారి చాలా అనువాదాలు. కొంచెం ఆగండి', 'एक साथ बहुत सारे अनुवाद। कृपया थोड़ा रुकें'],
+    ['This language pair is not supported', 'ఈ భాషల జంటకు మద్దతు లేదు', 'यह भाषा जोड़ी समर्थित नहीं है'],
+    ['Translation is switched off on this server', 'ఈ సర్వర్‌లో అనువాదం ఆఫ్ చేయబడింది', 'इस सर्वर पर अनुवाद बंद है'],
+    ['Your session expired. Please join again', 'మీ సెషన్ ముగిసింది. దయచేసి మళ్లీ చేరండి', 'आपका सेशन खत्म हो गया। कृपया फिर से शामिल हों'],
+    ['Translation is not answering right now. Please try again', 'అనువాదం ప్రస్తుతం స్పందించడం లేదు. మళ్లీ ప్రయత్నించండి', 'अनुवाद अभी जवाब नहीं दे रहा। कृपया फिर कोशिश करें'],
+    ['That message is already in your language', 'ఆ సందేశం ఇప్పటికే మీ భాషలో ఉంది', 'वह संदेश पहले से आपकी भाषा में है'],
+    ['No voice for your language on this device. You can add one in your device’s speech settings', 'ఈ పరికరంలో మీ భాషకు వాయిస్ లేదు. మీ పరికర స్పీచ్ సెట్టింగ్స్‌లో ఒకటి జోడించవచ్చు', 'इस डिवाइस पर आपकी भाषा की आवाज़ नहीं है। आप डिवाइस की स्पीच सेटिंग्स में जोड़ सकते हैं'],
+    ['Translate', 'అనువదించు', 'अनुवाद करें'], ['Translating', 'అనువదిస్తోంది', 'अनुवाद हो रहा है'], ['Listen', 'వినండి', 'सुनें'], ['Hide translation', 'అనువాదం దాచు', 'अनुवाद छिपाएँ'],
+    ['Live translation', 'లైవ్ అనువాదం', 'लाइव अनुवाद'],
+    ['Translate what others say and write into my language', 'ఇతరులు చెప్పేది, రాసేది నా భాషలోకి అనువదించు', 'दूसरे जो कहें और लिखें उसे मेरी भाषा में अनुवाद करें'],
+    ['Translate new chat messages automatically', 'కొత్త చాట్ సందేశాలను ఆటోమేటిక్‌గా అనువదించు', 'नए चैट संदेश अपने आप अनुवाद करें'],
+    ['Read translations aloud', 'అనువాదాలను గట్టిగా చదివి వినిపించు', 'अनुवाद ज़ोर से पढ़कर सुनाएँ'],
+    ['Show the original words too', 'అసలు మాటలు కూడా చూపించు', 'मूल शब्द भी दिखाएँ'],
+    ['Only text is translated, through this server and the translation service named when you turn it on. Private messages are translated only when you tap Translate on them. Reading aloud uses this device’s own voice, not the speaker’s. Translations can be wrong', 'టెక్స్ట్ మాత్రమే అనువదించబడుతుంది — ఈ సర్వర్ ద్వారా, ఆన్ చేసినప్పుడు చెప్పిన అనువాద సేవతో. ప్రైవేట్ సందేశాలు మీరు వాటిపై అనువదించు నొక్కినప్పుడే అనువదించబడతాయి. గట్టిగా చదవడానికి ఈ పరికరం స్వంత వాయిస్ వాడతారు, మాట్లాడేవారిది కాదు. అనువాదాలు తప్పు కావచ్చు', 'सिर्फ़ टेक्स्ट का अनुवाद होता है — इस सर्वर और चालू करते समय बताई गई अनुवाद सेवा के ज़रिए। निजी संदेश तभी अनुवाद होते हैं जब आप उन पर अनुवाद करें दबाएँ। ज़ोर से पढ़ने में इसी डिवाइस की अपनी आवाज़ इस्तेमाल होती है, बोलने वाले की नहीं। अनुवाद गलत हो सकते हैं'],
+    ["Already working (beta): live captions translated for each listener, translated chat messages, and an optional read-aloud with the listener's own device voice. 🛠️ Not built yet: translated speech in the speaker's own voice", 'ఇప్పటికే పనిచేస్తోంది (బీటా): ప్రతి వినేవారికి అనువదించిన లైవ్ క్యాప్షన్లు, అనువదించిన చాట్ సందేశాలు, వినేవారి పరికర వాయిస్‌తో ఐచ్ఛిక గట్టిగా చదవడం. 🛠️ ఇంకా లేదు: మాట్లాడేవారి స్వంత గొంతుతో అనువదించిన ప్రసంగం', 'पहले से काम कर रहा है (बीटा): हर सुनने वाले के लिए अनुवादित लाइव कैप्शन, अनुवादित चैट संदेश, और सुनने वाले के डिवाइस की आवाज़ में वैकल्पिक ज़ोर से पढ़ना। 🛠️ अभी नहीं बना: बोलने वाले की अपनी आवाज़ में अनुवादित भाषण'],
     /* ---- more menu ---- */
     ['Stop sharing screen', 'స్క్రీన్ షేరింగ్ ఆపండి', 'स्क्रीन शेयरिंग रोकें'], ['Lower hand', 'చేయి దించండి', 'हाथ नीचे करें'],
     ['Help me understand', 'నాకు అర్థమయ్యేలా సహాయం చేయండి', 'मुझे समझने में मदद करें'], ['Invite people', 'వ్యక్తులను ఆహ్వానించండి', 'लोगों को आमंत्रित करें'],
@@ -3037,7 +3076,7 @@ var qrcode = function() {
     ['Auto (best quality)', 'ఆటో (ఉత్తమ నాణ్యత)', 'ऑटो (सर्वोत्तम गुणवत्ता)'], ['Low data', 'తక్కువ డేటా', 'कम डेटा'], ['Data saver', 'డేటా సేవర్', 'डेटा सेवर'], ['Audio only', 'ఆడియో మాత్రమే', 'सिर्फ़ ऑडियो'],
     ['Language', 'భాష', 'भाषा'], ['My language', 'నా భాష', 'मेरी भाषा'], ['I speak', 'నేను మాట్లాడేది', 'मैं बोलता/बोलती हूँ'], ['Layout', 'లేఅవుట్', 'लेआउट'], ['Grid', 'గ్రిడ్', 'ग्रिड'], ['Speaker view', 'స్పీకర్ వ్యూ', 'स्पीकर व्यू'],
     ['Live captions of my voice (beta)', 'నా గొంతు లైవ్ క్యాప్షన్లు (బీటా)', 'मेरी आवाज़ के लाइव कैप्शन (बीटा)'], ['Auto', 'ఆటో', 'ऑटो'], ['Default', 'డిఫాల్ట్', 'डिफ़ॉल्ट'],
-    ['Captions use your browser’s speech service, which may send your voice to its provider (for example Google in Chrome). Others see the text. This is not AI translation', 'క్యాప్షన్లు మీ బ్రౌజర్ స్పీచ్ సేవను వాడతాయి; అది మీ గొంతును దాని ప్రొవైడర్‌కు (ఉదా. Chrome లో Google) పంపవచ్చు. ఇతరులకు టెక్స్ట్ కనిపిస్తుంది. ఇది AI అనువాదం కాదు', 'कैप्शन आपके ब्राउज़र की स्पीच सेवा का उपयोग करते हैं, जो आपकी आवाज़ उसके प्रदाता (जैसे Chrome में Google) को भेज सकती है। दूसरों को टेक्स्ट दिखता है। यह AI अनुवाद नहीं है'],
+    ['Captions use your browser’s speech service, which may send your voice to its provider (for example Google in Chrome). Others see the text', 'క్యాప్షన్లు మీ బ్రౌజర్ స్పీచ్ సేవను వాడతాయి; అది మీ గొంతును దాని ప్రొవైడర్‌కు (ఉదా. Chrome లో Google) పంపవచ్చు. ఇతరులకు టెక్స్ట్ కనిపిస్తుంది', 'कैप्शन आपके ब्राउज़र की स्पीच सेवा का उपयोग करते हैं, जो आपकी आवाज़ उसके प्रदाता (जैसे Chrome में Google) को भेज सकती है। दूसरों को टेक्स्ट दिखता है'],
     ['Copy diagnostics (for support)', 'డయాగ్నోస్టిక్స్ కాపీ చేయండి (సపోర్ట్ కోసం)', 'डायग्नोस्टिक्स कॉपी करें (सपोर्ट के लिए)'],
     ['Camera/mic permission was denied. Click the 🔒 icon in the address bar and allow access', 'కెమెరా/మైక్ అనుమతి నిరాకరించబడింది. అడ్రస్ బార్‌లోని 🔒 చిహ్నం నొక్కి అనుమతించండి', 'कैमरा/माइक की अनुमति अस्वीकृत हुई। एड्रेस बार में 🔒 आइकन दबाकर अनुमति दें'],
     ['No camera or microphone was found on this device', 'ఈ పరికరంలో కెమెరా లేదా మైక్రోఫోన్ దొరకలేదు', 'इस डिवाइस पर कैमरा या माइक्रोफ़ोन नहीं मिला'],
@@ -3050,7 +3089,7 @@ var qrcode = function() {
     ['I cannot hear you well', 'మీరు నాకు సరిగా వినిపించడం లేదు', 'मुझे आपकी आवाज़ ठीक से नहीं आ रही'], ['I cannot see the shared screen', 'షేర్ చేసిన స్క్రీన్ నాకు కనిపించడం లేదు', 'मुझे शेयर की गई स्क्रीन नहीं दिख रही'],
     ['I have a question', 'నాకు ఒక ప్రశ్న ఉంది', 'मेरा एक सवाल है'], ['Keyboard shortcuts', 'కీబోర్డ్ షార్ట్‌కట్‌లు', 'कीबोर्ड शॉर्टकट'],
     ['Mic on/off', 'మైక్ ఆన్/ఆఫ్', 'माइक चालू/बंद'], ['Camera on/off', 'కెమెరా ఆన్/ఆఫ్', 'कैमरा चालू/बंद'], ['Invite', 'ఆహ్వానం', 'निमंत्रण'],
-    ['Tap one to quietly tell everyone what you need. Automatic AI translation is not built yet, so these signals are sent as a chat message and an emoji', 'మీకేం కావాలో అందరికీ నెమ్మదిగా తెలియజేయడానికి ఒకటి నొక్కండి. ఆటోమేటిక్ AI అనువాదం ఇంకా లేదు, కాబట్టి ఇవి చాట్ సందేశం, ఎమోజీగా వెళ్తాయి', 'अपनी ज़रूरत चुपचाप सबको बताने के लिए एक दबाएँ। ऑटोमैटिक AI अनुवाद अभी नहीं बना है, इसलिए ये चैट संदेश और इमोजी के रूप में जाते हैं'],
+    ['Tap one to quietly tell everyone what you need. These signals are sent as a chat message and an emoji', 'మీకేం కావాలో అందరికీ నెమ్మదిగా తెలియజేయడానికి ఒకటి నొక్కండి. ఈ సంకేతాలు చాట్ సందేశం, ఎమోజీగా వెళ్తాయి', 'अपनी ज़रूरत चुपचाप सबको बताने के लिए एक दबाएँ। ये संकेत चैट संदेश और इमोजी के रूप में जाते हैं'],
 
     /* ---- hosts ---- */
     ['Not the host', 'హోస్ట్ కాదు', 'होस्ट नहीं'],
@@ -3069,7 +3108,7 @@ var qrcode = function() {
     ['Built for phones first, with desktop and tablet layouts that scale up', 'ముందు ఫోన్ల కోసం రూపొందించబడింది, డెస్క్‌టాప్, టాబ్లెట్ లేఅవుట్‌లకు కూడా సరిపోతుంది', 'पहले फ़ोन के लिए बनाया गया, डेस्कटॉप और टैबलेट लेआउट में भी फैलता है'],
     ['AI Voice Translation', 'AI వాయిస్ అనువాదం', 'AI वॉइस अनुवाद'], ['Help Me Understand', 'నాకు అర్థమయ్యేలా సహాయం', 'मुझे समझने में मदद'],
     ['Next step — not built yet', 'తదుపరి దశ — ఇంకా నిర్మించలేదు', 'अगला कदम — अभी बना नहीं है'],
-    ['Meetings work today; AI translation is still to come', 'మీటింగ్‌లు ఈ రోజే పనిచేస్తాయి; AI అనువాదం ఇంకా రావాలి', 'मीटिंग आज काम करती हैं; AI अनुवाद आना बाकी है'],
+    ['Meetings and translated captions work today; voice-to-voice translation is still to come', 'మీటింగ్‌లు, అనువదించిన క్యాప్షన్లు ఈ రోజే పనిచేస్తాయి; వాయిస్-టు-వాయిస్ అనువాదం ఇంకా రావాలి', 'मीटिंग और अनुवादित कैप्शन आज काम करते हैं; वॉइस-टू-वॉइस अनुवाद आना बाकी है'],
     ['Skip to content', 'కంటెంట్‌కు వెళ్లండి', 'सामग्री पर जाएँ'], ['Legal', 'చట్టపరమైన', 'कानूनी'],
     ['Meeting', 'మీటింగ్', 'मीटिंग'], ['Live Meetings', 'లైవ్ మీటింగ్‌లు', 'लाइव मीटिंग'],
   ];
@@ -4414,6 +4453,11 @@ var qrcode = function() {
       });
     }
 
+    /** Translate one short text for me (text only). The server knows who I am from my session. */
+    translate(id, session, body) {
+      return this.request('POST', '/api/translate', { body, headers: { authorization: 'Bearer ' + session }, timeout: 12000 });
+    }
+
     /** Tell the meeting record what I just did (my own actions only; the server knows who I am from my session). */
     log(id, session, body) {
       return this.request('POST', '/api/meetings/' + encodeURIComponent(id) + '/log', { body, headers: { authorization: 'Bearer ' + session }, timeout: 8000 });
@@ -4574,7 +4618,7 @@ var qrcode = function() {
 
     /* ---- public API (same shape as ApiBackend) ---- */
     async config() {
-      return { version: 'demo', mode: 'local', provider: null, capacity: MESH_MAX, features: {} };
+      return { version: 'demo', mode: 'local', provider: null, capacity: MESH_MAX, features: {}, translate: { enabled: false, provider: null, maxChars: 0 } };
     }
 
     async create(opts = {}) {
@@ -4603,6 +4647,8 @@ var qrcode = function() {
     info(id) { return this._route('info', id); }
     join(id, body) { return this._route('join', id, { body: body || {}, hostKey: body && body.hostKey }); }
     token(id, session, group) { return this._route('token', id, { session, group }); }
+
+    translate() { return Promise.reject(new ApiError('unavailable', 'Translation needs the TalkWorld server. It is not part of the offline demo.', 503)); }
 
     log(id, session, body) { return this._route('log', id, { session, body: body || {} }); }
     beacon(id, session, body) {
@@ -5202,6 +5248,7 @@ var qrcode = function() {
     constructor({ backend, join, hostKey, media, initial, onExit, link, cfg }) {
       this.backend = backend;
       this.cfgProvider = cfg && cfg.provider;
+      this.cfgTranslate = (cfg && cfg.translate) || null;
       this.j = join;
       this.meetingId = join.meeting.id;
       this.meeting = join.meeting;
@@ -5348,14 +5395,14 @@ var qrcode = function() {
       this.onExit({ reason, message, ...extra });
     }
 
-    toast(msg, kind) { TW.toast(msg, kind); }
+    toast(msg, kind, ms) { TW.toast(msg, kind, ms); }
 
     /* =================================================== DOM */
     mount() {
       this.gridEl = h('div', { class: 'grid', role: 'list', 'aria-label': 'Participants' });
       this.spotMain = h('div', { class: 'spot-main' });
       this.stripEl = h('div', { class: 'strip' });
-      this.captionsEl = h('div', { class: 'captions', 'aria-live': 'polite' });
+      this.captionsEl = h('div', { class: 'captions', 'aria-live': 'polite', 'data-notr': '1' });
       this.globalReact = h('div', { class: 'reactions-global' });
       this.bannerEl = h('div', { class: 'banner-slot' });
       this.audioSink = h('div', { class: 'hidden', 'aria-hidden': 'true' });
@@ -6008,6 +6055,7 @@ var qrcode = function() {
 
     /* =================================================== captions */
     onCaption(m) {
+      if (m.from !== this.self.id && this.trCaption && this.trCaption(m)) return; // translated captions (translate.js)
       this.caps.set(m.from, { name: m.name, text: m.text, ts: Date.now() });
       this.renderCaptions();
     }
@@ -6016,7 +6064,7 @@ var qrcode = function() {
       const now = Date.now();
       for (const [k, v] of this.caps) if (now - v.ts > 6000) this.caps.delete(k);
       const lines = [...this.caps.values()].sort((a, b) => b.ts - a.ts).slice(0, 2).reverse();
-      this.captionsEl.replaceChildren(...lines.map((l) => h('div', null, h('b', null, l.name), l.text)));
+      this.captionsEl.replaceChildren(...lines.map((l) => (this.capEl ? this.capEl(l) : h('div', null, h('b', null, l.name), l.text))));
       clearTimeout(this._capT);
       if (lines.length) this._capT = setTimeout(() => this.renderCaptions(), 1500);
     }
@@ -6034,6 +6082,7 @@ var qrcode = function() {
         r.lang = TW.langTag(this.self.lang);
         let lastSent = 0;
         r.onresult = (ev) => {
+          if (this.ttsQuiet && this.ttsQuiet()) return; // do not caption the translation this device is reading aloud
           let text = '';
           let final = false;
           for (let i = ev.resultIndex; i < ev.results.length; i++) { text += ev.results[i][0].transcript; if (ev.results[i].isFinal) final = true; }
@@ -6234,6 +6283,7 @@ var qrcode = function() {
       items.push('hr');
       items.push({ label: this.my.audioOnly ? '📹 Turn video back on (leave audio-only)' : '📴 Audio only (save data)', onClick: () => this.applyDataMode(this.my.audioOnly ? 'auto' : 'audio') });
       if (TW.env.speech) items.push({ label: this.my.captions ? '📝 Captions: on' : '📝 Live captions (beta)', onClick: () => this.setCaptions(!this.my.captions) });
+      if (this.trAvailable && this.trAvailable()) items.push({ label: this.trActive() ? '🌐 Translation: on' : '🌐 Translate for me (beta)', onClick: () => this.toggleTranslate() });
       if (this.my.cam && (TW.env.mobile || TW.env.touch)) items.push({ label: '🔄 Flip camera', onClick: () => this.flipCamera() });
       items.push('hr');
       items.push({ label: '💾 Save chat to a file', onClick: () => this.saveChat() });
@@ -6253,7 +6303,9 @@ var qrcode = function() {
         this.seenMids.add(m.mid);
         if (this.seenMids.size > 500) this.seenMids.delete(this.seenMids.values().next().value);
       }
-      this.addMsg({ from: m.from, name: m.name, text: m.text, ts: m.ts, dm: m.dm });
+      const msg = { from: m.from, name: m.name, text: m.text, ts: m.ts, dm: m.dm };
+      this.addMsg(msg);
+      if (this.trAutoChat) this.trAutoChat(msg);
     },
 
     addMsg(msg) {
@@ -6275,9 +6327,11 @@ var qrcode = function() {
 
     msgEl(m) {
       if (m.sys) return h('div', { class: 'msg sys' }, m.text);
-      return h('div', { class: 'msg' + (m.self ? ' me' : '') + (m.dm ? ' dm' : '') },
+      const el = h('div', { class: 'msg' + (m.self ? ' me' : '') + (m.dm ? ' dm' : '') },
         h('div', { class: 'who' }, h('span', null, m.self ? (TW.t ? TW.t('You') : 'You') : m.name), m.dm ? h('span', null, m.self ? '🔒 to ' + (m.toName || 'one person') : '🔒 private') : null, h('span', null, TW.fmtTime(m.ts))),
         h('div', null, TW.linkify(m.text)));
+      if (this.trMsgExtras) this.trMsgExtras(el, m);
+      return el;
     },
 
     buildChat(opts) {
@@ -6561,7 +6615,8 @@ var qrcode = function() {
         h('label', { class: 'field' }, h('span', null, 'I speak'), lang),
         TW.i18n ? h('label', { class: 'field' }, h('span', null, 'Interface language'), TW.i18n.picker()) : null,
         TW.env.speech ? cb('📝 Live captions of my voice (beta)', this.my.captions, (v) => this.setCaptions(v)) : null,
-        TW.env.speech ? h('div', { class: 'note' }, '📝 Captions use your browser’s speech service, which may send your voice to its provider (for example Google in Chrome). Others see the text. This is not AI translation.') : null,
+        TW.env.speech ? h('div', { class: 'note' }, '📝 Captions use your browser’s speech service, which may send your voice to its provider (for example Google in Chrome). Others see the text.') : null,
+        ...(this.trSettings ? this.trSettings() : []),
         h('div', { class: 'section-title' }, 'ℹ️ About this meeting'),
         h('div', { class: 'kv' }, h('span', { class: 'muted' }, 'Media'), h('span', null, modeName), h('span', { class: 'muted' }, 'Code'), h('span', null, this.meeting.id), h('span', { class: 'muted' }, 'People here'), h('span', null, String(this.peerList().length + 1))),
         h('div', { style: { height: '10px' } }),
@@ -6598,7 +6653,7 @@ var qrcode = function() {
         ['🌐', 'I need help in ' + lang + ' — can someone translate?'], ['🔊', 'I cannot hear you well'], ['🖥️', 'I cannot see the shared screen'], ['❓', 'I have a question'],
       ];
       const body = h('div', { class: 'body' },
-        h('div', { class: 'note' }, '🙋 Tap one to quietly tell everyone what you need. Automatic AI translation is not built yet, so these signals are sent as a chat message and an emoji.'),
+        h('div', { class: 'note' }, '🙋 Tap one to quietly tell everyone what you need. These signals are sent as a chat message and an emoji.'),
         h('div', { class: 'section-title' }, 'I need…'),
         h('div', { class: 'helpchips' }, choices.map(([e, t]) => h('button', { type: 'button', class: 'btn', onclick: () => this.sendHelp(t, e) }, e + ' ' + t))),
         h('div', { class: 'section-title' }, '⌨️ Keyboard shortcuts'),
@@ -6991,6 +7046,376 @@ var qrcode = function() {
   for (const k of Object.getOwnPropertyNames(X)) Object.defineProperty(Room.prototype, k, Object.getOwnPropertyDescriptor(X, k));
 })(window);
 </script>
+<script>/* translate.js */
+/* TalkWorld AI - live translation of captions and chat (TEXT only).
+ *
+ * What it does: when a person speaks with captions on, their browser turns the voice into text. Everyone who has
+ * translation on gets that text translated into their own language (through this server, which asks a translation
+ * provider), and can optionally hear it read aloud by their own device's voice.
+ * What it does NOT do: it does not translate voice to voice, and it does not copy anyone's voice.
+ *
+ * Nothing is sent until the person agrees once (a pop-up that names the translation service). Private messages are
+ * only translated when the person taps Translate on that message, never automatically.
+ */
+(function (global) {
+  'use strict';
+  const TW = global.TW;
+  const { h } = TW;
+
+  const base = (c) => String(c || '').toLowerCase().split('-')[0];
+
+  /* ---------------------------------------------------------------------------------------------
+   * The client: remembers answers, shares one request between identical asks, and backs off politely
+   * when the server says "slow down" or "the free limit is used up".
+   * call({ text, from, to }) must return a promise of { text, same }.
+   * ------------------------------------------------------------------------------------------- */
+  function makeTranslateClient({ call, now = Date.now, max = 400 }) {
+    const cache = new Map();
+    const inflight = new Map();
+    const unsupported = new Set();
+    let pausedUntil = 0;
+    let pausedFor = '';
+    let off = false;
+
+    const fail = (code, retryAfter) => Object.assign(new Error(code), { code, retryAfter: retryAfter || 0 });
+
+    function pause(code, seconds) {
+      pausedFor = code;
+      pausedUntil = Math.max(pausedUntil, now() + Math.max(1, seconds) * 1000);
+    }
+
+    async function translate(text, from, to) {
+      const clean = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+      if (!clean) return { text: '', same: true };
+      const f = String(from || 'auto').toLowerCase();
+      const g = String(to || 'en').toLowerCase();
+      if (f !== 'auto' && base(f) === base(g)) return { text: clean, same: true };
+      const key = f + '|' + g + '|' + clean;
+      const hit = cache.get(key);
+      if (hit !== undefined) {
+        cache.delete(key);
+        cache.set(key, hit);
+        return { text: hit, same: hit === clean, cached: true };
+      }
+      if (off) throw fail('disabled');
+      if (unsupported.has(f + '|' + g)) throw fail('unsupported');
+      if (now() < pausedUntil) throw fail(pausedFor, Math.ceil((pausedUntil - now()) / 1000));
+      let p = inflight.get(key);
+      if (!p) {
+        p = (async () => {
+          try {
+            const r = await call({ text: clean, from: f, to: g });
+            const out = String((r && r.text) || '').trim();
+            if (!out) throw fail('upstream');
+            cache.set(key, out);
+            if (cache.size > max) cache.delete(cache.keys().next().value);
+            return out;
+          } catch (e) {
+            const code = (e && e.code) || 'unavailable';
+            const wait = Number(e && e.extra && e.extra.retryAfter) || 0;
+            if (code === 'quota') pause('quota', Math.max(60, wait || 3600));
+            else if (code === 'rate_limited') pause('rate_limited', wait || 10);
+            else if (code === 'disabled') off = true;
+            else if (code === 'unsupported') unsupported.add(f + '|' + g);
+            else if (code === 'bad_session' || code === 'removed') pause(code, 120);
+            else if (code !== 'bad_request') pause('unavailable', 15);
+            throw Object.assign(new Error(code), { code, retryAfter: wait });
+          } finally {
+            inflight.delete(key);
+          }
+        })();
+        inflight.set(key, p);
+      }
+      const out = await p;
+      return { text: out, same: out === clean };
+    }
+
+    return {
+      translate,
+      status: () => ({ paused: now() < pausedUntil ? pausedFor : null, off, cached: cache.size }),
+      reset() { pausedUntil = 0; pausedFor = ''; off = false; unsupported.clear(); },
+    };
+  }
+  TW.makeTranslateClient = makeTranslateClient;
+
+  const Room = TW.Room;
+  if (!Room) return; // (unit tests load only the part above)
+
+  const PROVIDER_NAMES = { mymemory: 'MyMemory (free)', google: 'Google Translate', azure: 'Microsoft Translator', libretranslate: 'LibreTranslate' };
+  const ERR_TEXT = {
+    quota: '🌐 Today’s free translation limit is used up. It resets later',
+    rate_limited: '🌐 Too many translations at once. Please wait a moment',
+    unsupported: '🌐 This language pair is not supported',
+    disabled: '🌐 Translation is switched off on this server',
+    bad_session: '🌐 Your session expired. Please join again',
+    removed: '🌐 Your session expired. Please join again',
+    unavailable: '🌐 Translation is not answering right now. Please try again',
+  };
+
+  const X = {
+    /* ================= state ================= */
+    trInit() {
+      if (this.tr) return this.tr;
+      const cfg = this.cfgTranslate || {};
+      const t = {
+        server: Boolean(cfg.enabled) && typeof this.backend.translate === 'function' && this.j.mode !== 'local',
+        provider: String(cfg.provider || ''),
+        ok: TW.store.get('tr.ok', false) === true,
+        chat: TW.store.get('tr.chat', false) === true,
+        speak: TW.store.get('tr.speak', false) === true,
+        orig: TW.store.get('tr.orig', true) !== false,
+        client: null,
+        queue: 0,
+        endedAt: 0,
+        noVoice: false,
+        errAt: {},
+      };
+      t.client = makeTranslateClient({ call: (body) => this.backend.translate(this.meetingId, this.j.session, body) });
+      this.tr = t;
+      return t;
+    },
+
+    trAvailable() { return this.trInit().server; },
+    trActive() { const t = this.trInit(); return t.server && t.ok; },
+
+    peerLang(id) {
+      if (id === this.self.id) return String(this.self.lang || 'en').toLowerCase();
+      const p = this.getPeer(id);
+      const l = p && ((p.state && p.state.lang) || p.lang);
+      return l ? String(l).toLowerCase() : 'auto';
+    },
+
+    /** true when words from this person need translating for me (their language is known and different from mine) */
+    trNeeds(from) {
+      const f = this.peerLang(from);
+      return f !== 'auto' && base(f) !== base(this.self.lang);
+    },
+
+    translateText(text, from) { return this.trInit().client.translate(text, from, this.self.lang); },
+
+    /** one friendly message per kind of problem every 30 seconds, never the text itself */
+    trNoteError(e) {
+      const t = this.trInit();
+      const code = (e && e.code) || 'unavailable';
+      const msg = ERR_TEXT[code] || ERR_TEXT.unavailable;
+      const now = Date.now();
+      if (now - (t.errAt[code] || 0) < 30000) return;
+      t.errAt[code] = now;
+      this.toast(msg, 'warn');
+    },
+
+    /* ================= the agreement pop-up ================= */
+    trConsent() {
+      const t = this.trInit();
+      if (t.ok) return Promise.resolve(true);
+      return new Promise((resolve) => {
+        let answered = false;
+        const answer = (v) => { if (answered) return; answered = true; resolve(v); };
+        TW.modal({
+          title: '🌐 Turn on translation?',
+          body: h('div', { class: 'tr-consent' },
+            h('p', null, 'TalkWorld will translate other people’s live captions, and chat messages you tap Translate on, into your language.'),
+            h('p', null, 'Only text is sent to the translation service, through this TalkWorld server. Your voice and video are never sent to it.'),
+            TW.env.speech ? h('p', null, 'Your own captions use your browser’s speech service, which may send your voice to its provider.') : null,
+            h('p', { class: 'muted' }, 'Translation service: ', h('b', { class: 'name' }, PROVIDER_NAMES[t.provider] || t.provider || '—')),
+            h('p', { class: 'muted' }, 'Translations can be wrong. For important things, ask the person again.')),
+          actions: [
+            { label: 'Not now', kind: 'ghost', onClick: () => answer(false) },
+            { label: 'Turn on', kind: 'primary', onClick: () => { this.trSet(true); answer(true); } },
+          ],
+          onClose: () => setTimeout(() => answer(false), 0), // runs after a button's own handler, so Turn on wins
+        });
+      });
+    },
+
+    trSet(on) {
+      const t = this.trInit();
+      t.ok = Boolean(on);
+      TW.store.set('tr.ok', t.ok);
+      if (!t.ok) { try { global.speechSynthesis && global.speechSynthesis.cancel(); } catch { /* ignore */ } t.queue = 0; }
+      if (this._trRender) this._trRender();
+      this.updateControls();
+    },
+
+    /** One tap: agree (first time), translate what I receive, and caption my own voice so others can translate it. */
+    async toggleTranslate(forceOn) {
+      const t = this.trInit();
+      if (!t.server) { this.toast('🌐 Translation is not available here', 'warn'); return; }
+      if (this.trActive() && !forceOn) { this.trSet(false); this.toast('🌐 Translation is off'); return; }
+      if (!(await this.trConsent())) { if (this._trRender) this._trRender(); return; }
+      t.client.reset();
+      this.toast('🌐 Translation is on');
+      if (TW.env.speech) {
+        if (!this.my.captions) this.setCaptions(true);
+      } else {
+        this.toast('📝 This browser cannot caption your own voice (try Chrome). You can still read translations of others.', 'info', 6000);
+      }
+    },
+
+    /* ================= captions of other people ================= */
+    /** onCaption hook: returns true when it handled a caption from someone else */
+    trCaption(m) {
+      if (!this.trActive() || !this.trNeeds(m.from)) return false;
+      const t = this.tr;
+      const prev = this.caps.get(m.from);
+      const e = prev && prev.tl ? prev : { tl: true, name: m.name, done: [], text: '', ts: 0 };
+      e.name = m.name;
+      e.ts = Date.now();
+      if (m.final) {
+        e.text = '';
+        const item = { orig: m.text, tr: null, same: false, bad: false };
+        e.done.push(item);
+        if (e.done.length > 2) e.done.shift();
+        this.caps.set(m.from, e);
+        this.renderCaptions();
+        this.translateText(m.text, this.peerLang(m.from)).then((r) => {
+          item.tr = r.text;
+          item.same = Boolean(r.same);
+          e.ts = Date.now();
+          this.renderCaptions();
+          if (t.speak && !r.same) this.speak(r.text, this.self.lang);
+        }).catch((err) => {
+          item.bad = true;
+          this.trNoteError(err);
+          this.renderCaptions();
+        });
+      } else {
+        e.text = m.text;
+        this.caps.set(m.from, e);
+        this.renderCaptions();
+      }
+      return true;
+    },
+
+    /** one caption row (called by renderCaptions) */
+    capEl(l) {
+      if (!l.tl) return h('div', null, h('b', null, l.name), l.text);
+      const t = this.trInit();
+      const main = [];
+      const orig = [];
+      for (const d of l.done) {
+        if (d.tr && !d.same) { main.push(d.tr); orig.push(d.orig); } else main.push(d.orig);
+      }
+      const row = h('div', { class: 'cap-tl' }, h('b', null, l.name), h('span', { class: 'cap-main' }, main.join(' ')));
+      if (l.text) row.append(' ', h('span', { class: 'cap-interim' }, l.text));
+      if (l.done.some((d) => !d.tr && !d.bad)) row.append(' ', h('span', { class: 'cap-wait', 'aria-hidden': 'true' }, '🌐…'));
+      if (t.orig && orig.length) row.append(h('small', { class: 'cap-orig' }, orig.join(' ')));
+      return row;
+    },
+
+    /* ================= read aloud (this device's own voice; it is not the speaker's voice) ================= */
+    speak(text, lang) {
+      const t = this.trInit();
+      if (!TW.env.tts || !text) return false;
+      const ss = global.speechSynthesis;
+      const want = base(lang);
+      let voices = [];
+      try { voices = ss.getVoices() || []; } catch { /* ignore */ }
+      if (voices.length && !voices.some((v) => base(v.lang) === want)) {
+        if (!t.noVoice) { t.noVoice = true; this.toast('🔊 No voice for your language on this device. You can add one in your device’s speech settings', 'warn', 6000); }
+        return false;
+      }
+      try {
+        if (t.queue >= 2) { ss.cancel(); t.queue = 0; }
+        const u = new global.SpeechSynthesisUtterance(text);
+        u.lang = TW.langTag(lang);
+        t.queue += 1;
+        const done = () => { t.queue = Math.max(0, t.queue - 1); t.endedAt = Date.now(); };
+        u.onend = done;
+        u.onerror = done;
+        ss.speak(u);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    /** true while this device is talking (and just after): my own speech recognition ignores that so it cannot caption the voice it hears */
+    ttsQuiet() {
+      const t = this.tr;
+      return Boolean(t && (t.queue > 0 || Date.now() - t.endedAt < 900));
+    },
+
+    /* ================= chat ================= */
+    /** adds the Translate button / translated text to a message bubble (called by msgEl) */
+    trMsgExtras(el, m) {
+      if (m.sys || m.self || !this.trAvailable()) return;
+      const slot = h('div', { class: 'msg-tr-slot' });
+      el.append(slot);
+      m.el = el;
+      this.trPaint(m);
+    },
+
+    trPaint(m) {
+      const el = m.el;
+      const slot = el && el.querySelector('.msg-tr-slot');
+      if (!slot) return;
+      slot.replaceChildren();
+      if (m.tr) {
+        slot.append(h('div', { class: 'msg-tr' }, m.tr),
+          h('div', { class: 'msg-acts' },
+            TW.env.tts ? h('button', { type: 'button', class: 'linkbtn', onclick: () => this.speak(m.tr, this.self.lang) }, '🔊 ' + TW.t('Listen')) : null,
+            h('button', { type: 'button', class: 'linkbtn', onclick: () => { m.tr = ''; this.trPaint(m); } }, '✖ ' + TW.t('Hide translation'))));
+      } else if (m.trBusy) {
+        slot.append(h('div', { class: 'msg-acts muted' }, '🌐 ' + TW.t('Translating') + '…'));
+      } else {
+        const f = this.peerLang(m.from);
+        if (f === 'auto' || base(f) !== base(this.self.lang)) {
+          slot.append(h('div', { class: 'msg-acts' }, h('button', { type: 'button', class: 'linkbtn', onclick: () => this.trChat(m) }, '🌐 ' + TW.t('Translate'))));
+        }
+      }
+    },
+
+    async trChat(m, { auto = false } = {}) {
+      if (!auto && !(await this.trConsent())) return;
+      m.trBusy = true;
+      this.trPaint(m);
+      try {
+        const r = await this.translateText(m.text, this.peerLang(m.from));
+        m.tr = r.same ? '' : r.text;
+        if (r.same && !auto) this.toast('🌐 That message is already in your language');
+      } catch (e) {
+        if (!auto || (e && e.code === 'quota')) this.trNoteError(e);
+      }
+      m.trBusy = false;
+      this.trPaint(m);
+    },
+
+    /** onChat hook: new public messages from others are translated at once when the person chose that */
+    trAutoChat(msg) {
+      const t = this.trInit();
+      if (!t.chat || !this.trActive() || msg.dm || msg.self || msg.sys || !this.trNeeds(msg.from)) return;
+      this.trChat(msg, { auto: true });
+    },
+
+    /* ================= settings ================= */
+    trSettings() {
+      const t = this.trInit();
+      if (!t.server) return [];
+      const box = h('div', { class: 'tr-settings' });
+      const row = (label, checked, onchange, disabled) => {
+        const i = h('input', { type: 'checkbox', checked, disabled, onchange: () => onchange(i.checked) });
+        return h('label', { class: 'check' }, i, h('span', null, label));
+      };
+      const save = (k, v) => { t[k] = v; TW.store.set('tr.' + k, v); };
+      const render = () => {
+        const on = this.trActive();
+        box.replaceChildren(
+          row('🌐 Translate what others say and write into my language', on, async (v) => { if (v) await this.toggleTranslate(true); else this.trSet(false); render(); }),
+          row('💬 Translate new chat messages automatically', t.chat, (v) => save('chat', v), !on),
+          TW.env.tts ? row('🔊 Read translations aloud', t.speak, (v) => save('speak', v), !on) : null,
+          row('🔤 Show the original words too', t.orig, (v) => { save('orig', v); this.renderCaptions(); }, !on),
+          h('div', { class: 'note' }, '🌐 Only text is translated, through this server and the translation service named when you turn it on. Private messages are translated only when you tap Translate on them. Reading aloud uses this device’s own voice, not the speaker’s. Translations can be wrong.'));
+      };
+      this._trRender = render;
+      render();
+      return [h('div', { class: 'section-title' }, '🌐 Live translation'), box];
+    },
+  };
+
+  for (const k of Object.getOwnPropertyNames(X)) Object.defineProperty(Room.prototype, k, Object.getOwnPropertyDescriptor(X, k));
+})(window);
+</script>
 <script>/* main.js */
 /* TalkWorld AI - start-up, lobby, pre-join, waiting room and "left" screens. */
 (function (global) {
@@ -7169,7 +7594,7 @@ var qrcode = function() {
         h('section', { class: 'card' }, h('h2', null, '🔗 Join a meeting'), h('p', { class: 'muted', style: { margin: '0 0 8px' } }, 'Have a link or a code? Paste it here.'),
           h('label', { class: 'field' }, h('span', null, '🔑 Link or code'), code), jerr,
           h('button', { type: 'button', class: 'btn block', onclick: join }, '➡️ Continue'), recentBox)),
-      h('p', { class: 'footer' }, '🔐 Camera and microphone start only when you allow them. 🤖 AI voice translation and recordings are not part of this version yet — what you see here is real, working video, chat and groups.'),
+      h('p', { class: 'footer' }, '🔐 Camera and microphone start only when you allow them. 🤖 Voice-to-voice translation and AI explanations are not part of this version yet — what you see here is real, working video, chat, groups and text translation (beta).'),
     ));
   }
 

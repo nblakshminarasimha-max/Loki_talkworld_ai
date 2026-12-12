@@ -19,6 +19,7 @@
     constructor({ backend, join, hostKey, media, initial, onExit, link, cfg }) {
       this.backend = backend;
       this.cfgProvider = cfg && cfg.provider;
+      this.cfgTranslate = (cfg && cfg.translate) || null;
       this.j = join;
       this.meetingId = join.meeting.id;
       this.meeting = join.meeting;
@@ -165,14 +166,14 @@
       this.onExit({ reason, message, ...extra });
     }
 
-    toast(msg, kind) { TW.toast(msg, kind); }
+    toast(msg, kind, ms) { TW.toast(msg, kind, ms); }
 
     /* =================================================== DOM */
     mount() {
       this.gridEl = h('div', { class: 'grid', role: 'list', 'aria-label': 'Participants' });
       this.spotMain = h('div', { class: 'spot-main' });
       this.stripEl = h('div', { class: 'strip' });
-      this.captionsEl = h('div', { class: 'captions', 'aria-live': 'polite' });
+      this.captionsEl = h('div', { class: 'captions', 'aria-live': 'polite', 'data-notr': '1' });
       this.globalReact = h('div', { class: 'reactions-global' });
       this.bannerEl = h('div', { class: 'banner-slot' });
       this.audioSink = h('div', { class: 'hidden', 'aria-hidden': 'true' });
@@ -825,6 +826,7 @@
 
     /* =================================================== captions */
     onCaption(m) {
+      if (m.from !== this.self.id && this.trCaption && this.trCaption(m)) return; // translated captions (translate.js)
       this.caps.set(m.from, { name: m.name, text: m.text, ts: Date.now() });
       this.renderCaptions();
     }
@@ -833,7 +835,7 @@
       const now = Date.now();
       for (const [k, v] of this.caps) if (now - v.ts > 6000) this.caps.delete(k);
       const lines = [...this.caps.values()].sort((a, b) => b.ts - a.ts).slice(0, 2).reverse();
-      this.captionsEl.replaceChildren(...lines.map((l) => h('div', null, h('b', null, l.name), l.text)));
+      this.captionsEl.replaceChildren(...lines.map((l) => (this.capEl ? this.capEl(l) : h('div', null, h('b', null, l.name), l.text))));
       clearTimeout(this._capT);
       if (lines.length) this._capT = setTimeout(() => this.renderCaptions(), 1500);
     }
@@ -851,6 +853,7 @@
         r.lang = TW.langTag(this.self.lang);
         let lastSent = 0;
         r.onresult = (ev) => {
+          if (this.ttsQuiet && this.ttsQuiet()) return; // do not caption the translation this device is reading aloud
           let text = '';
           let final = false;
           for (let i = ev.resultIndex; i < ev.results.length; i++) { text += ev.results[i][0].transcript; if (ev.results[i].isFinal) final = true; }

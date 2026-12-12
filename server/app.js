@@ -8,6 +8,7 @@ import {
   cleanText, cleanLang, cleanId, newMeetingId, newIdentity, newToken, sha256, safeEqual,
   hashPassword, verifyPassword, signJwt, verifyJwt, isHostIdentity,
 } from './security.js';
+import { TranslateError, normLang } from './translate.js';
 
 export class HttpError extends Error {
   constructor(status, code, message, extra = {}) {
@@ -43,7 +44,7 @@ function publicInfo(m, cfg) {
   };
 }
 
-export function createApp({ cfg, store, adapter, limiter, publicDir = path.join(ROOT, 'public') }) {
+export function createApp({ cfg, store, adapter, limiter, translator = null, publicDir = path.join(ROOT, 'public') }) {
   const app = express();
   app.set('trust proxy', cfg.trustProxy);
   app.disable('x-powered-by');
@@ -173,7 +174,58 @@ export function createApp({ cfg, store, adapter, limiter, publicDir = path.join(
       provider: cfg.provider,
       capacity: adapter.capacity,
       features: { waitingRoom: true, password: true, breakouts: true, chat: true, reactions: true, screenShare: true },
+      translate: {
+        enabled: Boolean(translator?.enabled),
+        provider: translator?.enabled ? translator.provider : null,
+        maxChars: translator?.enabled ? translator.maxChars : 0,
+      },
     });
+  });
+
+  /* ---------- translation (text only; needs a meeting session) ---------- */
+  app.get('/api/translate/status', limit('tr-status', 60), async (req, res) => {
+    if (!translator) return res.json({ enabled: false, provider: 'none' });
+    const probe = req.query.probe === '1';
+    const out = translator.status({ includeProbe: probe });
+    if (probe && translator.enabled) {
+      // Rate limited separately and cached for 30 minutes inside the translator, so this cannot burn the free quota.
+      const lim = limiter?.hit(`tr-probe:${req.ip}`, 6, 60_000);
+      if (lim && !lim.ok) throw new HttpError(429, 'rate_limited', 'Too many requests. Please wait a moment.', { retryAfter: lim.retryAfter });
+      await translator.probe();
+      return res.json(translator.status({ includeProbe: true }));
+    }
+    res.json(out);
+  });
+
+  app.post('/api/translate', limit('tr-ip', 600), async (req, res) => {
+    if (!translator?.enabled) throw new HttpError(503, 'disabled', 'Translation is switched off on this server.');
+    const h = String(req.get('authorization') || '');
+    const claims = h.startsWith('Bearer ') ? verifyJwt(h.slice(7), cfg.appSecret) : null;
+    const m = claims && claims.k === 'sess' ? store.get(claims.m) : null;
+    if (!m) throw new HttpError(401, 'bad_session', 'Your session expired. Please join again.');
+    if (m.rt.banned.has(claims.id)) throw new HttpError(403, 'removed', 'You were removed from this meeting.');
+    if (limiter) {
+      const r = limiter.hit(`tr:${claims.m}:${claims.id}`, 90, 60_000);
+      if (!r.ok) {
+        res.setHeader('Retry-After', String(r.retryAfter));
+        throw new HttpError(429, 'rate_limited', 'Too many translations at once. Please wait a moment.', { retryAfter: r.retryAfter });
+      }
+    }
+    const b = bodyOf(req);
+    if (typeof b.text !== 'string') throw new HttpError(400, 'bad_request', 'There is no text to translate.');
+    if (!normLang(b.to)) throw new HttpError(400, 'bad_request', 'Language codes look wrong.');
+    if (b.from != null && !normLang(b.from, { allowAuto: true })) throw new HttpError(400, 'bad_request', 'Language codes look wrong.');
+    try {
+      const r = await translator.translate({ text: b.text, from: b.from, to: b.to });
+      if (r.cached || r.same) res.setHeader('X-Translate-Cache', r.same ? 'same' : 'hit');
+      res.json({ text: r.text, from: r.from, to: r.to, provider: r.provider, cached: r.cached, same: r.same });
+    } catch (e) {
+      if (e instanceof TranslateError) {
+        if (e.extra?.retryAfter) res.setHeader('Retry-After', String(e.extra.retryAfter));
+        throw new HttpError(e.status, e.code, e.message, e.extra);
+      }
+      throw e;
+    }
   });
 
   app.post('/api/meetings', limit('create', cfg.createPerMin), async (req, res) => {

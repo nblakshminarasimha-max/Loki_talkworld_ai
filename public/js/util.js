@@ -18,6 +18,7 @@
     touch: safe(() => matchMedia('(pointer:coarse)').matches, false),
     mobile: safe(() => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent), false),
     speech: safe(() => Boolean(global.SpeechRecognition || global.webkitSpeechRecognition), false),
+    tts: safe(() => Boolean(global.speechSynthesis && global.SpeechSynthesisUtterance), false),
     share: safe(() => typeof navigator.share === 'function', false),
     fullscreen: safe(() => Boolean(document.documentElement.requestFullscreen), false),
   };

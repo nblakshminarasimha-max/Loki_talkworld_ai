@@ -175,7 +175,7 @@
         h('section', { class: 'card' }, h('h2', null, '🔗 Join a meeting'), h('p', { class: 'muted', style: { margin: '0 0 8px' } }, 'Have a link or a code? Paste it here.'),
           h('label', { class: 'field' }, h('span', null, '🔑 Link or code'), code), jerr,
           h('button', { type: 'button', class: 'btn block', onclick: join }, '➡️ Continue'), recentBox)),
-      h('p', { class: 'footer' }, '🔐 Camera and microphone start only when you allow them. 🤖 AI voice translation and recordings are not part of this version yet — what you see here is real, working video, chat and groups.'),
+      h('p', { class: 'footer' }, '🔐 Camera and microphone start only when you allow them. 🤖 Voice-to-voice translation and AI explanations are not part of this version yet — what you see here is real, working video, chat, groups and text translation (beta).'),
     ));
   }
 

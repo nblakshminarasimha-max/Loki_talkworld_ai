@@ -8,7 +8,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const safeScript = (code) => code.replace(/<\/script/gi, '<\\/script');
 
-const order = ['util', 'i18n', 'emoji', 'recordlog', 'signaling', 'mesh', 'backend', 'media', 'ui', 'room', 'panels', 'extras', 'main'];
+const order = ['util', 'i18n', 'emoji', 'recordlog', 'signaling', 'mesh', 'backend', 'media', 'ui', 'room', 'panels', 'extras', 'translate', 'main'];
 const qr = read('node_modules/qrcode-generator/dist/qrcode.js');
 const css = read('public/css/app.css');
 const icon = 'data:image/svg+xml;base64,' + Buffer.from(read('public/icons/icon.svg')).toString('base64');

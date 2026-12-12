@@ -53,6 +53,10 @@ with sync_playwright() as pw:
     media_on(host)
     host.click("button:has-text('Start as host')")
     host.wait_for_selector(".room", timeout=10000)
+    host.click("#cb-more")
+    demo_menu = host.inner_text(".menu")
+    host.keyboard.press("Escape")
+    check("offline demo does not offer server translation (and shows no broken button)", "Translate for me" not in demo_menu, demo_menu[:200])
 
     ga = tab(ctx, "alice")
     ga.goto(FILE + "#/m/" + mid)

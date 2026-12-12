@@ -21,7 +21,7 @@ function load() {
 const SPLIT = /^((?:\d+[.)]\s*)?[\s\p{S}\p{Extended_Pictographic}️‍]*)([\s\S]*?)([\s\p{S}\p{Extended_Pictographic}️‍…!?.:]*)$/u;
 
 // all text the app can show: source files + html pages (JS escapes removed)
-const corpus = ['public/js/main.js', 'public/js/room.js', 'public/js/panels.js', 'public/js/extras.js', 'public/js/recordlog.js', 'public/js/backend.js', 'public/js/util.js', 'public/js/signaling.js',
+const corpus = ['public/js/main.js', 'public/js/room.js', 'public/js/panels.js', 'public/js/extras.js', 'public/js/translate.js', 'public/js/recordlog.js', 'public/js/backend.js', 'public/js/util.js', 'public/js/signaling.js',
   'public/js/media.js', 'public/js/ui.js', 'public/js/emoji.js', 'public/index.html', 'public/meet.html'].map(read).join('\n').replace(/\\'/g, "'").replace(/\s+/g, ' ');
 
 test('every English key is reachable (no trailing punctuation or emoji hiding in the key)', () => {

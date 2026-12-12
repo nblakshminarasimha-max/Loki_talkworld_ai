@@ -1,11 +1,11 @@
 # 🌍 TalkWorld AI — One World. Every Language. One Voice.
 
-Free video meetings: meeting link + QR, camera/mic, screen share, chat, emojis, groups (breakout rooms), host controls, data saver, live captions, **Telugu / Hindi / English interface**, recording on your own device, and a **host-only meeting record (who joined, who chatted with whom)**.
+Free video meetings: meeting link + QR, camera/mic, screen share, chat, emojis, groups (breakout rooms), host controls, data saver, live captions with **translation into each person's language (beta)**, **Telugu / Hindi / English interface**, recording on your own device, and a **host-only meeting record (who joined, who chatted with whom)**.
 Works on phones first, then tablet and desktop.
 
-> 🌍 **Main feature (planned): AI Live Voice Translation** — live speech translation between languages. This is the next big step and is **not built yet** (see section 9).
+> 🌍 **Live translation (beta, text-based) works now**: captions and chat are translated into each person's language, with optional read-aloud. **Voice-to-voice translation (speaker's own voice) is the next big step and is not built yet** (see section 9).
 
-> **Honest status (చదవండి):** ✅ చేసినవి నిజంగా పనిచేస్తాయి & test చేశాను. ❌ **AI voice translation, accounts, cloud recording, admin panel — ఇంకా build చేయలేదు** (README చివర "Not built yet" చూడండి).
+> **Honest status (చదవండి):** ✅ చేసినవి నిజంగా పనిచేస్తాయి & test చేశాను. ❌ **Voice-to-voice translation, accounts, cloud recording, admin panel — ఇంకా build చేయలేదు** (README చివర "Not built yet" చూడండి).
 
 ---
 
@@ -55,9 +55,14 @@ Mode తనిఖీ: `http://localhost:3000/api/config`.
 - **Chat**: అందరికీ + **private (DM)**, **emoji picker**, reactions 🎉👍❤️, ✋ hand raise
 - **Groups (breakout rooms)**: auto-split లేదా empty groups, ప్రతి గ్రూప్ కి సొంత video+chat, announce, "Bring everyone back"
 - **Host controls**: mute all, mute/remove person, admit from waiting room, lock, end for everyone
+- **🌐 Live translation (beta)**: More → *Translate for me*. ఇతరులు మాట్లాడిన **captions** మీ భాషలోకి అనువదించి చూపిస్తుంది (original కూడా చూపవచ్చు), chat లో ప్రతి message కి **🌐 Translate** button, కావాలంటే కొత్త *public* chat messages ఆటోమేటిక్ గా, మరియు **🔊 Read aloud** (మీ device యొక్క సొంత voice తో — మాట్లాడినవారి voice కాదు).
+  - ఎలా పనిచేస్తుంది: మాట్లాడేవారి browser (Chrome) వారి voice ని text గా మారుస్తుంది (Live captions ఆన్ ఉండాలి) → ఆ **text మాత్రమే** ఈ server ద్వారా translation service కి వెళ్తుంది → ప్రతి listener కి వారి భాషలో కనిపిస్తుంది. మీ "I speak" భాష ఆధారంగా; మాట్లాడేవారి భాష వారి "I speak" నుండి తెలుస్తుంది.
+  - 🔒 మొదటిసారి **అనుమతి pop-up** (service పేరు చూపిస్తుంది) — అనుమతించే వరకు ఏమీ పంపబడదు. Voice/video translation service కి వెళ్లవు. **Private (DM) messages ఆటోమేటిక్ గా అనువదించబడవు** — ఆ message పై *Translate* నొక్కితేనే. Text server లో save కాదు, log కాదు; చిన్న cache (24 గంటలు, memory లో మాత్రమే).
+  - 🆓 **Free-first**: key లేకుండా MyMemory (ఉచితం, కానీ రోజువారీ limit చిన్నది — ఈ server లో 4,500 అక్షరాలు/రోజు; `MYMEMORY_EMAIL` పెడితే ~10 రెట్లు). మెరుగైనవి (ఇంకా ఉచితమే సాధారణ వాడుకకు): Google Cloud Translation (నెలకు 5 లక్షల అక్షరాలు free), Microsoft Translator (నెలకు 20 లక్షలు free), లేదా LibreTranslate (మీ సొంత server). Key పెట్టగానే ఆటోమేటిక్ గా వాడుతుంది — `.env.example` చూడండి. Limit అయిపోతే friendly message వస్తుంది, captions మాట్లాడినవారి భాషలోనే కనిపిస్తాయి.
+  - ⚠️ పరిమితులు: మాట్లాడేవారి browser captions ఆన్ చేసి ఉంటేనే (Chrome/Edge లో మాత్రమే speech-to-text ఉంటుంది; Safari/Firefox లో మీ సొంత voice captions రావు కానీ ఇతరుల అనువాదాలు చదవొచ్చు). వాక్యం పూర్తయిన తర్వాతే అనువాదం వస్తుంది (కొద్ది సెకన్ల ఆలస్యం). అనువాదాలు తప్పు కావచ్చు. 🔊 కోసం మీ device లో ఆ భాష voice ఉండాలి (లేకపోతే చెబుతుంది). Offline demo file లో ఇది ఉండదు (server కావాలి). నిజమైన translation providers తో test చేయలేదు — mock servers తో (MyMemory/Google/Azure/LibreTranslate request shapes) మరియు నకిలీ speech engine తో browser లో test చేశాను; మీ key తో `npm run doctor -- --url https://…` చేసి నిర్ధారించుకోండి.
 - **Help me understand** 🙋: "Please repeat / speak slowly / explain simply…" అని ఒక్క tap తో చెప్పే signals (ఇది AI కాదు — chat message + emoji)
-- **Live captions (beta)**: మీ బ్రౌజర్ speech service తో; ఇతరులకు text కనిపిస్తుంది (Chrome లో voice ని Google కి పంపవచ్చు)
-- **🌐 Interface language**: English / తెలుగు / हिन्दी — homepage, start screen, meeting room, menus, chat, settings. (Interface మాత్రమే — ఇది *అనువాదం* కాదు; కొన్ని చిన్న సందేశాలు English లోనే ఉండవచ్చు.)
+- **Live captions (beta)**: మీ బ్రౌజర్ speech service తో; ఇతరులకు text కనిపిస్తుంది (Chrome లో voice ని Google కి పంపవచ్చు). Translation పైన చూడండి.
+- **🌐 Interface language**: English / తెలుగు / हिन्दी — homepage, start screen, meeting room, menus, chat, settings. (ఇది interface భాష మాత్రమే; ఇతరుల మాటల అనువాదం పైన *Live translation*. కొన్ని చిన్న సందేశాలు English లోనే ఉండవచ్చు.)
 - **🔴 Recording (మీ device లో)**: More → *Record meeting*. Video grid + అందరి audio mix → `.webm` file మీ phone/computer లో save. ఇతరులకు chat లో "recording started" notice వెళ్తుంది. Server కి ఏమీ upload కాదు. గరిష్టం 45 నిమిషాలు. Recording Chrome లో మాత్రమే test చేశాను; browser సపోర్ట్ చేయకపోతే ఆ option menu లో కనిపించదు.
 - **💾 Save chat** (.txt) / **Copy chat**
 - **📒 Meeting record (host కి మాత్రమే)**: More → *Meeting record*. ఎవరు ఎప్పుడు join/leave అయ్యారు, public chat, మరియు **ఎవరు ఎవరికి private message పంపారు** (ఎన్ని, ఎప్పుడు) — server లో save అవుతుంది; host *Save as text* / *Save as spreadsheet (.csv, Excel/Sheets లో Telugu సరిగ్గా వస్తుంది)* గా download చేసుకోవచ్చు. Meeting **End for everyone** చేసినప్పుడు record host device లో auto-save అవుతుంది.
@@ -74,7 +79,7 @@ Mode తనిఖీ: `http://localhost:3000/api/config`.
 ## 🧪 5) Tests
 
 ```bash
-npm test                      # 84 tests: API 20, WebSocket hub 13, LiveKit adapter 7, LiveKit client 18, language table 6, meeting record 14, record report 6
+npm test                      # 112 tests: API 20, WebSocket hub 13, LiveKit adapter 7, LiveKit client 18, language table 6, meeting record 14, record report 6, translation server 21, translation client 7
 npm run doctor                # setup check
 npm run typecheck             # type-check the LiveKit client code
 
@@ -84,6 +89,7 @@ python3 test/e2e_more.py      # waiting room, breakouts, data saver, mobile layo
 python3 test/e2e_extras.py    # chat save + recording (checks the video/audio file)
 python3 test/e2e_i18n.py      # Telugu / Hindi / English
 python3 test/e2e_record.py    # host + 2 guests: meeting record, downloads, recording policy, auto-save on end (uses DATA_DIR=/tmp/twdata)
+python3 test/e2e_translate.py   # translation: starts its own mock translation service + server (port 3112), fake speech engine; consent, captions, chat, read-aloud, quota, off
 python3 test/e2e_standalone.py dist/talkworld-meet.html   # the single-file demo
 ```
 
@@ -113,11 +119,12 @@ git push -u origin main
 
 ## 🚧 9) Not built yet (నిజాయితీగా)
 
-- ❌ **AI voice translation / dubbing / speech-to-speech** (మీ master prompt లో ఉన్న ముఖ్య ఫీచర్) — తదుపరి దశ. ఇప్పుడున్న captions & "Help me understand" అనువాదం కాదు.
+- ❌ **Voice-to-voice translation / dubbing / మాట్లాడేవారి సొంత voice తో** (master prompt లోని ముఖ్య ఫీచర్) — తదుపరి దశ. ఇప్పుడున్నది *text* translation (captions + chat) + మీ device voice తో read-aloud. "Help me understand" signals AI కాదు.
+- ❌ AI explanations ("explain simply" అని AI చెప్పడం), Chrome లో on-device translation API వాడకం
 - ❌ Accounts / login, invitation tracking, history
 - ❌ Cloud recording, file sharing, admin panel, payments
 - ⚠️ **LiveKit mode**: కోడ్ type-check అయింది, 18 client tests (fake LiveKit తో), server adapter 7 tests (mock API తో) పాస్. కానీ **నిజమైన LiveKit server తో end-to-end video test చేయలేదు** (నా sandbox నుండి సాధ్యం కాలేదు). మీ key తో `npm run doctor` + ఒక real call తో నిర్ధారించుకోండి.
-- ⚠️ Render blueprint, Dockerfile, docker-compose — test చేయలేదు (పైన చూడండి).
+- ✅ Render: `render.yaml` Blueprint తో free web service deploy అయింది, `/api/health`, `/api/config`, home page నిజంగా live లో ఓపెన్ అయ్యాయి. ⚠️ Free plan: 15 నిమిషాల తర్వాత sleep, restart అయితే meetings/records పోతాయి (disk erased). Dockerfile, docker-compose — test చేయలేదు.
 - ⚠️ Real phones (iOS Safari, వివిధ Android) పై test చేయలేదు; desktop Chrome + mobile-size emulation మాత్రమే.
 
 © TalkWorld AI. Built to be free-first.

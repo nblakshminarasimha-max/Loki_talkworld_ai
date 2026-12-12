@@ -5,7 +5,7 @@
  * screens translated too). Names, chat messages and anything typed by people are never touched.
  * Anything without a translation simply stays in English - nothing breaks.
  *
- * This translates the INTERFACE only. It is not AI translation of what people say.
+ * This translates the INTERFACE only. Translating what people say is a separate feature (translate.js, server-side).
  */
 (function (global) {
   'use strict';
@@ -42,7 +42,7 @@
     ['Please enter your name', 'దయచేసి మీ పేరు నమోదు చేయండి', 'कृपया अपना नाम दर्ज करें'],
     ['That does not look like a meeting link or code', 'ఇది మీటింగ్ లింక్ లేదా కోడ్‌లా లేదు', 'यह मीटिंग लिंक या कोड जैसा नहीं लगता'],
     ['Camera and microphone start only when you allow them', 'మీరు అనుమతిస్తేనే కెమెరా, మైక్రోఫోన్ ప్రారంభమవుతాయి', 'कैमरा और माइक्रोफ़ोन तभी शुरू होते हैं जब आप अनुमति दें'],
-    ['AI voice translation and recordings are not part of this version yet — what you see here is real, working video, chat and groups', 'AI వాయిస్ అనువాదం ఈ వెర్షన్‌లో ఇంకా లేదు — ఇక్కడ కనిపించేవి నిజంగా పనిచేసే వీడియో, చాట్, గ్రూపులు', 'AI वॉइस अनुवाद अभी इस संस्करण में नहीं है — यहाँ जो दिखता है वह असली, काम करने वाला वीडियो, चैट और ग्रुप है'],
+    ['Voice-to-voice translation and AI explanations are not part of this version yet — what you see here is real, working video, chat, groups and text translation (beta)', 'వాయిస్-టు-వాయిస్ అనువాదం, AI వివరణలు ఈ వెర్షన్‌లో ఇంకా లేవు — ఇక్కడ కనిపించేవి నిజంగా పనిచేసే వీడియో, చాట్, గ్రూపులు, టెక్స్ట్ అనువాదం (బీటా)', 'वॉइस-टू-वॉइस अनुवाद और AI व्याख्या अभी इस संस्करण में नहीं हैं — यहाँ जो दिखता है वह असली, काम करने वाला वीडियो, चैट, ग्रुप और टेक्स्ट अनुवाद (बीटा) है'],
 
     /* ---- looking up / joining ---- */
     ['Looking for your meeting', 'మీ మీటింగ్ కోసం వెతుకుతున్నాం', 'आपकी मीटिंग खोज रहे हैं'],
@@ -163,6 +163,34 @@
     ['The host ended the meeting for everyone', 'హోస్ట్ అందరికీ మీటింగ్ ముగించారు', 'होस्ट ने सभी के लिए मीटिंग खत्म की'],
     ['Everyone was brought back to the main room', 'అందరినీ ప్రధాన గదికి తిరిగి తీసుకువచ్చారు', 'सभी को मुख्य कमरे में वापस लाया गया'],
 
+    /* ---- live translation ---- */
+    ['Translation: on', 'అనువాదం: ఆన్', 'अनुवाद: चालू'], ['Translate for me (beta)', 'నా కోసం అనువదించు (బీటా)', 'मेरे लिए अनुवाद करें (बीटा)'],
+    ['Turn on translation', 'అనువాదం ఆన్ చేయాలా', 'अनुवाद चालू करें'],
+    ['TalkWorld will translate other people’s live captions, and chat messages you tap Translate on, into your language', 'ఇతరుల లైవ్ క్యాప్షన్లను, మీరు అనువదించు నొక్కిన చాట్ సందేశాలను TalkWorld మీ భాషలోకి అనువదిస్తుంది', 'TalkWorld दूसरों के लाइव कैप्शन और आपके द्वारा अनुवाद दबाए गए चैट संदेशों को आपकी भाषा में अनुवाद करेगा'],
+    ['Only text is sent to the translation service, through this TalkWorld server. Your voice and video are never sent to it', 'అనువాద సేవకు టెక్స్ట్ మాత్రమే ఈ TalkWorld సర్వర్ ద్వారా పంపబడుతుంది. మీ గొంతు, వీడియో దానికి ఎప్పటికీ పంపబడవు', 'अनुवाद सेवा को सिर्फ़ टेक्स्ट इस TalkWorld सर्वर के ज़रिए भेजा जाता है। आपकी आवाज़ और वीडियो उसे कभी नहीं भेजे जाते'],
+    ['Your own captions use your browser’s speech service, which may send your voice to its provider', 'మీ స్వంత క్యాప్షన్లు మీ బ్రౌజర్ స్పీచ్ సేవను వాడతాయి; అది మీ గొంతును దాని ప్రొవైడర్‌కు పంపవచ్చు', 'आपके अपने कैप्शन आपके ब्राउज़र की स्पीच सेवा का उपयोग करते हैं, जो आपकी आवाज़ उसके प्रदाता को भेज सकती है'],
+    ['Translation service', 'అనువాద సేవ', 'अनुवाद सेवा'],
+    ['Translations can be wrong. For important things, ask the person again', 'అనువాదాలు తప్పు కావచ్చు. ముఖ్యమైన విషయాలకు ఆ వ్యక్తిని మళ్లీ అడగండి', 'अनुवाद गलत हो सकते हैं। ज़रूरी बातों के लिए व्यक्ति से दोबारा पूछें'],
+    ['Not now', 'ఇప్పుడు కాదు', 'अभी नहीं'], ['Turn on', 'ఆన్ చేయండి', 'चालू करें'],
+    ['Translation is on', 'అనువాదం ఆన్‌లో ఉంది', 'अनुवाद चालू है'], ['Translation is off', 'అనువాదం ఆఫ్‌లో ఉంది', 'अनुवाद बंद है'],
+    ['Translation is not available here', 'ఇక్కడ అనువాదం అందుబాటులో లేదు', 'यहाँ अनुवाद उपलब्ध नहीं है'],
+    ['This browser cannot caption your own voice (try Chrome). You can still read translations of others', 'ఈ బ్రౌజర్ మీ గొంతుకు క్యాప్షన్లు ఇవ్వలేదు (Chrome ప్రయత్నించండి). ఇతరుల అనువాదాలను మీరు ఇప్పటికీ చదవవచ్చు', 'यह ब्राउज़र आपकी आवाज़ के कैप्शन नहीं बना सकता (Chrome आज़माएँ)। आप दूसरों के अनुवाद अब भी पढ़ सकते हैं'],
+    ['Today’s free translation limit is used up. It resets later', 'ఈ రోజు ఉచిత అనువాద పరిమితి అయిపోయింది. తర్వాత రీసెట్ అవుతుంది', 'आज की मुफ़्त अनुवाद सीमा खत्म हो गई है। यह बाद में रीसेट होगी'],
+    ['Too many translations at once. Please wait a moment', 'ఒకేసారి చాలా అనువాదాలు. కొంచెం ఆగండి', 'एक साथ बहुत सारे अनुवाद। कृपया थोड़ा रुकें'],
+    ['This language pair is not supported', 'ఈ భాషల జంటకు మద్దతు లేదు', 'यह भाषा जोड़ी समर्थित नहीं है'],
+    ['Translation is switched off on this server', 'ఈ సర్వర్‌లో అనువాదం ఆఫ్ చేయబడింది', 'इस सर्वर पर अनुवाद बंद है'],
+    ['Your session expired. Please join again', 'మీ సెషన్ ముగిసింది. దయచేసి మళ్లీ చేరండి', 'आपका सेशन खत्म हो गया। कृपया फिर से शामिल हों'],
+    ['Translation is not answering right now. Please try again', 'అనువాదం ప్రస్తుతం స్పందించడం లేదు. మళ్లీ ప్రయత్నించండి', 'अनुवाद अभी जवाब नहीं दे रहा। कृपया फिर कोशिश करें'],
+    ['That message is already in your language', 'ఆ సందేశం ఇప్పటికే మీ భాషలో ఉంది', 'वह संदेश पहले से आपकी भाषा में है'],
+    ['No voice for your language on this device. You can add one in your device’s speech settings', 'ఈ పరికరంలో మీ భాషకు వాయిస్ లేదు. మీ పరికర స్పీచ్ సెట్టింగ్స్‌లో ఒకటి జోడించవచ్చు', 'इस डिवाइस पर आपकी भाषा की आवाज़ नहीं है। आप डिवाइस की स्पीच सेटिंग्स में जोड़ सकते हैं'],
+    ['Translate', 'అనువదించు', 'अनुवाद करें'], ['Translating', 'అనువదిస్తోంది', 'अनुवाद हो रहा है'], ['Listen', 'వినండి', 'सुनें'], ['Hide translation', 'అనువాదం దాచు', 'अनुवाद छिपाएँ'],
+    ['Live translation', 'లైవ్ అనువాదం', 'लाइव अनुवाद'],
+    ['Translate what others say and write into my language', 'ఇతరులు చెప్పేది, రాసేది నా భాషలోకి అనువదించు', 'दूसरे जो कहें और लिखें उसे मेरी भाषा में अनुवाद करें'],
+    ['Translate new chat messages automatically', 'కొత్త చాట్ సందేశాలను ఆటోమేటిక్‌గా అనువదించు', 'नए चैट संदेश अपने आप अनुवाद करें'],
+    ['Read translations aloud', 'అనువాదాలను గట్టిగా చదివి వినిపించు', 'अनुवाद ज़ोर से पढ़कर सुनाएँ'],
+    ['Show the original words too', 'అసలు మాటలు కూడా చూపించు', 'मूल शब्द भी दिखाएँ'],
+    ['Only text is translated, through this server and the translation service named when you turn it on. Private messages are translated only when you tap Translate on them. Reading aloud uses this device’s own voice, not the speaker’s. Translations can be wrong', 'టెక్స్ట్ మాత్రమే అనువదించబడుతుంది — ఈ సర్వర్ ద్వారా, ఆన్ చేసినప్పుడు చెప్పిన అనువాద సేవతో. ప్రైవేట్ సందేశాలు మీరు వాటిపై అనువదించు నొక్కినప్పుడే అనువదించబడతాయి. గట్టిగా చదవడానికి ఈ పరికరం స్వంత వాయిస్ వాడతారు, మాట్లాడేవారిది కాదు. అనువాదాలు తప్పు కావచ్చు', 'सिर्फ़ टेक्स्ट का अनुवाद होता है — इस सर्वर और चालू करते समय बताई गई अनुवाद सेवा के ज़रिए। निजी संदेश तभी अनुवाद होते हैं जब आप उन पर अनुवाद करें दबाएँ। ज़ोर से पढ़ने में इसी डिवाइस की अपनी आवाज़ इस्तेमाल होती है, बोलने वाले की नहीं। अनुवाद गलत हो सकते हैं'],
+    ["Already working (beta): live captions translated for each listener, translated chat messages, and an optional read-aloud with the listener's own device voice. 🛠️ Not built yet: translated speech in the speaker's own voice", 'ఇప్పటికే పనిచేస్తోంది (బీటా): ప్రతి వినేవారికి అనువదించిన లైవ్ క్యాప్షన్లు, అనువదించిన చాట్ సందేశాలు, వినేవారి పరికర వాయిస్‌తో ఐచ్ఛిక గట్టిగా చదవడం. 🛠️ ఇంకా లేదు: మాట్లాడేవారి స్వంత గొంతుతో అనువదించిన ప్రసంగం', 'पहले से काम कर रहा है (बीटा): हर सुनने वाले के लिए अनुवादित लाइव कैप्शन, अनुवादित चैट संदेश, और सुनने वाले के डिवाइस की आवाज़ में वैकल्पिक ज़ोर से पढ़ना। 🛠️ अभी नहीं बना: बोलने वाले की अपनी आवाज़ में अनुवादित भाषण'],
     /* ---- more menu ---- */
     ['Stop sharing screen', 'స్క్రీన్ షేరింగ్ ఆపండి', 'स्क्रीन शेयरिंग रोकें'], ['Lower hand', 'చేయి దించండి', 'हाथ नीचे करें'],
     ['Help me understand', 'నాకు అర్థమయ్యేలా సహాయం చేయండి', 'मुझे समझने में मदद करें'], ['Invite people', 'వ్యక్తులను ఆహ్వానించండి', 'लोगों को आमंत्रित करें'],
@@ -224,7 +252,7 @@
     ['Auto (best quality)', 'ఆటో (ఉత్తమ నాణ్యత)', 'ऑटो (सर्वोत्तम गुणवत्ता)'], ['Low data', 'తక్కువ డేటా', 'कम डेटा'], ['Data saver', 'డేటా సేవర్', 'डेटा सेवर'], ['Audio only', 'ఆడియో మాత్రమే', 'सिर्फ़ ऑडियो'],
     ['Language', 'భాష', 'भाषा'], ['My language', 'నా భాష', 'मेरी भाषा'], ['I speak', 'నేను మాట్లాడేది', 'मैं बोलता/बोलती हूँ'], ['Layout', 'లేఅవుట్', 'लेआउट'], ['Grid', 'గ్రిడ్', 'ग्रिड'], ['Speaker view', 'స్పీకర్ వ్యూ', 'स्पीकर व्यू'],
     ['Live captions of my voice (beta)', 'నా గొంతు లైవ్ క్యాప్షన్లు (బీటా)', 'मेरी आवाज़ के लाइव कैप्शन (बीटा)'], ['Auto', 'ఆటో', 'ऑटो'], ['Default', 'డిఫాల్ట్', 'डिफ़ॉल्ट'],
-    ['Captions use your browser’s speech service, which may send your voice to its provider (for example Google in Chrome). Others see the text. This is not AI translation', 'క్యాప్షన్లు మీ బ్రౌజర్ స్పీచ్ సేవను వాడతాయి; అది మీ గొంతును దాని ప్రొవైడర్‌కు (ఉదా. Chrome లో Google) పంపవచ్చు. ఇతరులకు టెక్స్ట్ కనిపిస్తుంది. ఇది AI అనువాదం కాదు', 'कैप्शन आपके ब्राउज़र की स्पीच सेवा का उपयोग करते हैं, जो आपकी आवाज़ उसके प्रदाता (जैसे Chrome में Google) को भेज सकती है। दूसरों को टेक्स्ट दिखता है। यह AI अनुवाद नहीं है'],
+    ['Captions use your browser’s speech service, which may send your voice to its provider (for example Google in Chrome). Others see the text', 'క్యాప్షన్లు మీ బ్రౌజర్ స్పీచ్ సేవను వాడతాయి; అది మీ గొంతును దాని ప్రొవైడర్‌కు (ఉదా. Chrome లో Google) పంపవచ్చు. ఇతరులకు టెక్స్ట్ కనిపిస్తుంది', 'कैप्शन आपके ब्राउज़र की स्पीच सेवा का उपयोग करते हैं, जो आपकी आवाज़ उसके प्रदाता (जैसे Chrome में Google) को भेज सकती है। दूसरों को टेक्स्ट दिखता है'],
     ['Copy diagnostics (for support)', 'డయాగ్నోస్టిక్స్ కాపీ చేయండి (సపోర్ట్ కోసం)', 'डायग्नोस्टिक्स कॉपी करें (सपोर्ट के लिए)'],
     ['Camera/mic permission was denied. Click the 🔒 icon in the address bar and allow access', 'కెమెరా/మైక్ అనుమతి నిరాకరించబడింది. అడ్రస్ బార్‌లోని 🔒 చిహ్నం నొక్కి అనుమతించండి', 'कैमरा/माइक की अनुमति अस्वीकृत हुई। एड्रेस बार में 🔒 आइकन दबाकर अनुमति दें'],
     ['No camera or microphone was found on this device', 'ఈ పరికరంలో కెమెరా లేదా మైక్రోఫోన్ దొరకలేదు', 'इस डिवाइस पर कैमरा या माइक्रोफ़ोन नहीं मिला'],
@@ -237,7 +265,7 @@
     ['I cannot hear you well', 'మీరు నాకు సరిగా వినిపించడం లేదు', 'मुझे आपकी आवाज़ ठीक से नहीं आ रही'], ['I cannot see the shared screen', 'షేర్ చేసిన స్క్రీన్ నాకు కనిపించడం లేదు', 'मुझे शेयर की गई स्क्रीन नहीं दिख रही'],
     ['I have a question', 'నాకు ఒక ప్రశ్న ఉంది', 'मेरा एक सवाल है'], ['Keyboard shortcuts', 'కీబోర్డ్ షార్ట్‌కట్‌లు', 'कीबोर्ड शॉर्टकट'],
     ['Mic on/off', 'మైక్ ఆన్/ఆఫ్', 'माइक चालू/बंद'], ['Camera on/off', 'కెమెరా ఆన్/ఆఫ్', 'कैमरा चालू/बंद'], ['Invite', 'ఆహ్వానం', 'निमंत्रण'],
-    ['Tap one to quietly tell everyone what you need. Automatic AI translation is not built yet, so these signals are sent as a chat message and an emoji', 'మీకేం కావాలో అందరికీ నెమ్మదిగా తెలియజేయడానికి ఒకటి నొక్కండి. ఆటోమేటిక్ AI అనువాదం ఇంకా లేదు, కాబట్టి ఇవి చాట్ సందేశం, ఎమోజీగా వెళ్తాయి', 'अपनी ज़रूरत चुपचाप सबको बताने के लिए एक दबाएँ। ऑटोमैटिक AI अनुवाद अभी नहीं बना है, इसलिए ये चैट संदेश और इमोजी के रूप में जाते हैं'],
+    ['Tap one to quietly tell everyone what you need. These signals are sent as a chat message and an emoji', 'మీకేం కావాలో అందరికీ నెమ్మదిగా తెలియజేయడానికి ఒకటి నొక్కండి. ఈ సంకేతాలు చాట్ సందేశం, ఎమోజీగా వెళ్తాయి', 'अपनी ज़रूरत चुपचाप सबको बताने के लिए एक दबाएँ। ये संकेत चैट संदेश और इमोजी के रूप में जाते हैं'],
 
     /* ---- hosts ---- */
     ['Not the host', 'హోస్ట్ కాదు', 'होस्ट नहीं'],
@@ -256,7 +284,7 @@
     ['Built for phones first, with desktop and tablet layouts that scale up', 'ముందు ఫోన్ల కోసం రూపొందించబడింది, డెస్క్‌టాప్, టాబ్లెట్ లేఅవుట్‌లకు కూడా సరిపోతుంది', 'पहले फ़ोन के लिए बनाया गया, डेस्कटॉप और टैबलेट लेआउट में भी फैलता है'],
     ['AI Voice Translation', 'AI వాయిస్ అనువాదం', 'AI वॉइस अनुवाद'], ['Help Me Understand', 'నాకు అర్థమయ్యేలా సహాయం', 'मुझे समझने में मदद'],
     ['Next step — not built yet', 'తదుపరి దశ — ఇంకా నిర్మించలేదు', 'अगला कदम — अभी बना नहीं है'],
-    ['Meetings work today; AI translation is still to come', 'మీటింగ్‌లు ఈ రోజే పనిచేస్తాయి; AI అనువాదం ఇంకా రావాలి', 'मीटिंग आज काम करती हैं; AI अनुवाद आना बाकी है'],
+    ['Meetings and translated captions work today; voice-to-voice translation is still to come', 'మీటింగ్‌లు, అనువదించిన క్యాప్షన్లు ఈ రోజే పనిచేస్తాయి; వాయిస్-టు-వాయిస్ అనువాదం ఇంకా రావాలి', 'मीटिंग और अनुवादित कैप्शन आज काम करते हैं; वॉइस-टू-वॉइस अनुवाद आना बाकी है'],
     ['Skip to content', 'కంటెంట్‌కు వెళ్లండి', 'सामग्री पर जाएँ'], ['Legal', 'చట్టపరమైన', 'कानूनी'],
     ['Meeting', 'మీటింగ్', 'मीटिंग'], ['Live Meetings', 'లైవ్ మీటింగ్‌లు', 'लाइव मीटिंग'],
   ];

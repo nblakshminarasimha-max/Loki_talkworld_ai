@@ -55,6 +55,7 @@
       items.push('hr');
       items.push({ label: this.my.audioOnly ? '📹 Turn video back on (leave audio-only)' : '📴 Audio only (save data)', onClick: () => this.applyDataMode(this.my.audioOnly ? 'auto' : 'audio') });
       if (TW.env.speech) items.push({ label: this.my.captions ? '📝 Captions: on' : '📝 Live captions (beta)', onClick: () => this.setCaptions(!this.my.captions) });
+      if (this.trAvailable && this.trAvailable()) items.push({ label: this.trActive() ? '🌐 Translation: on' : '🌐 Translate for me (beta)', onClick: () => this.toggleTranslate() });
       if (this.my.cam && (TW.env.mobile || TW.env.touch)) items.push({ label: '🔄 Flip camera', onClick: () => this.flipCamera() });
       items.push('hr');
       items.push({ label: '💾 Save chat to a file', onClick: () => this.saveChat() });
@@ -74,7 +75,9 @@
         this.seenMids.add(m.mid);
         if (this.seenMids.size > 500) this.seenMids.delete(this.seenMids.values().next().value);
       }
-      this.addMsg({ from: m.from, name: m.name, text: m.text, ts: m.ts, dm: m.dm });
+      const msg = { from: m.from, name: m.name, text: m.text, ts: m.ts, dm: m.dm };
+      this.addMsg(msg);
+      if (this.trAutoChat) this.trAutoChat(msg);
     },
 
     addMsg(msg) {
@@ -96,9 +99,11 @@
 
     msgEl(m) {
       if (m.sys) return h('div', { class: 'msg sys' }, m.text);
-      return h('div', { class: 'msg' + (m.self ? ' me' : '') + (m.dm ? ' dm' : '') },
+      const el = h('div', { class: 'msg' + (m.self ? ' me' : '') + (m.dm ? ' dm' : '') },
         h('div', { class: 'who' }, h('span', null, m.self ? (TW.t ? TW.t('You') : 'You') : m.name), m.dm ? h('span', null, m.self ? '🔒 to ' + (m.toName || 'one person') : '🔒 private') : null, h('span', null, TW.fmtTime(m.ts))),
         h('div', null, TW.linkify(m.text)));
+      if (this.trMsgExtras) this.trMsgExtras(el, m);
+      return el;
     },
 
     buildChat(opts) {
@@ -382,7 +387,8 @@
         h('label', { class: 'field' }, h('span', null, 'I speak'), lang),
         TW.i18n ? h('label', { class: 'field' }, h('span', null, 'Interface language'), TW.i18n.picker()) : null,
         TW.env.speech ? cb('📝 Live captions of my voice (beta)', this.my.captions, (v) => this.setCaptions(v)) : null,
-        TW.env.speech ? h('div', { class: 'note' }, '📝 Captions use your browser’s speech service, which may send your voice to its provider (for example Google in Chrome). Others see the text. This is not AI translation.') : null,
+        TW.env.speech ? h('div', { class: 'note' }, '📝 Captions use your browser’s speech service, which may send your voice to its provider (for example Google in Chrome). Others see the text.') : null,
+        ...(this.trSettings ? this.trSettings() : []),
         h('div', { class: 'section-title' }, 'ℹ️ About this meeting'),
         h('div', { class: 'kv' }, h('span', { class: 'muted' }, 'Media'), h('span', null, modeName), h('span', { class: 'muted' }, 'Code'), h('span', null, this.meeting.id), h('span', { class: 'muted' }, 'People here'), h('span', null, String(this.peerList().length + 1))),
         h('div', { style: { height: '10px' } }),
@@ -419,7 +425,7 @@
         ['🌐', 'I need help in ' + lang + ' — can someone translate?'], ['🔊', 'I cannot hear you well'], ['🖥️', 'I cannot see the shared screen'], ['❓', 'I have a question'],
       ];
       const body = h('div', { class: 'body' },
-        h('div', { class: 'note' }, '🙋 Tap one to quietly tell everyone what you need. Automatic AI translation is not built yet, so these signals are sent as a chat message and an emoji.'),
+        h('div', { class: 'note' }, '🙋 Tap one to quietly tell everyone what you need. These signals are sent as a chat message and an emoji.'),
         h('div', { class: 'section-title' }, 'I need…'),
         h('div', { class: 'helpchips' }, choices.map(([e, t]) => h('button', { type: 'button', class: 'btn', onclick: () => this.sendHelp(t, e) }, e + ' ' + t))),
         h('div', { class: 'section-title' }, '⌨️ Keyboard shortcuts'),

@@ -159,6 +159,10 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--muted); p
 .captions { position: absolute; z-index: 9; left: 50%; bottom: 10px; transform: translateX(-50%); width: min(92%, 720px); display: grid; gap: 4px; pointer-events: none; }
 .captions div { background: rgba(0, 0, 0, .72); padding: 6px 12px; border-radius: 10px; font-size: 16px; text-align: center; }
 .captions b { color: var(--accent2); font-size: 13px; margin-right: 6px; }
+.captions .cap-main { color: #fff; }
+.captions .cap-interim { opacity: .65; }
+.captions .cap-wait { opacity: .7; font-size: 12px; }
+.captions .cap-orig { display: block; opacity: .7; font-size: 12px; margin-top: 2px; }
 
 /* ---------- controls ---------- */
 .controls { display: flex; justify-content: flex-start; align-items: center; gap: 6px; padding: 8px 8px calc(var(--safe-b) + 10px); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
@@ -203,6 +207,12 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--muted); p
 .msg.dm { border: 1px dashed rgba(251, 191, 36, .6); }
 .msg .who { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 2px; display: flex; gap: 8px; }
 .msg.sys { background: transparent; color: var(--muted); font-size: 13px; text-align: center; justify-self: center; padding: 2px 8px; }
+.msg-tr { margin-top: 6px; padding: 6px 10px; border-left: 3px solid var(--accent2); background: rgba(255, 255, 255, .06); border-radius: 8px; }
+.msg-acts { margin-top: 2px; display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; }
+.msg-acts.muted { color: var(--muted); }
+.linkbtn { background: none; border: 0; color: var(--accent2); padding: 4px 0; font: inherit; font-size: 12px; cursor: pointer; min-height: 32px; text-decoration: underline; text-underline-offset: 3px; }
+.tr-consent p { margin: 0 0 10px; line-height: 1.45; }
+.tr-settings { display: grid; gap: 2px; margin-bottom: 8px; }
 .chatform { display: flex; gap: 8px; align-items: flex-end; }
 .chatform .input { flex: 1; min-height: 44px; max-height: 120px; resize: none; }
 .emoji-picker { position: absolute; bottom: calc(100% + 4px); left: 8px; right: 8px; background: #121a40; border: 1px solid var(--line); border-radius: 16px; padding: 8px; box-shadow: 0 16px 40px rgba(0, 0, 0, .5); z-index: 40; }

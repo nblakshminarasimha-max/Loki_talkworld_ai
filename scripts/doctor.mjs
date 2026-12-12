@@ -98,6 +98,17 @@ if (cfg.mediaMode === 'livekit') {
   else warn('No TURN relay configured', 'Direct mode works for most people. On some office/mobile networks video may not connect without TURN. Set TURN_URL / TURN_USERNAME / TURN_CREDENTIAL, or use LiveKit.');
 }
 
+/* ---- translation ---- */
+const tr = cfg.translate;
+if (!tr.enabled) {
+  warn('Translation is switched off (TRANSLATE_PROVIDER=none)', 'Captions and chat will stay in the speaker\'s language.');
+} else if (tr.provider === 'mymemory') {
+  warn('Translation uses MyMemory (free, no key). The daily limit is small (about ' + tr.dailyChars + ' characters per day on this server)',
+    'Fine for trying it out. For real meetings add a free Google Translate key (GOOGLE_TRANSLATE_KEY), a Microsoft Translator key (AZURE_TRANSLATOR_KEY + AZURE_TRANSLATOR_REGION), or set MYMEMORY_EMAIL to raise the MyMemory limit about 10 times.');
+} else {
+  good('Translation uses ' + tr.provider, tr.dailyChars ? 'This server sends at most ' + tr.dailyChars + ' characters per day to protect the free quota.' : 'No daily limit of its own.');
+}
+
 if (!process.env.APP_SECRET) {
   warn('APP_SECRET is not set', 'A random secret is created and saved in the data folder. On hosts where files are erased on restart, set APP_SECRET to a long random text so links keep working after a restart.');
 } else good('APP_SECRET is set');
@@ -119,6 +130,17 @@ if (urlArg) {
     else bad('Meeting page returned HTTP ' + r2.status);
     const csp = res.headers.get('content-security-policy') || '';
     if (csp) good('Security headers are on');
+    if (c.translate && c.translate.enabled) {
+      try {
+        const r3 = await timed(fetch(base + '/api/translate/status?probe=1'), 20000, 'Translation check');
+        const s = await r3.json();
+        if (s.probe && s.probe.ok) good('Translation works on the running server (' + s.provider + ')');
+        else warn('Translation is on (' + s.provider + ') but a test request did not work: ' + ((s.probe && s.probe.code) || 'no answer'),
+          s.probe && s.probe.code === 'quota' ? 'The free limit is used up for today. It resets later.' : 'Check the translation key/URL on the server. Meetings still work without translation.');
+      } catch (e) {
+        warn('Could not check translation: ' + (e.message || e));
+      }
+    } else if (c.translate) warn('Translation is switched off on the running server');
   } catch (e) {
     bad('Could not reach ' + base + ': ' + (e.message || e), 'Is the server running? On Render free plan the first request after sleep can take about a minute — try again.');
   }

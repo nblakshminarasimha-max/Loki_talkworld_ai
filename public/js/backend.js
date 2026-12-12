@@ -88,6 +88,11 @@
       });
     }
 
+    /** Translate one short text for me (text only). The server knows who I am from my session. */
+    translate(id, session, body) {
+      return this.request('POST', '/api/translate', { body, headers: { authorization: 'Bearer ' + session }, timeout: 12000 });
+    }
+
     /** Tell the meeting record what I just did (my own actions only; the server knows who I am from my session). */
     log(id, session, body) {
       return this.request('POST', '/api/meetings/' + encodeURIComponent(id) + '/log', { body, headers: { authorization: 'Bearer ' + session }, timeout: 8000 });
@@ -248,7 +253,7 @@
 
     /* ---- public API (same shape as ApiBackend) ---- */
     async config() {
-      return { version: 'demo', mode: 'local', provider: null, capacity: MESH_MAX, features: {} };
+      return { version: 'demo', mode: 'local', provider: null, capacity: MESH_MAX, features: {}, translate: { enabled: false, provider: null, maxChars: 0 } };
     }
 
     async create(opts = {}) {
@@ -277,6 +282,8 @@
     info(id) { return this._route('info', id); }
     join(id, body) { return this._route('join', id, { body: body || {}, hostKey: body && body.hostKey }); }
     token(id, session, group) { return this._route('token', id, { session, group }); }
+
+    translate() { return Promise.reject(new ApiError('unavailable', 'Translation needs the TalkWorld server. It is not part of the offline demo.', 503)); }
 
     log(id, session, body) { return this._route('log', id, { session, body: body || {} }); }
     beacon(id, session, body) {

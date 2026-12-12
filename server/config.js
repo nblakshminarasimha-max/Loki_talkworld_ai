@@ -67,6 +67,61 @@ function parseTrustProxy(v) {
   return Number.isFinite(n) ? n : false;
 }
 
+const TRANSLATE_PROVIDERS = ['mymemory', 'google', 'azure', 'libretranslate', 'none'];
+
+/**
+ * Live-translation settings. Free-first: with no keys at all it uses MyMemory (anonymous, small shared daily quota).
+ * A free Google/Azure key or a LibreTranslate URL is picked automatically when present.
+ */
+export function loadTranslateConfig(env, warnings = []) {
+  const t = (v) => String(v ?? '').trim();
+  const googleKey = t(env.GOOGLE_TRANSLATE_KEY);
+  const azureKey = t(env.AZURE_TRANSLATOR_KEY);
+  const azureRegion = t(env.AZURE_TRANSLATOR_REGION);
+  const libreUrl = t(env.LIBRETRANSLATE_URL).replace(/\/+$/, '');
+  const libreKey = t(env.LIBRETRANSLATE_KEY);
+  const email = t(env.MYMEMORY_EMAIL);
+  const have = {
+    google: Boolean(googleKey),
+    azure: Boolean(azureKey && azureRegion),
+    libretranslate: Boolean(libreUrl),
+    mymemory: true,
+  };
+  if (azureKey && !azureRegion) warnings.push('AZURE_TRANSLATOR_KEY needs AZURE_TRANSLATOR_REGION too (for example centralindia). Azure translation was not used.');
+  const asked = t(env.TRANSLATE_PROVIDER || 'auto').toLowerCase();
+  let provider;
+  if (asked === 'none' || asked === 'off' || asked === 'false') provider = 'none';
+  else if (TRANSLATE_PROVIDERS.includes(asked) && have[asked]) provider = asked;
+  else {
+    if (asked !== 'auto' && asked !== '') {
+      warnings.push(TRANSLATE_PROVIDERS.includes(asked)
+        ? `TRANSLATE_PROVIDER=${asked} needs its key or URL. Picking another provider automatically.`
+        : `TRANSLATE_PROVIDER=${asked} is not known (use auto, mymemory, google, azure, libretranslate or none). Picking one automatically.`);
+    }
+    provider = have.google ? 'google' : have.azure ? 'azure' : have.libretranslate ? 'libretranslate' : 'mymemory';
+  }
+  // Characters per day this server will send to the provider. Protects the free quota. 0 = no limit of our own.
+  const defaults = { mymemory: email ? 45000 : 4500, google: 15000, azure: 60000, libretranslate: 0, none: 0 };
+  return {
+    provider,
+    enabled: provider !== 'none',
+    googleKey,
+    azureKey,
+    azureRegion,
+    libreUrl,
+    libreKey,
+    email,
+    urls: {
+      mymemory: t(env.MYMEMORY_URL) || 'https://api.mymemory.translated.net/get',
+      google: t(env.GOOGLE_TRANSLATE_URL) || 'https://translation.googleapis.com/language/translate/v2',
+      azure: (t(env.AZURE_TRANSLATOR_URL) || 'https://api.cognitive.microsofttranslator.com').replace(/\/+$/, ''),
+    },
+    dailyChars: int(env.TRANSLATE_DAILY_CHARS, defaults[provider], 0, 100_000_000),
+    maxChars: 500,
+    timeoutMs: 8000,
+  };
+}
+
 export function loadConfig(env = process.env) {
   const warnings = [];
   const url = (env.LIVEKIT_URL || '').trim().replace(/\/+$/, '');
@@ -131,6 +186,7 @@ export function loadConfig(env = process.env) {
     allowEmbed: /^(1|true|yes|on)$/i.test(env.ALLOW_EMBED || ''),
     allowedOrigins: String(env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean),
     meetingTtlMs: int(env.MEETING_TTL_HOURS, 48, 1, 24 * 30) * 3600 * 1000,
+    translate: loadTranslateConfig(env, warnings),
     warnings,
   };
 }

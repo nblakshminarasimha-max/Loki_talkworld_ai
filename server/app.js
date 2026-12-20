@@ -44,7 +44,10 @@ function publicInfo(m, cfg) {
   };
 }
 
-export function createApp({ cfg, store, adapter, limiter, translator = null, publicDir = path.join(ROOT, 'public') }) {
+export function createApp({
+  cfg, store, adapter, limiter, translator = null, publicDir = path.join(ROOT, 'public'),
+  log = (line) => console.log(line),
+}) {
   const app = express();
   app.set('trust proxy', cfg.trustProxy);
   app.disable('x-powered-by');
@@ -162,9 +165,30 @@ export function createApp({ cfg, store, adapter, limiter, translator = null, pub
     };
   }
 
+  /* ---------- request log: one JSON line per API call ----------
+     Writes the route pattern (never the real URL), method, status and time.
+     No query string, body, headers, IP or meeting id is written. Health checks are skipped. */
+  app.use('/api', (req, res, next) => {
+    if (req.path === '/health') return next();
+    const started = process.hrtime.bigint();
+    res.on('finish', () => {
+      const status = res.statusCode;
+      log(JSON.stringify({
+        t: new Date().toISOString(),
+        level: status >= 500 ? 'error' : status >= 400 ? 'warn' : 'info',
+        msg: 'request',
+        method: req.method,
+        route: req.route ? req.route.path : 'unmatched',
+        status,
+        ms: Math.round(Number(process.hrtime.bigint() - started) / 1e5) / 10,
+      }));
+    });
+    next();
+  });
+
   /* ---------- public API ---------- */
   app.get('/api/health', (req, res) => {
-    res.json({ ok: true, version: cfg.version, mode: cfg.mediaMode, provider: cfg.provider });
+    res.json({ ok: true, version: cfg.version, mode: cfg.mediaMode, provider: cfg.provider, uptimeSeconds: Math.round(process.uptime()) });
   });
 
   app.get('/api/config', (req, res) => {

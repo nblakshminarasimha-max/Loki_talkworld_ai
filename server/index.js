@@ -11,7 +11,7 @@ import { createTranslator } from './translate.js';
 import { createApp } from './app.js';
 
 /** Builds and starts the server. Used by `npm start` and by the tests. */
-export async function startServer(cfg = loadConfig(), { adapter: customAdapter = null, persist = true, fetchImpl } = {}) {
+export async function startServer(cfg = loadConfig(), { adapter: customAdapter = null, persist = true, fetchImpl, log } = {}) {
   const store = new MeetingStore({ file: persist ? path.join(cfg.dataDir, 'meetings.json') : null, ttlMs: cfg.meetingTtlMs });
   store.load();
   const limiter = new RateLimiter();
@@ -27,7 +27,7 @@ export async function startServer(cfg = loadConfig(), { adapter: customAdapter =
   }
 
   const translator = createTranslator(cfg.translate, fetchImpl ? { fetchImpl } : {});
-  const app = createApp({ cfg, store, adapter, limiter, translator });
+  const app = createApp({ cfg, store, adapter, limiter, translator, log });
   const server = http.createServer(app);
   server.requestTimeout = 30_000;
   server.headersTimeout = 20_000;

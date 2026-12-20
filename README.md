@@ -79,7 +79,7 @@ Mode తనిఖీ: `http://localhost:3000/api/config`.
 ## 🧪 5) Tests
 
 ```bash
-npm test                      # 113 tests: API 20, WebSocket hub 13, LiveKit adapter 7, LiveKit client 18, language table 6, meeting record 14, record report 6, translation server 22, translation client 7
+npm test                      # 115 tests: API 20, request log 2, WebSocket hub 13, LiveKit adapter 7, LiveKit client 18, language table 6, meeting record 14, record report 6, translation server 22, translation client 7
 npm run doctor                # setup check
 npm run typecheck             # type-check the LiveKit client code
 

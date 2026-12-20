@@ -12,6 +12,7 @@ import { createApp } from './app.js';
 
 /** Builds and starts the server. Used by `npm start` and by the tests. */
 export async function startServer(cfg = loadConfig(), { adapter: customAdapter = null, persist = true, fetchImpl, log } = {}) {
+  const emit = log ?? ((line) => console.log(line));
   const store = new MeetingStore({ file: persist ? path.join(cfg.dataDir, 'meetings.json') : null, ttlMs: cfg.meetingTtlMs });
   store.load();
   const limiter = new RateLimiter();
@@ -26,8 +27,11 @@ export async function startServer(cfg = loadConfig(), { adapter: customAdapter =
     }
   }
 
-  const translator = createTranslator(cfg.translate, fetchImpl ? { fetchImpl } : {});
-  const app = createApp({ cfg, store, adapter, limiter, translator, log });
+  const translator = createTranslator(cfg.translate, {
+    ...(fetchImpl ? { fetchImpl } : {}),
+    log: (o) => emit(JSON.stringify({ t: new Date().toISOString(), ...o })),
+  });
+  const app = createApp({ cfg, store, adapter, limiter, translator, log: emit });
   const server = http.createServer(app);
   server.requestTimeout = 30_000;
   server.headersTimeout = 20_000;
@@ -78,6 +82,23 @@ if (isMain) {
     ? `   Translate: ${cfg.translate.provider}${cfg.translate.dailyChars ? ` (limit ${cfg.translate.dailyChars} characters per day)` : ''}`
     : '   Translate: off');
   console.log('   Phones need HTTPS for camera/mic (use your deployed https:// link).\n');
+
+  const hasTurn = cfg.iceServers.some((srv) => [].concat(srv.urls).some((u) => /^turns?:/i.test(u)));
+  const line = (o) => console.log(JSON.stringify({ t: new Date().toISOString(), ...o }));
+  // One machine-readable line saying what is switched on. Only on/off and names: never a key, a password or a person's data.
+  line({
+    level: 'info', msg: 'startup', version: cfg.version, node: process.version, env: process.env.NODE_ENV || 'development',
+    port: s.port, media: cfg.mediaMode, livekit: cfg.livekit.configured, turn: hasTurn,
+    translate: cfg.translate.enabled ? cfg.translate.provider : null, translateDailyChars: cfg.translate.dailyChars,
+    appSecret: cfg.appSecretSource, trustProxy: cfg.trustProxy, warnings: cfg.warnings,
+  });
+  // One tiny test translation, so a wrong or missing translation key shows up in the log right after a deploy.
+  if (cfg.translate.enabled) {
+    s.translator.probe().then(() => {
+      const p = s.translator.status({ includeProbe: true }).probe;
+      line({ level: p?.ok ? 'info' : 'warn', msg: 'translate_probe', provider: cfg.translate.provider, ok: Boolean(p?.ok), code: p?.code, ...(p?.note ? { note: p.note } : {}) });
+    }).catch(() => {});
+  }
   const stop = async () => {
     await s.close();
     process.exit(0);

@@ -40,22 +40,23 @@ export function parseIceServers(env) {
   return list;
 }
 
+/** The key that signs sessions. `source` says where it came from: 'env' (APP_SECRET), 'file' (made once and kept in the data folder) or 'temporary'. */
 function loadSecret(env, dataDir, warnings) {
-  if (env.APP_SECRET && env.APP_SECRET.length >= 16) return env.APP_SECRET;
+  if (env.APP_SECRET && env.APP_SECRET.length >= 16) return { value: env.APP_SECRET, source: 'env' };
   if (env.APP_SECRET) warnings.push('APP_SECRET is shorter than 16 characters, so it was ignored.');
   try {
     fs.mkdirSync(dataDir, { recursive: true });
     const file = path.join(dataDir, '.secret');
     if (fs.existsSync(file)) {
       const s = fs.readFileSync(file, 'utf8').trim();
-      if (s.length >= 32) return s;
+      if (s.length >= 32) return { value: s, source: 'file' };
     }
     const s = crypto.randomBytes(32).toString('hex');
     fs.writeFileSync(file, s, { mode: 0o600 });
-    return s;
+    return { value: s, source: 'file' };
   } catch {
     warnings.push('Could not store a signing secret on disk. Direct-mode sessions will reset when the server restarts. Set APP_SECRET to avoid this.');
-    return crypto.randomBytes(32).toString('hex');
+    return { value: crypto.randomBytes(32).toString('hex'), source: 'temporary' };
   }
 }
 
@@ -92,15 +93,24 @@ export function loadTranslateConfig(env, warnings = []) {
   };
   if (azureKey && !azureRegion) warnings.push('AZURE_TRANSLATOR_KEY needs AZURE_TRANSLATOR_REGION too (for example centralindia). Azure translation was not used.');
   if (Boolean(cfAccount) !== Boolean(cfToken)) warnings.push('Cloudflare translation needs both CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN. Cloudflare translation was not used.');
+  // Paste mistakes are common, so say what looks wrong. These warnings never repeat the value itself.
+  if (cfAccount && !/^[0-9a-f]{32}$/i.test(cfAccount)) warnings.push('CLOUDFLARE_ACCOUNT_ID should be 32 letters and digits (copy it from the Cloudflare dashboard).');
+  if (cfToken) {
+    if (/^cfk_/i.test(cfToken)) warnings.push('CLOUDFLARE_API_TOKEN looks like a Cloudflare Global API Key. That kind of key does not work here. Create an API token that has the Workers AI permission and use that.');
+    else if (/\s/.test(cfToken) || /^bearer/i.test(cfToken)) warnings.push('CLOUDFLARE_API_TOKEN has a space in it or starts with "Bearer". Paste only the token itself.');
+    else if (!/^(cfut_|cfat_)?[A-Za-z0-9_-]{30,}$/.test(cfToken)) warnings.push('CLOUDFLARE_API_TOKEN does not look like a Cloudflare API token (they start with cfut_ or cfat_, or are about 40 letters, digits, - and _). Check that you copied the right one.');
+  }
   const asked = t(env.TRANSLATE_PROVIDER || 'auto').toLowerCase();
   let provider;
   if (asked === 'none' || asked === 'off' || asked === 'false') provider = 'none';
   else if (TRANSLATE_PROVIDERS.includes(asked) && have[asked]) provider = asked;
   else {
     if (asked !== 'auto' && asked !== '') {
+      // Warnings go into the startup log, so a wrong paste (a key put in this box by mistake) must never be repeated back.
+      const shown = /^[a-z0-9_-]{1,20}$/.test(asked) ? asked : '(unreadable)';
       warnings.push(TRANSLATE_PROVIDERS.includes(asked)
         ? `TRANSLATE_PROVIDER=${asked} needs its key or URL. Picking another provider automatically.`
-        : `TRANSLATE_PROVIDER=${asked} is not known (use auto, mymemory, google, azure, libretranslate or none). Picking one automatically.`);
+        : `TRANSLATE_PROVIDER=${shown} is not known (use auto, mymemory, google, azure, cloudflare, libretranslate or none). Picking one automatically.`);
     }
     provider = have.google ? 'google' : have.azure ? 'azure' : have.cloudflare ? 'cloudflare' : have.libretranslate ? 'libretranslate' : 'mymemory';
   }
@@ -168,6 +178,12 @@ export function loadConfig(env = process.env) {
 
   const dataDir = path.resolve(env.DATA_DIR || path.join(ROOT, 'data'));
 
+  const secret = loadSecret(env, dataDir, warnings);
+  const trustProxy = parseTrustProxy(env.TRUST_PROXY);
+  const production = String(env.NODE_ENV || '').toLowerCase() === 'production';
+  if (production && secret.source !== 'env') warnings.push('APP_SECRET is not set, so a temporary signing secret is in use. Everyone is signed out each time the server restarts. Set APP_SECRET in the host settings.');
+  if (production && trustProxy === true) warnings.push('TRUST_PROXY=true believes any X-Forwarded-For a visitor sends, so people can fake their IP address and skip the per-IP limits. Use a number instead (TRUST_PROXY=1 when one proxy is in front).');
+
   return {
     version: readVersion(),
     port: int(env.PORT, 3000, 0, 65535),
@@ -185,8 +201,10 @@ export function loadConfig(env = process.env) {
     meshMax: int(env.MESH_MAX, 6, 2, 12),
     lkMaxParticipants: int(env.LK_MAX_PARTICIPANTS, 50, 2, 500),
     iceServers: parseIceServers(env),
-    appSecret: loadSecret(env, dataDir, warnings),
-    trustProxy: parseTrustProxy(env.TRUST_PROXY),
+    appSecret: secret.value,
+    appSecretSource: secret.source,
+    production,
+    trustProxy,
     tokenTtlSec: int(env.TOKEN_TTL_SEC, 900, 120, 6 * 3600),
     sessionTtlSec: 12 * 3600,
     createPerMin: int(env.RATE_CREATE_PER_MIN, 12, 1, 100000),

@@ -84,7 +84,7 @@ const secondsToUtcMidnight = (now) => {
 
 const dayKey = (now) => new Date(now).toISOString().slice(0, 10);
 
-export function createTranslator(tc, { fetchImpl = globalThis.fetch, now = Date.now } = {}) {
+export function createTranslator(tc, { fetchImpl = globalThis.fetch, now = Date.now, log = null } = {}) {
   const provider = tc?.provider || 'none';
   const enabled = Boolean(tc?.enabled) && provider !== 'none';
   const maxChars = tc?.maxChars || 500;
@@ -92,6 +92,36 @@ export function createTranslator(tc, { fetchImpl = globalThis.fetch, now = Date.
   const cache = new Map();
   const inflight = new Map();
   const state = { day: dayKey(now()), used: 0, fails: 0, openUntil: 0, quotaUntil: 0, probe: null, note: '', calls: 0, cacheHits: 0 };
+
+  // Keys that must never appear in a note or a log line, even if a provider repeats them back in its error message.
+  const secrets = [tc?.cfToken, tc?.googleKey, tc?.azureKey, tc?.libreKey, tc?.email].filter((v) => typeof v === 'string' && v.length >= 6);
+  /**
+   * The provider's own words, made safe to show: keys (and, when given, the text being translated) are removed FIRST,
+   * so a cut can never leave half of one, and only then is the result shortened.
+   */
+  function safe(words, max = 160, text = '') {
+    let t = String(words ?? '').replace(/\s+/g, ' ').trim();
+    for (const k of secrets) t = t.split(k).join('***');
+    if (text && text.length >= 4) t = t.split(text).join('…');
+    return t.slice(0, max);
+  }
+  const cleanNote = (note) => safe(note, 160);
+  const withNote = (err, note) => {
+    const n = note ? cleanNote(note) : '';
+    if (n) err.note = n;
+    return err;
+  };
+
+  // One log line per kind of provider problem (and again after 10 minutes), so a wrong key shows in the server log without flooding it.
+  let lastLogged = { key: '', at: 0 };
+  function logProblem(e) {
+    if (!log || !(e instanceof TranslateError) || !['quota', 'unavailable', 'upstream'].includes(e.code)) return;
+    const key = `${e.code}|${e.note || ''}`;
+    const t = now();
+    if (key === lastLogged.key && t - lastLogged.at < 10 * 60_000) return;
+    lastLogged = { key, at: t };
+    log({ level: 'warn', msg: 'translate_provider_error', provider, code: e.code, ...(e.note ? { note: e.note } : {}) });
+  }
 
   function rollDay() {
     const k = dayKey(now());
@@ -104,7 +134,13 @@ export function createTranslator(tc, { fetchImpl = globalThis.fetch, now = Date.
     try {
       return await fetchImpl(url, { ...init, signal: ctl.signal });
     } catch (e) {
-      throw new TranslateError(503, 'unavailable', e?.name === 'AbortError' ? 'The translation service took too long.' : 'The translation service could not be reached.');
+      // Say which of the two it was (a network error code such as ECONNREFUSED or ENOTFOUND is safe to show; nothing from the request is).
+      const code = String(e?.cause?.code || '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 30);
+      const slow = e?.name === 'AbortError';
+      throw withNote(
+        new TranslateError(503, 'unavailable', slow ? 'The translation service took too long.' : 'The translation service could not be reached.'),
+        slow ? `no answer within ${Math.round(timeoutMs / 1000)} seconds` : `could not connect${code ? ` (${code})` : ''}`,
+      );
     } finally {
       clearTimeout(timer);
     }
@@ -114,20 +150,27 @@ export function createTranslator(tc, { fetchImpl = globalThis.fetch, now = Date.
     try { return await res.json(); } catch { return null; }
   }
 
+  const keyRefused = (note) => withNote(new TranslateError(503, 'unavailable', 'The translation service refused the request. Check the translation key on the server.'), note);
+
   // Our own daily budget resets at UTC midnight. When the PROVIDER says "quota" (free tiers are often shared by IP address)
   // we look again after 15 minutes instead of giving up for the whole day.
-  const quota = (own = false, note = '') => {
-    const e = new TranslateError(429, 'quota', 'The free translation limit for today is used up. It resets later.', { retryAfter: own ? secondsToUtcMidnight(now()) : Math.min(900, secondsToUtcMidnight(now())) });
-    if (note) e.note = String(note).replace(/\s+/g, ' ').slice(0, 160); // provider's own words, never user text; only shown by the status probe
-    return e;
-  };
-  const upstreamBad = () => new TranslateError(502, 'upstream', 'The translation service gave an unexpected answer.');
+  const quota = (own = false, note = '') => withNote(
+    new TranslateError(429, 'quota', 'The free translation limit for today is used up. It resets later.', { retryAfter: own ? secondsToUtcMidnight(now()) : Math.min(900, secondsToUtcMidnight(now())) }),
+    note, // the provider's own words, never user text; shown by the status probe and the server log
+  );
+  const upstreamBad = (note = '') => withNote(new TranslateError(502, 'upstream', 'The translation service gave an unexpected answer.'), note);
 
-  function statusError(res, body) {
-    if (res.status === 429 || (res.status === 403 && /quota|limit/i.test(JSON.stringify(body || '')))) return quota(false, `provider answered HTTP ${res.status}${body ? '' : ' (not JSON)'}`);
+  // Some providers (Google) report a wrong key as HTTP 400, so look at the words as well as the number.
+  const KEY_PROBLEM = /api key not valid|api_key_invalid|invalid api key|authenticat|unauthori[sz]ed|not authorized|permission denied|credentials/i;
+
+  function statusError(res, body, detail = '') {
+    const note = detail ? `${detail} (HTTP ${res.status})` : `provider answered HTTP ${res.status}${body ? '' : ' (not JSON)'}`;
+    const words = body ? JSON.stringify(body) : '';
+    if (res.status === 429 || (res.status === 403 && /quota|limit/i.test(words))) return quota(false, note);
+    if (res.status === 401 || res.status === 403 || (res.status === 400 && KEY_PROBLEM.test(words))) return keyRefused(note);
     if (res.status === 400 || res.status === 404 || res.status === 422) return new TranslateError(422, 'unsupported', 'This language pair is not supported by the translation service.');
-    if (res.status === 401 || res.status === 403) return new TranslateError(503, 'unavailable', 'The translation service refused the request. Check the translation key on the server.');
-    return new TranslateError(502, 'upstream', 'The translation service had a problem. Please try again.');
+    // A server-side problem: show only the HTTP status here, never the provider's free text.
+    return withNote(new TranslateError(502, 'upstream', 'The translation service had a problem. Please try again.'), `provider answered HTTP ${res.status}${body ? '' : ' (not JSON)'}`);
   }
 
   /* ---- providers: each returns the translated text for one already-cleaned string ---- */
@@ -162,7 +205,7 @@ export function createTranslator(tc, { fetchImpl = globalThis.fetch, now = Date.
     if (from !== 'auto') body.source = from === 'zh' ? 'zh-CN' : from;
     const res = await http(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const b = await json(res);
-    if (!res.ok) throw statusError(res, b);
+    if (!res.ok) throw statusError(res, b, b?.error?.message ? `Google error: ${safe(b.error.message, 100, text)}` : '');
     const out = b?.data?.translations?.[0]?.translatedText;
     if (typeof out !== 'string') throw upstreamBad();
     return out;
@@ -183,7 +226,7 @@ export function createTranslator(tc, { fetchImpl = globalThis.fetch, now = Date.
       body: JSON.stringify([{ Text: text }]),
     });
     const b = await json(res);
-    if (!res.ok) throw statusError(res, b);
+    if (!res.ok) throw statusError(res, b, b?.error?.message ? `Azure error ${b.error.code || ''}: ${safe(b.error.message, 100, text)}` : '');
     const out = b?.[0]?.translations?.[0]?.text;
     if (typeof out !== 'string') throw upstreamBad();
     return out;
@@ -204,11 +247,17 @@ export function createTranslator(tc, { fetchImpl = globalThis.fetch, now = Date.
     const b = await json(res);
     if (b && b.success === false) {
       const first = Array.isArray(b.errors) ? b.errors[0] : null;
-      const msg = first ? `Cloudflare error ${first.code || ''}: ${String(first.message || '').slice(0, 100)}` : 'Cloudflare reported an error';
+      const msg = first ? `Cloudflare error ${first.code || ''}: ${safe(first.message, 100, text)}` : 'Cloudflare reported an error';
       if (res.status === 429 || /4006|neuron|allocation|quota|limit/i.test(msg)) throw quota(false, msg);
-      if (!res.ok) throw statusError(res, b);
-      throw upstreamBad();
+      if (res.status === 404) throw keyRefused(msg); // wrong account id or model route: a setup problem, not a language problem
+      if (!res.ok) {
+        const e = statusError(res, b, msg);
+        if (e.code === 'unsupported') withNote(e, msg); // a request the model rejects: shown by the probe, never logged as a problem
+        throw e;
+      }
+      throw upstreamBad(first ? `Cloudflare error ${first.code || ''}`.trim() : 'Cloudflare reported an error');
     }
+    if (res.status === 404) throw keyRefused('provider answered HTTP 404'); // wrong account id or model route
     if (!res.ok) throw statusError(res, b);
     const out = b?.result?.translated_text ?? b?.translated_text;
     if (typeof out !== 'string') throw upstreamBad();
@@ -220,7 +269,7 @@ export function createTranslator(tc, { fetchImpl = globalThis.fetch, now = Date.
     if (tc.libreKey) body.api_key = tc.libreKey;
     const res = await http(`${tc.libreUrl}/translate`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const b = await json(res);
-    if (!res.ok) throw statusError(res, b);
+    if (!res.ok) throw statusError(res, b, typeof b?.error === 'string' ? `LibreTranslate error: ${safe(b.error, 100, text)}` : '');
     const out = b?.translatedText;
     if (typeof out !== 'string') throw upstreamBad();
     return out;
@@ -242,17 +291,23 @@ export function createTranslator(tc, { fetchImpl = globalThis.fetch, now = Date.
     try {
       const out = await providers[provider](text, from, to);
       state.fails = 0;
+      state.note = '';
       state.used += text.length;
       return out;
     } catch (e) {
-      if (e instanceof TranslateError && e.code === 'quota') {
+      const known = e instanceof TranslateError;
+      // If a provider ever repeats what we sent, the person's words must not reach the status page or the log.
+      if (known && e.note && text.length >= 4) e.note = e.note.split(text).join('…');
+      if (known && e.note) state.note = e.note; // an unrelated failure (say, an unsupported language pair) must not wipe the reason
+      if (known && e.code === 'quota') {
         state.quotaUntil = now() + (e.extra?.retryAfter || secondsToUtcMidnight(now())) * 1000;
-        if (e.note) state.note = e.note;
-      } else if (e instanceof TranslateError && (e.code === 'unavailable' || e.code === 'upstream')) {
+      } else if (known && (e.code === 'unavailable' || e.code === 'upstream')) {
         state.fails += 1;
         if (state.fails >= BREAKER_FAILS) { state.openUntil = now() + BREAKER_OPEN_MS; state.fails = 0; }
       }
-      throw e instanceof TranslateError ? e : upstreamBad();
+      const failure = known ? e : upstreamBad();
+      logProblem(failure);
+      throw failure;
     }
   }
 

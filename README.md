@@ -79,7 +79,7 @@ Mode తనిఖీ: `http://localhost:3000/api/config`.
 ## 🧪 5) Tests
 
 ```bash
-npm test                      # 115 tests: API 20, request log 2, WebSocket hub 13, LiveKit adapter 7, LiveKit client 18, language table 6, meeting record 14, record report 6, translation server 22, translation client 7
+npm test                      # 138 tests: API 20, request log 2, WebSocket hub 13, LiveKit adapter 7, LiveKit client 18, language table 6, meeting record 14, record report 6, translation server 22, translation client 7, translation error reasons 10, settings checks 9, start-up log 4
 npm run doctor                # setup check
 npm run typecheck             # type-check the LiveKit client code
 
@@ -106,6 +106,19 @@ Passwords are hashed (scrypt); host actions need a secret host key; join tickets
 | "Cannot reach server" (Render) | Free plan sleep నుండి లేస్తోంది — 1 నిమిషం ఆగండి |
 | LiveKit mode లో కనెక్ట్ కాదు | `npm run doctor` — key/URL ఏది తప్పో చెప్తుంది. Self-host అయితే `PUBLIC_LIVEKIT_URL` public `wss://` అయి ఉండాలి |
 | Demo file లో ఇతరులు చేరరు | Demo ఒకే browser లో మాత్రమే. Server వాడండి |
+
+### 📜 Server log లో ఏం కనిపిస్తుంది (Render → Logs)
+
+ప్రతి line ఒక JSON. **Keys, tokens, owner email, IP, URL query, meeting ids, captions/chat మాటలు — ఏవీ log లో రావు.**
+
+| `msg` | అర్థం |
+|---|---|
+| `startup` | Server start అయినప్పుడు ఒకసారి: version, port, media mode, translation provider, `appSecret` (`env` = Render లో set చేసింది, `file` = కాదు), `trustProxy`, `warnings` (ఏ setting సరిగా లేదో, plain words లో) |
+| `translate_probe` | Start లో translation key పని చేస్తుందా: `ok`, `code`, కారణం `note` (ఉదా. `Cloudflare error 10000: Authentication error`). Key తప్పు అయితే ఇక్కడే కారణం కనిపిస్తుంది |
+| `translate_provider_error` | Translation service సమస్య (key refused, limit, connect కాలేదు, HTTP 5xx). ఒకే సమస్య 10 నిమిషాలకు ఒకసారే రాస్తుంది |
+| `request` | ప్రతి API call: method, route pattern, status, ms (health checks తప్ప) |
+
+`note` లో ఉండేవి provider చెప్పిన కారణం మాత్రమే; అందులో key కనిపిస్తే `***` గా మారుతుంది. Status page లో కూడా అదే కనిపిస్తుంది: `/api/translate/status?probe=1`.
 
 ## 📤 8) GitHub కి upload
 

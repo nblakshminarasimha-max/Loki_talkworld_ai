@@ -59,8 +59,13 @@ def get_json(url):
     with urllib.request.urlopen(url, timeout=5) as r:
         return json.loads(r.read().decode())
 
+STARTUP_REQUESTS = {"n": 0}
+
 def mock_state():
-    return get_json(f"http://127.0.0.1:{MOCK}/_state")
+    """What the fake translation service has seen from meetings. The server's own start-up key check (the fixed word "Hello") is not counted."""
+    s = get_json(f"http://127.0.0.1:{MOCK}/_state")
+    skip = STARTUP_REQUESTS["n"]
+    return {**s, "count": s["count"] - skip, "seen": s["seen"][skip:]}
 
 def user(browser, label):
     ctx = browser.new_context(viewport={"width": 1100, "height": 760}, permissions=["camera", "microphone"])
@@ -128,6 +133,13 @@ try:
             get_json(BASE + "/api/health"); get_json(f"http://127.0.0.1:{MOCK}/_state"); break
         except Exception:
             time.sleep(0.2)
+    # At start-up the server checks its translation key once, with the fixed word "Hello" (nothing from any meeting). Wait for it, then count only what comes after.
+    end = time.time() + 10
+    while time.time() < end and get_json(f"http://127.0.0.1:{MOCK}/_state")["count"] < 1:
+        time.sleep(0.2)
+    first = get_json(f"http://127.0.0.1:{MOCK}/_state")
+    check("the server's own start-up check sends only the fixed word Hello", first["seen"] == ["Hello"], first)
+    STARTUP_REQUESTS["n"] = len(first["seen"])
     cfg = get_json(BASE + "/api/config")
     check("server says translation is on and which service", cfg["translate"] == {"enabled": True, "provider": "libretranslate", "maxChars": 500}, cfg.get("translate"))
 

@@ -8,7 +8,7 @@ import { startServer } from '../server/index.js';
 export async function boot(env = {}, opts = {}) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tw-'));
   const cfg = loadConfig({ PORT: '0', RATE_CREATE_PER_MIN: '10000', HOST: '127.0.0.1', DATA_DIR: dataDir, ...env });
-  const s = await startServer(cfg, { persist: false, ...opts });
+  const s = await startServer(cfg, { persist: false, log: () => {}, ...opts });
   const base = `http://127.0.0.1:${s.port}`;
   async function api(method, url, body, headers = {}) {
     const res = await fetch(base + url, {

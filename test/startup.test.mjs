@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import relayWorker from '../cloudflare/translate-relay/worker.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SIGNING_SECRET = 'startup-test-signing-secret-' + 'a1b2c3d4'.repeat(4); // fake
@@ -57,6 +58,46 @@ async function libre(mode) {
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
   return { url: `http://127.0.0.1:${srv.address().port}`, close: () => new Promise((r) => { srv.close(r); srv.closeAllConnections?.(); }) };
 }
+
+/**
+ * A Cloudflare-shaped stand-in. With `relay` it is the real relay Worker (so Telugu works); without it it behaves like
+ * Cloudflare's own m2m100 model, which refuses Telugu with an HTTP 400.
+ */
+async function cloudflareLike({ relay }) {
+  const ai = {
+    run: async (model, input) => {
+      if (model.includes('indictrans')) return { translations: input.text.map((t) => `తె ${t}`) };
+      return { translated_text: `[${input.target_lang}] ${input.text}` };
+    },
+  };
+  const srv = http.createServer((req, res) => {
+    const chunks = [];
+    req.on('data', (c) => chunks.push(c));
+    req.on('end', async () => {
+      const raw = Buffer.concat(chunks);
+      if (relay) {
+        const out = await relay.fetch(new Request('http://relay.test' + req.url, { method: req.method, headers: { authorization: req.headers.authorization || '' }, body: raw }), { AI: ai, RELAY_KEY: CF_KEY });
+        res.writeHead(out.status, { 'content-type': 'application/json' });
+        res.end(Buffer.from(await out.arrayBuffer()));
+        return;
+      }
+      const body = JSON.parse(raw.toString() || '{}');
+      if (body.target_lang === 'te') {
+        res.writeHead(400, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ success: false, errors: [{ code: 5006, message: 'te is not one of [afrikaans, amharic]' }], messages: [], result: null }));
+      } else {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ success: true, errors: [], messages: [], result: { translated_text: `[${body.target_lang}] ${body.text}` } }));
+      }
+    });
+  });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  return { url: `http://127.0.0.1:${srv.address().port}/client/v4`, close: () => new Promise((r) => { srv.close(r); srv.closeAllConnections?.(); }) };
+}
+
+const CF_KEY = 'cf-relay-test-key-' + 'Q4r5S6t7'.repeat(3); // fake
+const CF_ACCOUNT = 'fedcba9876543210fedcba9876543210';
+const cfEnv = (url) => ({ TRANSLATE_PROVIDER: 'cloudflare', CLOUDFLARE_ACCOUNT_ID: CF_ACCOUNT, CLOUDFLARE_API_TOKEN: CF_KEY, CLOUDFLARE_AI_URL: url });
 
 const has = (msg) => (lines) => lines.some((o) => o.msg === msg);
 const find = (lines, msg) => lines.find((o) => o.msg === msg);
@@ -119,6 +160,48 @@ test('a refused translation key: the probe line says why, and the key is not pri
     assert.equal(e.provider, 'libretranslate');
     assert.equal(e.code, 'unavailable');
     assert.equal(text.includes(LIBRE_KEY), false, 'the key is never printed');
+  } finally {
+    await up.close();
+  }
+});
+
+test('with the Cloudflare provider the start-up also checks Telugu, and says so in the log without printing any text', async () => {
+  const up = await cloudflareLike({ relay: relayWorker });
+  try {
+    const { lines, text } = await run(cfEnv(up.url), (l) => has('translate_probe')(l) && has('translate_probe_te')(l));
+    assert.equal(find(lines, 'translate_probe').ok, true);
+    const te = find(lines, 'translate_probe_te');
+    assert.equal(te.level, 'info');
+    assert.equal(te.provider, 'cloudflare');
+    assert.equal(te.ok, true);
+    assert.equal(text.includes(CF_KEY), false, 'the relay key is never printed');
+    assert.equal(text.includes('తె'), false, 'the Telugu text itself is never printed');
+  } finally {
+    await up.close();
+  }
+});
+
+test('Cloudflare used directly cannot do Telugu: the start-up log shows it instead of leaving it to the first caption', async () => {
+  const up = await cloudflareLike({ relay: null });
+  try {
+    const { lines, text } = await run(cfEnv(up.url), (l) => has('translate_probe')(l) && has('translate_probe_te')(l));
+    assert.equal(find(lines, 'translate_probe').ok, true, 'other languages still work');
+    const te = find(lines, 'translate_probe_te');
+    assert.equal(te.level, 'warn');
+    assert.equal(te.ok, false);
+    assert.equal(te.code, 'unsupported');
+    assert.equal(text.includes(CF_KEY), false);
+  } finally {
+    await up.close();
+  }
+});
+
+test('other providers get no extra Telugu check at start-up', async () => {
+  const up = await libre('ok');
+  try {
+    const { lines } = await run({ LIBRETRANSLATE_URL: up.url, LIBRETRANSLATE_KEY: LIBRE_KEY }, has('translate_probe'));
+    await new Promise((r) => setTimeout(r, 300));
+    assert.equal(has('translate_probe_te')(lines), false);
   } finally {
     await up.close();
   }

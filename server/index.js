@@ -99,13 +99,21 @@ if (isMain) {
       line({ level: p?.ok ? 'info' : 'warn', msg: 'translate_probe', provider: cfg.translate.provider, ok: Boolean(p?.ok), code: p?.code, ...(p?.note ? { note: p.note } : {}) });
     }).catch(() => {});
     // Telugu is the app's main language, and Cloudflare's own model does not know it (the relay Worker handles it),
-    // so with the Cloudflare provider one Telugu test translation is made too. The log says only whether Telugu came back.
+    // so with the Cloudflare provider one Telugu test translation is made too, there and back again (the two directions
+    // use different models). The log says only yes or no: never the text.
     if (cfg.translate.provider === 'cloudflare') {
       const isTelugu = (r) => /[\u0C00-\u0C7F]/.test(String(r?.text || ''));
-      s.translator.translate({ text: 'Hello', from: 'en', to: 'te' }).then(
-        (r) => line({ level: isTelugu(r) ? 'info' : 'warn', msg: 'translate_probe_te', provider: 'cloudflare', ok: isTelugu(r) }),
-        (e) => line({ level: 'warn', msg: 'translate_probe_te', provider: 'cloudflare', ok: false, code: e?.code || 'error', ...(e?.note ? { note: e.note } : {}) }),
-      ).catch(() => {});
+      const isEnglish = (r) => /[A-Za-z]/.test(String(r?.text || ''));
+      (async () => {
+        const forth = await s.translator.translate({ text: 'Hello', from: 'en', to: 'te' });
+        const ok = isTelugu(forth);
+        let back = false;
+        let backCode;
+        if (ok) {
+          try { back = isEnglish(await s.translator.translate({ text: forth.text, from: 'te', to: 'en' })); } catch (e) { backCode = e?.code || 'error'; }
+        }
+        line({ level: ok && back ? 'info' : 'warn', msg: 'translate_probe_te', provider: 'cloudflare', ok, back, ...(backCode ? { backCode } : {}) });
+      })().catch((e) => line({ level: 'warn', msg: 'translate_probe_te', provider: 'cloudflare', ok: false, code: e?.code || 'error', ...(e?.note ? { note: e.note } : {}) }));
     }
   }
   const stop = async () => {

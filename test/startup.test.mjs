@@ -67,6 +67,7 @@ async function cloudflareLike({ relay }) {
   const ai = {
     run: async (model, input) => {
       if (model.includes('indictrans')) return { translations: input.text.map((t) => `తె ${t}`) };
+      if (input.messages) return { choices: [{ message: { content: 'Hello' }, finish_reason: 'stop' }] }; // a chat model (Telugu to English)
       return { translated_text: `[${input.target_lang}] ${input.text}` };
     },
   };
@@ -173,7 +174,9 @@ test('with the Cloudflare provider the start-up also checks Telugu, and says so 
     const te = find(lines, 'translate_probe_te');
     assert.equal(te.level, 'info');
     assert.equal(te.provider, 'cloudflare');
-    assert.equal(te.ok, true);
+    assert.equal(te.ok, true, 'English to Telugu');
+    assert.equal(te.back, true, 'and Telugu back to English');
+    assert.equal(te.backCode, undefined);
     assert.equal(text.includes(CF_KEY), false, 'the relay key is never printed');
     assert.equal(text.includes('తె'), false, 'the Telugu text itself is never printed');
   } finally {

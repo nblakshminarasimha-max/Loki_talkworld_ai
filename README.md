@@ -115,7 +115,7 @@ Passwords are hashed (scrypt); host actions need a secret host key; join tickets
 |---|---|
 | `startup` | Server start అయినప్పుడు ఒకసారి: version, port, media mode, translation provider, `appSecret` (`env` = Render లో set చేసింది, `file` = కాదు), `trustProxy`, `warnings` (ఏ setting సరిగా లేదో, plain words లో) |
 | `translate_probe` | Start లో translation key పని చేస్తుందా: `ok`, `code`, కారణం `note` (ఉదా. `Cloudflare error 10000: Authentication error`). Key తప్పు అయితే ఇక్కడే కారణం కనిపిస్తుంది |
-| `translate_probe_te` | (Cloudflare provider మాత్రమే) Start లో ఒక తెలుగు test అనువాదం: `ok:true` అంటే తెలుగు తిరిగి వచ్చింది. `ok:false` + `code:unsupported` అంటే Cloudflare ని relay లేకుండా నేరుగా వాడుతున్నారు — ఆ model కి తెలుగు తెలియదు. అనువదించిన text log లో రాదు |
+| `translate_probe_te` | (Cloudflare provider మాత్రమే) Start లో ఒక తెలుగు test అనువాదం: `ok:true` అంటే English→తెలుగు పనిచేసింది, `back:true` అంటే ఆ తెలుగు తిరిగి English గా కూడా వచ్చింది (తెలుగు→English కి వేరే model వాడతారు). `ok:false` + `code:unsupported` అంటే Cloudflare ని relay లేకుండా నేరుగా వాడుతున్నారు — ఆ model కి తెలుగు తెలియదు. అనువదించిన text log లో రాదు |
 | `translate_provider_error` | Translation service సమస్య (key refused, limit, connect కాలేదు, HTTP 5xx). ఒకే సమస్య 10 నిమిషాలకు ఒకసారే రాస్తుంది |
 | `request` | ప్రతి API call: method, route pattern, status, ms (health checks తప్ప) |
 

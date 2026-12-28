@@ -51,7 +51,8 @@ What this does **not** guarantee:
    | `TRANSLATE_PROVIDER` | `auto` (or leave it out) |
 
 3. Redeploy. In the server log the line `"msg":"translate_probe"` should say `"ok":true`, and `"msg":"translate_probe_te"`
-   should say `"ok":true` too (that one translates "Hello" into Telugu and checks that Telugu letters came back; the text is never logged).
+   should say `"ok":true,"back":true` (it translates "Hello" into Telugu and the Telugu back into English, checking only that Telugu
+   letters and then English letters came back; the text is never logged).
 
 ## Updating the Worker
 

@@ -56,6 +56,7 @@
       items.push({ label: this.my.audioOnly ? '📹 Turn video back on (leave audio-only)' : '📴 Audio only (save data)', onClick: () => this.applyDataMode(this.my.audioOnly ? 'auto' : 'audio') });
       if (TW.env.speech) items.push({ label: this.my.captions ? '📝 Captions: on' : '📝 Live captions (beta)', onClick: () => this.setCaptions(!this.my.captions) });
       if (this.trAvailable && this.trAvailable()) items.push({ label: this.trActive() ? '🌐 Translation: on' : '🌐 Translate for me (beta)', onClick: () => this.toggleTranslate() });
+      if (this.aiAvailable && this.aiAvailable()) items.push({ label: '📋 AI summary', onClick: () => this.aiSummary() });
       if (this.my.cam && (TW.env.mobile || TW.env.touch)) items.push({ label: '🔄 Flip camera', onClick: () => this.flipCamera() });
       items.push('hr');
       items.push({ label: '💾 Save chat to a file', onClick: () => this.saveChat() });
@@ -81,6 +82,8 @@
     },
 
     addMsg(msg) {
+      // public words only, for the AI summary (assist.js): never system lines or private messages
+      if (!msg.sys && !msg.dm && this.aiNote) this.aiNote(msg.self ? this.self.name : msg.name, msg.text, !msg.self);
       this.chat.msgs.push(msg);
       if (this.chat.msgs.length > 300) this.chat.msgs.shift();
       if (this.chatList) {
@@ -103,6 +106,7 @@
         h('div', { class: 'who' }, h('span', null, m.self ? (TW.t ? TW.t('You') : 'You') : m.name), m.dm ? h('span', null, m.self ? '🔒 to ' + (m.toName || 'one person') : '🔒 private') : null, h('span', null, TW.fmtTime(m.ts))),
         h('div', null, TW.linkify(m.text)));
       if (this.trMsgExtras) this.trMsgExtras(el, m);
+      if (this.aiMsgExtras) this.aiMsgExtras(el, m);
       return el;
     },
 
@@ -428,6 +432,7 @@
         h('div', { class: 'note' }, '🙋 Tap one to quietly tell everyone what you need. These signals are sent as a chat message and an emoji.'),
         h('div', { class: 'section-title' }, 'I need…'),
         h('div', { class: 'helpchips' }, choices.map(([e, t]) => h('button', { type: 'button', class: 'btn', onclick: () => this.sendHelp(t, e) }, e + ' ' + t))),
+        ...(this.aiHelpSection ? this.aiHelpSection() : []),
         h('div', { class: 'section-title' }, '⌨️ Keyboard shortcuts'),
         h('div', { class: 'kv' }, ...[['M', 'Mic on/off'], ['V', 'Camera on/off'], ['S', 'Share screen'], ['H', 'Raise hand'], ['E', 'Reactions'], ['C', 'Chat'], ['P', 'People'], ['I', 'Invite'], ['F', 'Full screen'], ['Esc', 'Close panel']]
           .flatMap(([k, v]) => [h('span', { class: 'kbd' }, k), h('span', null, v)])),

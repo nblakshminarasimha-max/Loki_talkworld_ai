@@ -9,6 +9,7 @@ import {
   hashPassword, verifyPassword, signJwt, verifyJwt, isHostIdentity,
 } from './security.js';
 import { TranslateError, normLang } from './translate.js';
+import { AssistError, MAX_EXPLAIN, cleanTranscript, fit } from './assist.js';
 
 export class HttpError extends Error {
   constructor(status, code, message, extra = {}) {
@@ -45,7 +46,7 @@ function publicInfo(m, cfg) {
 }
 
 export function createApp({
-  cfg, store, adapter, limiter, translator = null, publicDir = path.join(ROOT, 'public'),
+  cfg, store, adapter, limiter, translator = null, assist = null, publicDir = path.join(ROOT, 'public'),
   log = (line) => console.log(line),
 }) {
   const app = express();
@@ -77,6 +78,8 @@ export function createApp({
     next();
   });
 
+  // A meeting transcript for the AI summary is bigger than any other request (the first parser that reads a body wins).
+  app.use('/api/assist', express.json({ limit: '48kb' }));
   app.use('/api', express.json({ limit: '8kb' }));
   app.use('/api', (req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -116,6 +119,24 @@ export function createApp({
     if (!claims || claims.k !== 'sess' || claims.m !== m.id) throw new HttpError(401, 'bad_session', 'Your session expired. Please join again.');
     if (m.rt.banned.has(claims.id)) throw new HttpError(403, 'removed', 'You were removed from this meeting.');
     return claims;
+  }
+
+  /** For routes that are not under one meeting: the session says which meeting. */
+  function sessionAnywhere(req) {
+    const h = String(req.get('authorization') || '');
+    const claims = h.startsWith('Bearer ') ? verifyJwt(h.slice(7), cfg.appSecret) : null;
+    const m = claims && claims.k === 'sess' ? store.get(claims.m) : null;
+    if (!m) throw new HttpError(401, 'bad_session', 'Your session expired. Please join again.');
+    if (m.rt.banned.has(claims.id)) throw new HttpError(403, 'removed', 'You were removed from this meeting.');
+    return { claims, m };
+  }
+
+  function hit(res, key, max, windowMs, message) {
+    if (!limiter) return;
+    const r = limiter.hit(key, max, windowMs);
+    if (r.ok) return;
+    res.setHeader('Retry-After', String(r.retryAfter));
+    throw new HttpError(429, 'rate_limited', message, { retryAfter: r.retryAfter });
   }
 
   const rtcFor = (cred) => ({ token: cred.token, url: cred.url, rtc: cred.rtc || null });
@@ -203,6 +224,7 @@ export function createApp({
         provider: translator?.enabled ? translator.provider : null,
         maxChars: translator?.enabled ? translator.maxChars : 0,
       },
+      assist: { enabled: Boolean(assist?.enabled) },
     });
   });
 
@@ -223,18 +245,8 @@ export function createApp({
 
   app.post('/api/translate', limit('tr-ip', 600), async (req, res) => {
     if (!translator?.enabled) throw new HttpError(503, 'disabled', 'Translation is switched off on this server.');
-    const h = String(req.get('authorization') || '');
-    const claims = h.startsWith('Bearer ') ? verifyJwt(h.slice(7), cfg.appSecret) : null;
-    const m = claims && claims.k === 'sess' ? store.get(claims.m) : null;
-    if (!m) throw new HttpError(401, 'bad_session', 'Your session expired. Please join again.');
-    if (m.rt.banned.has(claims.id)) throw new HttpError(403, 'removed', 'You were removed from this meeting.');
-    if (limiter) {
-      const r = limiter.hit(`tr:${claims.m}:${claims.id}`, 90, 60_000);
-      if (!r.ok) {
-        res.setHeader('Retry-After', String(r.retryAfter));
-        throw new HttpError(429, 'rate_limited', 'Too many translations at once. Please wait a moment.', { retryAfter: r.retryAfter });
-      }
-    }
+    const { claims } = sessionAnywhere(req);
+    hit(res, `tr:${claims.m}:${claims.id}`, 90, 60_000, 'Too many translations at once. Please wait a moment.');
     const b = bodyOf(req);
     if (typeof b.text !== 'string') throw new HttpError(400, 'bad_request', 'There is no text to translate.');
     if (!normLang(b.to)) throw new HttpError(400, 'bad_request', 'Language codes look wrong.');
@@ -249,6 +261,35 @@ export function createApp({
         throw new HttpError(e.status, e.code, e.message, e.extra);
       }
       throw e;
+    }
+  });
+
+  /* ---------- AI helper: explain a message simply, or summarize the meeting (needs a meeting session) ---------- */
+  app.post('/api/assist', limit('assist-ip', 60), async (req, res) => {
+    if (!assist?.enabled) throw new HttpError(503, 'disabled', 'AI help is not switched on for this server.');
+    const { claims, m } = sessionAnywhere(req);
+    const b = bodyOf(req);
+    const task = b.task === 'explain' || b.task === 'summary' ? b.task : '';
+    if (!task || typeof b.text !== 'string') throw new HttpError(400, 'bad_request', 'There is nothing for the AI to read.');
+    const to = normLang(b.to || claims.l);
+    if (!to) throw new HttpError(400, 'bad_request', 'Language codes look wrong.');
+    const text = task === 'summary' ? cleanTranscript(b.text) : fit(cleanText(b.text, MAX_EXPLAIN), MAX_EXPLAIN);
+    if (!text) throw new HttpError(400, 'bad_request', 'There is nothing for the AI to read.');
+    if (task === 'explain') hit(res, `as-x:${m.id}:${claims.id}`, 8, 60_000, 'Too many AI requests at once. Please wait a moment.');
+    else {
+      hit(res, `as-s:${m.id}:${claims.id}`, 2, 10 * 60_000, 'You asked for a summary just now. Please wait a few minutes.');
+      hit(res, `as-s:${m.id}`, 6, 60 * 60_000, 'This meeting has had enough summaries for now. Please try later.');
+      // Everyone is told: the summary reads what was captioned and typed in the meeting.
+      const rooms = [m.id, ...m.rt.groups.map((g) => groupRoom(m.id, g.id))];
+      Promise.allSettled(rooms.map((r) => adapter.sendCtl(r, null, { type: 'notice', kind: 'summary', name: claims.n }))).catch(() => {});
+    }
+    const base = to.split('-')[0];
+    try {
+      res.json(await assist.run({ task, text, to: base === 'fil' ? 'tl' : base }));
+    } catch (e) {
+      if (!(e instanceof AssistError)) throw e;
+      if (e.extra?.retryAfter) res.setHeader('Retry-After', String(e.extra.retryAfter));
+      throw new HttpError(e.status, e.code, e.message, e.extra);
     }
   });
 
@@ -513,6 +554,7 @@ export function createApp({
     if (isHostIdentity(id)) throw new HttpError(400, 'cannot_remove_host', 'You cannot remove a host.');
     m.rt.banned.add(id);
     m.rt.assigned.delete(id);
+    store.addLog(m, { k: 'leave', id, n: m.rt.names.get(id) || '' });
     const rooms = [m.id, ...m.rt.groups.map((g) => groupRoom(m.id, g.id))];
     await Promise.allSettled(rooms.map((r) => adapter.remove(r, id)));
     res.json({ ok: true });

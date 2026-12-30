@@ -209,3 +209,21 @@ test('other providers get no extra Telugu check at start-up', async () => {
     await up.close();
   }
 });
+
+test('the AI helper is checked at start-up without using a model, and fully only when asked', async () => {
+  const fake = await cloudflareLike({ relay: relayWorker });
+  const env = { CLOUDFLARE_ACCOUNT_ID: 'c'.repeat(32), CLOUDFLARE_API_TOKEN: CF_KEY, CLOUDFLARE_AI_URL: fake.url, TRANSLATE_PROVIDER: 'cloudflare' };
+  try {
+    const plain = await run(env, (lines) => lines.some((l) => l.msg === 'assist_probe') && lines.some((l) => l.msg === 'translate_probe_te'));
+    const probe = plain.lines.find((l) => l.msg === 'assist_probe');
+    assert.equal(probe.ok, true);
+    assert.equal(plain.lines.find((l) => l.msg === 'startup').assist, true);
+    assert.ok(!plain.lines.some((l) => l.msg === 'assist_check'));
+    const full = await run({ ...env, ASSIST_PROBE: 'full' }, (lines) => lines.some((l) => l.msg === 'assist_check'));
+    const check = full.lines.find((l) => l.msg === 'assist_check');
+    assert.deepEqual({ ok: check.ok, lang: check.lang }, { ok: true, lang: 'te' });
+    assert.ok(!full.text.includes(CF_KEY));
+  } finally {
+    await fake.close();
+  }
+});

@@ -8,6 +8,7 @@ import { Hub } from './hub.js';
 import { DirectAdapter } from './adapters/direct.js';
 import { LiveKitAdapter } from './adapters/livekit.js';
 import { createTranslator } from './translate.js';
+import { createAssist } from './assist.js';
 import { createApp } from './app.js';
 
 /** Builds and starts the server. Used by `npm start` and by the tests. */
@@ -31,7 +32,11 @@ export async function startServer(cfg = loadConfig(), { adapter: customAdapter =
     ...(fetchImpl ? { fetchImpl } : {}),
     log: (o) => emit(JSON.stringify({ t: new Date().toISOString(), ...o })),
   });
-  const app = createApp({ cfg, store, adapter, limiter, translator, log: emit });
+  const assist = createAssist(cfg.assist, {
+    ...(fetchImpl ? { fetchImpl } : {}),
+    log: (o) => emit(JSON.stringify({ t: new Date().toISOString(), ...o })),
+  });
+  const app = createApp({ cfg, store, adapter, limiter, translator, assist, log: emit });
   const server = http.createServer(app);
   server.requestTimeout = 30_000;
   server.headersTimeout = 20_000;
@@ -57,7 +62,7 @@ export async function startServer(cfg = loadConfig(), { adapter: customAdapter =
     });
   }
 
-  return { server, app, store, adapter, hub, translator, cfg, port, close };
+  return { server, app, store, adapter, hub, translator, assist, cfg, port, close };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -90,6 +95,7 @@ if (isMain) {
     level: 'info', msg: 'startup', version: cfg.version, node: process.version, env: process.env.NODE_ENV || 'development',
     port: s.port, media: cfg.mediaMode, livekit: cfg.livekit.configured, turn: hasTurn,
     translate: cfg.translate.enabled ? cfg.translate.provider : null, translateDailyChars: cfg.translate.dailyChars,
+    assist: cfg.assist.enabled,
     appSecret: cfg.appSecretSource, trustProxy: cfg.trustProxy, warnings: cfg.warnings,
   });
   // One tiny test translation, so a wrong or missing translation key shows up in the log right after a deploy.
@@ -115,6 +121,19 @@ if (isMain) {
         line({ level: ok && back ? 'info' : 'warn', msg: 'translate_probe_te', provider: 'cloudflare', ok, back, ...(backCode ? { backCode } : {}) });
       })().catch((e) => line({ level: 'warn', msg: 'translate_probe_te', provider: 'cloudflare', ok: false, code: e?.code || 'error', ...(e?.note ? { note: e.note } : {}) }));
     }
+  }
+  // The AI helper: a free check that the relay Worker has it. ASSIST_PROBE=full also makes one real tiny request.
+  if (cfg.assist.enabled) {
+    s.assist.ping().then(async (p) => {
+      line({ level: p.ok ? 'info' : 'warn', msg: 'assist_probe', ...p });
+      if (!p.ok || process.env.ASSIST_PROBE !== 'full') return;
+      try {
+        const r = await s.assist.run({ task: 'explain', text: 'We will ship the release on Friday.', to: 'te' });
+        line({ level: 'info', msg: 'assist_check', ok: true, lang: r.lang, words: r.words.length });
+      } catch (e) {
+        line({ level: 'warn', msg: 'assist_check', ok: false, code: e.code || 'error', ...(e.note ? { note: e.note } : {}) });
+      }
+    }).catch(() => {});
   }
   const stop = async () => {
     await s.close();

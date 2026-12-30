@@ -139,6 +139,25 @@ export function loadTranslateConfig(env, warnings = []) {
   };
 }
 
+/**
+ * The AI helper (explain simply, meeting summary). It runs inside the relay Worker, so it is on only when the Cloudflare
+ * address points at that Worker (not at Cloudflare's own API) and ASSIST is not "off".
+ */
+export function loadAssistConfig(env, translate) {
+  const off = /^(0|off|false|no|none)$/i.test(String(env.ASSIST || '').trim());
+  const url = translate.urls.cloudflare;
+  const relay = url !== 'https://api.cloudflare.com/client/v4';
+  return {
+    enabled: !off && relay && Boolean(translate.cfAccount && translate.cfToken),
+    url,
+    account: translate.cfAccount,
+    token: translate.cfToken,
+    dailyExplain: int(env.ASSIST_DAILY_EXPLAIN, 200, 0, 100_000),
+    dailySummary: int(env.ASSIST_DAILY_SUMMARY, 30, 0, 100_000),
+    timeoutMs: 25_000,
+  };
+}
+
 export function loadConfig(env = process.env) {
   const warnings = [];
   const url = (env.LIVEKIT_URL || '').trim().replace(/\/+$/, '');
@@ -180,6 +199,7 @@ export function loadConfig(env = process.env) {
 
   const secret = loadSecret(env, dataDir, warnings);
   const trustProxy = parseTrustProxy(env.TRUST_PROXY);
+  const translate = loadTranslateConfig(env, warnings);
   const production = String(env.NODE_ENV || '').toLowerCase() === 'production';
   if (production && secret.source !== 'env') warnings.push('APP_SECRET is not set, so a temporary signing secret is in use. Everyone is signed out each time the server restarts. Set APP_SECRET in the host settings.');
   if (production && trustProxy === true) warnings.push('TRUST_PROXY=true believes any X-Forwarded-For a visitor sends, so people can fake their IP address and skip the per-IP limits. Use a number instead (TRUST_PROXY=1 when one proxy is in front).');
@@ -211,7 +231,8 @@ export function loadConfig(env = process.env) {
     allowEmbed: /^(1|true|yes|on)$/i.test(env.ALLOW_EMBED || ''),
     allowedOrigins: String(env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean),
     meetingTtlMs: int(env.MEETING_TTL_HOURS, 48, 1, 24 * 30) * 3600 * 1000,
-    translate: loadTranslateConfig(env, warnings),
+    translate,
+    assist: loadAssistConfig(env, translate),
     warnings,
   };
 }

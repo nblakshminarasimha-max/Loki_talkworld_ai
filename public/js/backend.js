@@ -93,6 +93,11 @@
       return this.request('POST', '/api/translate', { body, headers: { authorization: 'Bearer ' + session }, timeout: 12000 });
     }
 
+    // The AI helper (explain, summary). The session says which meeting.
+    assist(id, session, body) {
+      return this.request('POST', '/api/assist', { body, headers: { authorization: 'Bearer ' + session }, timeout: 30000 });
+    }
+
     /** Tell the meeting record what I just did (my own actions only; the server knows who I am from my session). */
     log(id, session, body) {
       return this.request('POST', '/api/meetings/' + encodeURIComponent(id) + '/log', { body, headers: { authorization: 'Bearer ' + session }, timeout: 8000 });

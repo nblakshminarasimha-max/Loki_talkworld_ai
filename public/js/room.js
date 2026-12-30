@@ -20,6 +20,7 @@
       this.backend = backend;
       this.cfgProvider = cfg && cfg.provider;
       this.cfgTranslate = (cfg && cfg.translate) || null;
+      this.cfgAssist = (cfg && cfg.assist) || null;
       this.j = join;
       this.meetingId = join.meeting.id;
       this.meeting = join.meeting;
@@ -161,7 +162,7 @@
     exit(reason, message, extra = {}) {
       if (this.exited) return;
       this.exited = true;
-      this.reportLeave();
+      if (reason !== 'removed') this.reportLeave(); // the server records a removal itself (and refuses the removed person)
       this.destroy();
       this.onExit({ reason, message, ...extra });
     }
@@ -386,6 +387,9 @@
           if (this.groupId) { this.banner('🏠 Returning to the main room…', 'announce', { ms: 3000 }); this.moveTo(null).catch(() => {}); }
           break;
         case 'policy': this.onPolicy(d); break;
+        case 'notice':
+          if (d.kind === 'summary') this.sys('📋 ' + String(d.name || 'Someone').slice(0, 40) + ' asked for an AI summary');
+          break;
         case 'broadcast': {
           const text = String(d.text || '').slice(0, 300);
           if (text) {
@@ -826,7 +830,9 @@
 
     /* =================================================== captions */
     onCaption(m) {
-      if (m.from !== this.self.id && this.trCaption && this.trCaption(m)) return; // translated captions (translate.js)
+      const own = m.from === this.self.id;
+      if (m.final && this.aiNote) this.aiNote(own ? this.self.name : m.name, m.text, !own); // for the AI summary (assist.js)
+      if (!own && this.trCaption && this.trCaption(m)) return; // translated captions (translate.js)
       this.caps.set(m.from, { name: m.name, text: m.text, ts: Date.now() });
       this.renderCaptions();
     }
@@ -859,7 +865,7 @@
           for (let i = ev.resultIndex; i < ev.results.length; i++) { text += ev.results[i][0].transcript; if (ev.results[i].isFinal) final = true; }
           text = text.trim().slice(-280);
           if (!text) return;
-          this.onCaption({ from: this.self.id, name: 'You', text });
+          this.onCaption({ from: this.self.id, name: 'You', text, final });
           if (final || Date.now() - lastSent > 700) { lastSent = Date.now(); this.transport.sendCaption(text, final); }
         };
         r.onerror = (ev) => {

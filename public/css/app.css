@@ -210,6 +210,9 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--muted); p
 .msg-tr { margin-top: 6px; padding: 6px 10px; border-left: 3px solid var(--accent2); background: rgba(255, 255, 255, .06); border-radius: 8px; }
 .msg-acts { margin-top: 2px; display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; }
 .msg-acts.muted { color: var(--muted); }
+.ai-answer ul { margin: 6px 0 10px; padding-left: 20px; }
+.ai-answer li { margin: 4px 0; }
+.ai-quote { margin: 0 0 8px; padding: 6px 10px; border-left: 3px solid var(--line); color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .linkbtn { background: none; border: 0; color: var(--accent2); padding: 4px 0; font: inherit; font-size: 12px; cursor: pointer; min-height: 32px; text-decoration: underline; text-underline-offset: 3px; }
 .tr-consent p { margin: 0 0 10px; line-height: 1.45; }
 .tr-settings { display: grid; gap: 2px; margin-bottom: 8px; }

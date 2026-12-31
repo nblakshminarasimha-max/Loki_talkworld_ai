@@ -158,6 +158,34 @@ export function loadAssistConfig(env, translate) {
   };
 }
 
+/**
+ * Accounts, meeting history and invitations, kept by the data Worker (cloudflare/data-worker, a D1 database).
+ * The key for it is made from the signing secret, so there is nothing extra to set: the Worker is given only its SHA-256.
+ */
+export function loadDataConfig(env, secret, warnings = []) {
+  const off = /^(0|off|false|no|none)$/i.test(String(env.ACCOUNTS || '').trim());
+  const url = String(env.DATA_URL || '').trim().replace(/\/+$/, '');
+  let urlOk = false;
+  if (url) {
+    try {
+      const u = new URL(url);
+      urlOk = u.protocol === 'https:' || (u.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(u.hostname));
+    } catch {
+      urlOk = false;
+    }
+    if (!urlOk) warnings.push('DATA_URL must be an https:// address. Accounts are switched off.');
+    else if (secret.source === 'temporary') warnings.push('Accounts need APP_SECRET. Accounts are switched off.');
+  }
+  const key = secret.source === 'temporary' ? '' : crypto.scryptSync(secret.value, 'talkworld-data-v1', 32).toString('base64url');
+  return {
+    enabled: !off && urlOk && Boolean(key),
+    url,
+    key,
+    keyHash: key ? crypto.createHash('sha256').update(key).digest('hex') : '',
+    timeoutMs: 8000,
+  };
+}
+
 export function loadConfig(env = process.env) {
   const warnings = [];
   const url = (env.LIVEKIT_URL || '').trim().replace(/\/+$/, '');
@@ -233,6 +261,7 @@ export function loadConfig(env = process.env) {
     meetingTtlMs: int(env.MEETING_TTL_HOURS, 48, 1, 24 * 30) * 3600 * 1000,
     translate,
     assist: loadAssistConfig(env, translate),
+    data: loadDataConfig(env, secret, warnings),
     warnings,
   };
 }

@@ -78,9 +78,13 @@
     }
 
     config() { return this.request('GET', '/api/config'); }
-    create(opts) { return this.request('POST', '/api/meetings', { body: opts }); }
-    info(id) { return this.request('GET', '/api/meetings/' + encodeURIComponent(id)); }
-    join(id, body) { return this.request('POST', '/api/meetings/' + encodeURIComponent(id) + '/join', { body }); }
+    // a signed-in person is told apart by the account header (history, invitations, hosting from another device)
+    account() { return TW.account ? TW.account.headers() : {}; }
+    create(opts) { return this.request('POST', '/api/meetings', { body: opts, headers: this.account() }); }
+    info(id, invite) {
+      return this.request('GET', '/api/meetings/' + encodeURIComponent(id) + (invite ? '?i=' + encodeURIComponent(invite) : ''), { headers: this.account() });
+    }
+    join(id, body) { return this.request('POST', '/api/meetings/' + encodeURIComponent(id) + '/join', { body, headers: this.account() }); }
     token(id, session, group) {
       return this.request('POST', '/api/meetings/' + encodeURIComponent(id) + '/token', {
         body: group ? { group } : {},

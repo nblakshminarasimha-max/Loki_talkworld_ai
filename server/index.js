@@ -9,6 +9,7 @@ import { DirectAdapter } from './adapters/direct.js';
 import { LiveKitAdapter } from './adapters/livekit.js';
 import { createTranslator } from './translate.js';
 import { createAssist } from './assist.js';
+import { createData } from './data.js';
 import { createApp } from './app.js';
 
 /** Builds and starts the server. Used by `npm start` and by the tests. */
@@ -36,13 +37,20 @@ export async function startServer(cfg = loadConfig(), { adapter: customAdapter =
     ...(fetchImpl ? { fetchImpl } : {}),
     log: (o) => emit(JSON.stringify({ t: new Date().toISOString(), ...o })),
   });
-  const app = createApp({ cfg, store, adapter, limiter, translator, assist, log: emit });
+  const data = createData(cfg.data, {
+    ...(fetchImpl ? { fetchImpl } : {}),
+    log: (o) => emit(JSON.stringify({ t: new Date().toISOString(), ...o })),
+  });
+  const app = createApp({ cfg, store, adapter, limiter, translator, assist, data, log: emit });
   const server = http.createServer(app);
   server.requestTimeout = 30_000;
   server.headersTimeout = 20_000;
   hub?.attach(server);
 
-  const sweep = setInterval(() => store.cleanup(), 10 * 60_000);
+  const sweep = setInterval(() => {
+    store.cleanup();
+    if (data.enabled) data.call('room.sweep').catch(() => {}); // saved links that have expired
+  }, 10 * 60_000);
   sweep.unref?.();
 
   await new Promise((resolve, reject) => {
@@ -62,7 +70,7 @@ export async function startServer(cfg = loadConfig(), { adapter: customAdapter =
     });
   }
 
-  return { server, app, store, adapter, hub, translator, assist, cfg, port, close };
+  return { server, app, store, adapter, hub, translator, assist, data, cfg, port, close };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -95,9 +103,15 @@ if (isMain) {
     level: 'info', msg: 'startup', version: cfg.version, node: process.version, env: process.env.NODE_ENV || 'development',
     port: s.port, media: cfg.mediaMode, livekit: cfg.livekit.configured, turn: hasTurn,
     translate: cfg.translate.enabled ? cfg.translate.provider : null, translateDailyChars: cfg.translate.dailyChars,
-    assist: cfg.assist.enabled,
+    assist: cfg.assist.enabled, accounts: cfg.data.enabled,
     appSecret: cfg.appSecretSource, trustProxy: cfg.trustProxy, warnings: cfg.warnings,
   });
+  // The data Worker is given only this SHA-256 of its key (the secret DATA_KEY_SHA256). The key itself is never printed;
+  // a SHA-256 of a long random key cannot be turned back into it.
+  if (cfg.appSecretSource === 'env' && cfg.data.keyHash) line({ level: 'info', msg: 'data_key', sha256: cfg.data.keyHash });
+  if (cfg.data.enabled) {
+    s.data.ping().then((p) => line({ level: p.ok ? 'info' : 'warn', msg: 'data_probe', ...p })).catch(() => {});
+  }
   // One tiny test translation, so a wrong or missing translation key shows up in the log right after a deploy.
   if (cfg.translate.enabled) {
     s.translator.probe().then(() => {

@@ -1,5 +1,6 @@
 import path from 'node:path';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import express from 'express';
 import {
   ROOT,
@@ -10,20 +11,19 @@ import {
 } from './security.js';
 import { TranslateError, normLang } from './translate.js';
 import { AssistError, MAX_EXPLAIN, cleanTranscript, fit } from './assist.js';
+import { HttpError } from './errors.js';
+import { createAccounts } from './accounts.js';
+import { pickPersisted } from './store.js';
 
-export class HttpError extends Error {
-  constructor(status, code, message, extra = {}) {
-    super(message);
-    this.status = status;
-    this.code = code;
-    this.extra = extra;
-  }
-}
+export { HttpError };
 
 const groupRoom = (meetingId, gid) => `${meetingId}__${gid}`;
 const PENDING_MAX = 50;
 const PENDING_TTL_MS = 15 * 60_000;
 const PENDING_STALE_MS = 60_000;
+const INVITE_TOKEN = /^[a-f0-9]{24}$/;
+const MEETING_CODE = /^TW-[A-Z0-9]{6}$/;
+const inviteOf = (v) => (typeof v === 'string' && INVITE_TOKEN.test(v) ? v : null);
 
 function bodyOf(req) {
   return req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
@@ -42,11 +42,12 @@ function publicInfo(m, cfg) {
     mode: cfg.mediaMode,
     recordPolicy: m.recordPolicy === 'everyone' ? 'everyone' : 'host',
     keepLog: m.keepLog !== false,
+    history: Boolean(m.owner), // the host is signed in: their history keeps the title and who joined
   };
 }
 
 export function createApp({
-  cfg, store, adapter, limiter, translator = null, assist = null, publicDir = path.join(ROOT, 'public'),
+  cfg, store, adapter, limiter, translator = null, assist = null, data = null, publicDir = path.join(ROOT, 'public'),
   log = (line) => console.log(line),
 }) {
   const app = express();
@@ -80,6 +81,7 @@ export function createApp({
 
   // A meeting transcript for the AI summary is bigger than any other request (the first parser that reads a body wins).
   app.use('/api/assist', express.json({ limit: '48kb' }));
+  app.use('/api/history', express.json({ limit: '32kb' })); // a saved summary in Telugu takes three bytes a letter
   app.use('/api', express.json({ limit: '8kb' }));
   app.use('/api', (req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -97,16 +99,59 @@ export function createApp({
   };
 
   /* ---------- helpers ---------- */
-  function meetingOf(req) {
-    const id = cleanId(req.params.id);
-    const m = id ? store.get(id) : null;
+  // Meetings live in memory. With the data service their settings are saved too, so a link still works after the
+  // server restarts (free hosting sleeps when nobody uses it). Codes that were not found are not asked again for a while.
+  const notSaved = new Map(); // id -> when
+
+  async function findMeeting(id) {
+    if (!id) return null;
+    const m = store.get(id);
+    if (m || !data?.enabled || !MEETING_CODE.test(id)) return m;
+    if (Date.now() - (notSaved.get(id) || 0) < 30_000) return null;
+    let room;
+    try {
+      ({ room } = await data.call('room.get', { id }));
+    } catch {
+      throw new HttpError(503, 'unavailable', 'Could not look up the meeting just now. Please try again.');
+    }
+    let saved = null;
+    try { saved = room ? JSON.parse(room) : null; } catch { /* unreadable */ }
+    if (!saved || saved.id !== id) {
+      if (notSaved.size > 5000) notSaved.clear();
+      notSaved.set(id, Date.now());
+      return null;
+    }
+    return store.restore(saved);
+  }
+
+  function keepRoom(m) {
+    if (!data?.enabled) return;
+    data.call('room.put', { id: m.id, owner: m.owner || null, data: JSON.stringify(pickPersisted(m)), expiresAt: store.expiresAt(m) })
+      .catch(() => {});
+  }
+
+  /** History writes never hold up (or break) the meeting itself. */
+  const note = (op, args) => data.call(op, args).catch(() => {});
+
+  async function meetingOf(req) {
+    const m = await findMeeting(cleanId(req.params.id));
     if (!m) throw new HttpError(404, 'not_found', 'Meeting not found. Check the link or ask the host for a new one.');
     return m;
   }
 
+  // The signed-in person who made a meeting can host it from another device. That device gets its own key, worked out
+  // from the server secret, so nothing new is stored and it stops working if the account is deleted or turned off.
+  const ownerKey = (m) => crypto.createHmac('sha256', cfg.appSecret).update(`owner-host|${m.id}|${m.owner}`).digest('hex');
+  const isHostKey = (m, key) => Boolean(key) && key.length <= 128
+    && (safeEqual(sha256(key), m.hostKeyHash) || Boolean(m.owner && safeEqual(key, ownerKey(m))));
+  async function isOwner(req, m) {
+    if (!m.owner || !req.get('x-account-token')) return false;
+    const user = await accounts.accountOf(req).catch(() => null);
+    return user?.id === m.owner;
+  }
+
   function requireHost(req, m) {
-    const key = String(req.get('x-host-key') || '');
-    if (!key || key.length > 128 || !safeEqual(sha256(key), m.hostKeyHash)) {
+    if (!isHostKey(m, String(req.get('x-host-key') || ''))) {
       throw new HttpError(403, 'host_only', 'Only the host can do this.');
     }
   }
@@ -122,10 +167,10 @@ export function createApp({
   }
 
   /** For routes that are not under one meeting: the session says which meeting. */
-  function sessionAnywhere(req) {
+  async function sessionAnywhere(req) {
     const h = String(req.get('authorization') || '');
     const claims = h.startsWith('Bearer ') ? verifyJwt(h.slice(7), cfg.appSecret) : null;
-    const m = claims && claims.k === 'sess' ? store.get(claims.m) : null;
+    const m = claims && claims.k === 'sess' ? await findMeeting(claims.m) : null;
     if (!m) throw new HttpError(401, 'bad_session', 'Your session expired. Please join again.');
     if (m.rt.banned.has(claims.id)) throw new HttpError(403, 'removed', 'You were removed from this meeting.');
     return { claims, m };
@@ -156,7 +201,7 @@ export function createApp({
     }
   }
 
-  async function joinResult(m, { identity, name, lang, role }) {
+  async function joinResult(m, { identity, name, lang, role, invite = null }) {
     const room = m.id;
     const cred = await adapter.issue({ meeting: m, identity, name, role, lang, room });
     const session = signJwt(
@@ -171,6 +216,10 @@ export function createApp({
     }
     m.rt.names.set(identity, name);
     store.addLog(m, { k: 'join', id: identity, n: name, role });
+    if (m.owner && data?.enabled) {
+      if (m.keepLog !== false) note('meeting.addParticipant', { owner: m.owner, id: m.id, name });
+      if (invite && role !== 'host') note('invite.join', { token: invite, meetingId: m.id, name, at: Date.now() });
+    }
     return {
       status: 'ok',
       identity,
@@ -225,8 +274,19 @@ export function createApp({
         maxChars: translator?.enabled ? translator.maxChars : 0,
       },
       assist: { enabled: Boolean(assist?.enabled) },
+      accounts: { enabled: Boolean(data?.enabled) },
     });
   });
+
+  /* ---------- accounts, meeting history, admin ---------- */
+  const accounts = createAccounts({
+    cfg,
+    data,
+    hit,
+    // meetings of a deleted or turned-off account that are running stop being linked to it
+    onRevoke: (userId) => { for (const m of store.map.values()) if (m.owner === userId) m.owner = undefined; },
+  });
+  accounts.mount(app, { limit });
 
   /* ---------- translation (text only; needs a meeting session) ---------- */
   app.get('/api/translate/status', limit('tr-status', 60), async (req, res) => {
@@ -245,7 +305,7 @@ export function createApp({
 
   app.post('/api/translate', limit('tr-ip', 600), async (req, res) => {
     if (!translator?.enabled) throw new HttpError(503, 'disabled', 'Translation is switched off on this server.');
-    const { claims } = sessionAnywhere(req);
+    const { claims } = await sessionAnywhere(req);
     hit(res, `tr:${claims.m}:${claims.id}`, 90, 60_000, 'Too many translations at once. Please wait a moment.');
     const b = bodyOf(req);
     if (typeof b.text !== 'string') throw new HttpError(400, 'bad_request', 'There is no text to translate.');
@@ -267,7 +327,7 @@ export function createApp({
   /* ---------- AI helper: explain a message simply, or summarize the meeting (needs a meeting session) ---------- */
   app.post('/api/assist', limit('assist-ip', 60), async (req, res) => {
     if (!assist?.enabled) throw new HttpError(503, 'disabled', 'AI help is not switched on for this server.');
-    const { claims, m } = sessionAnywhere(req);
+    const { claims, m } = await sessionAnywhere(req);
     const b = bodyOf(req);
     const task = b.task === 'explain' || b.task === 'summary' ? b.task : '';
     if (!task || typeof b.text !== 'string') throw new HttpError(400, 'bad_request', 'There is nothing for the AI to read.');
@@ -315,6 +375,8 @@ export function createApp({
       }
       scheduledFor = t;
     }
+    // A signed-in host gets the meeting in their history. If the account service is down, the meeting is still made.
+    const account = req.get('x-account-token') ? await accounts.accountOf(req).catch(() => null) : null;
     let id = newMeetingId();
     for (let i = 0; i < 5 && store.get(id); i++) id = newMeetingId();
     const hostKey = newToken(24);
@@ -328,16 +390,60 @@ export function createApp({
       waitingRoom: Boolean(b.waitingRoom),
       scheduledFor,
       createdAt: Date.now(),
+      owner: account?.id,
     });
-    res.status(201).json({ ...publicInfo(m, cfg), hostKey, link: `/m/${id}` });
+    // saved before the answer, so people who join next are added to it
+    if (account) await note('meeting.upsert', { owner: account.id, id, title, createdAt: m.createdAt });
+    keepRoom(m);
+    res.status(201).json({ ...publicInfo(m, cfg), hostKey, link: `/m/${id}`, saved: Boolean(account) });
   });
 
-  app.get('/api/meetings/:id', limit('info', 120), (req, res) => {
-    res.json(publicInfo(meetingOf(req), cfg));
+  app.get('/api/meetings/:id', limit('info', 120), async (req, res) => {
+    const m = await meetingOf(req);
+    const invite = inviteOf(req.query.i);
+    const mine = await isOwner(req, m);
+    if (invite && !mine && m.owner && data?.enabled) note('invite.open', { token: invite, meetingId: m.id, at: Date.now() });
+    res.json(mine ? { ...publicInfo(m, cfg), mine } : publicInfo(m, cfg));
+  });
+
+  /* ---------- tracked invitations (only the signed-in person who made the meeting) ---------- */
+  async function ownedMeeting(req) {
+    const user = await accounts.requireAccount(req);
+    const m = await meetingOf(req);
+    if (m.owner !== user.id) throw new HttpError(403, 'not_owner', 'Only the person who made this meeting can track invitations.');
+    return { user, m };
+  }
+  const inviteJson = (m, r) => ({
+    link: `/m/${m.id}?i=${r.token}`,
+    label: r.label,
+    createdAt: r.created_at,
+    openedAt: r.opened_at || null,
+    joinedAt: r.joined_at || null,
+    joinedName: r.joined_name || '',
+  });
+  const dataError = (e) => (e?.code === 'limit'
+    ? new HttpError(409, 'invite_limit', 'This meeting already has 100 invitations.')
+    : new HttpError(503, 'unavailable', 'The account service is not answering. Please try again in a moment.'));
+
+  app.get('/api/meetings/:id/invites', limit('invites', 120), async (req, res) => {
+    const { user, m } = await ownedMeeting(req);
+    let r;
+    try { r = await data.call('invite.list', { owner: user.id, meetingId: m.id }); } catch (e) { throw dataError(e); }
+    res.json({ invites: r.invites.map((x) => inviteJson(m, x)) });
+  });
+
+  app.post('/api/meetings/:id/invites', limit('invites', 60), async (req, res) => {
+    const { user, m } = await ownedMeeting(req);
+    hit(res, `inv:${user.id}`, 60, 3600_000, 'Too many invitations at once. Please wait a while.');
+    const label = cleanText(bodyOf(req).label, 60) || 'Guest';
+    const token = newToken(12);
+    const at = Date.now();
+    try { await data.call('invite.create', { token, owner: user.id, meetingId: m.id, label, at }); } catch (e) { throw dataError(e); }
+    res.status(201).json({ invite: inviteJson(m, { token, label, created_at: at }) });
   });
 
   app.post('/api/meetings/:id/join', limit('join', 40), async (req, res) => {
-    const m = meetingOf(req);
+    const m = await meetingOf(req);
     const b = bodyOf(req);
     if (m.ended) throw new HttpError(410, 'ended', 'This meeting has ended.');
     purgePending(m);
@@ -350,14 +456,16 @@ export function createApp({
       if (p.status === 'waiting') return res.json({ status: 'waiting' });
       m.rt.pending.delete(b.requestId);
       if (p.status === 'denied') throw new HttpError(403, 'denied', 'The host did not let you in.');
-      return res.json(await joinResult(m, { identity: p.identity, name: p.name, lang: p.lang, role: 'guest' }));
+      return res.json(await joinResult(m, { identity: p.identity, name: p.name, lang: p.lang, role: 'guest', invite: p.invite }));
     }
 
     const name = cleanText(b.name, 40);
     if (!name) throw new HttpError(400, 'name_required', 'Please enter your name.');
     const lang = cleanLang(b.lang);
-    const key = typeof b.hostKey === 'string' ? b.hostKey : '';
-    const isHost = Boolean(key) && key.length <= 128 && safeEqual(sha256(key), m.hostKeyHash);
+    let isHost = isHostKey(m, typeof b.hostKey === 'string' ? b.hostKey : '');
+    // only when the page asks to host: the owner can also join their own meeting as a guest
+    const newDevice = !isHost && b.asOwner === true && await isOwner(req, m);
+    if (newDevice) isHost = true;
 
     if (!isHost) {
       if (m.locked) throw new HttpError(423, 'locked', 'The host has locked this meeting.');
@@ -379,17 +487,18 @@ export function createApp({
       if (m.rt.pending.size >= PENDING_MAX) throw new HttpError(429, 'waiting_full', 'Too many people are waiting. Try again soon.');
       const requestId = newToken(12);
       m.rt.pending.set(requestId, {
-        requestId, identity: newIdentity('guest'), name, lang, since: Date.now(), lastPoll: Date.now(), status: 'waiting',
+        requestId, identity: newIdentity('guest'), name, lang, since: Date.now(), lastPoll: Date.now(), status: 'waiting', invite: inviteOf(b.invite),
       });
       return res.json({ status: 'waiting', requestId });
     }
 
-    res.json(await joinResult(m, { identity: newIdentity(isHost ? 'host' : 'guest'), name, lang, role: isHost ? 'host' : 'guest' }));
+    const out = await joinResult(m, { identity: newIdentity(isHost ? 'host' : 'guest'), name, lang, role: isHost ? 'host' : 'guest', invite: inviteOf(b.invite) });
+    res.json(newDevice ? { ...out, hostKey: ownerKey(m) } : out);
   });
 
   // A fresh room token for the main room or an assigned group (needs a session).
   app.post('/api/meetings/:id/token', limit('token', 60), async (req, res) => {
-    const m = meetingOf(req);
+    const m = await meetingOf(req);
     if (m.ended) throw new HttpError(410, 'ended', 'This meeting has ended.');
     const claims = sessionOf(req, m);
     const gid = cleanId(bodyOf(req).group);
@@ -408,8 +517,8 @@ export function createApp({
 
   // The meeting record. People report their own actions; the server fixes WHO did it from their signed session,
   // so nobody can write a line in someone else's name. Private message text is never accepted or stored.
-  app.post('/api/meetings/:id/log', limit('log', 300), (req, res) => {
-    const m = meetingOf(req);
+  app.post('/api/meetings/:id/log', limit('log', 300), async (req, res) => {
+    const m = await meetingOf(req);
     const claims = sessionOf(req, m, { allowBody: true });
     const b = bodyOf(req);
     const base = { id: claims.id, n: claims.n };
@@ -435,9 +544,9 @@ export function createApp({
 
   /* ---------- host API ---------- */
   const host = express.Router({ mergeParams: true });
-  app.use('/api/meetings/:id/host', limit('host', 180), (req, res, next) => {
+  app.use('/api/meetings/:id/host', limit('host', 180), async (req, res, next) => {
     try {
-      req.meeting = meetingOf(req);
+      req.meeting = await meetingOf(req);
       requireHost(req, req.meeting);
       next();
     } catch (e) {
@@ -523,6 +632,7 @@ export function createApp({
     if (b.recordPolicy === 'host' || b.recordPolicy === 'everyone') { policyChanged ||= m.recordPolicy !== b.recordPolicy; m.recordPolicy = b.recordPolicy; }
     if (typeof b.keepLog === 'boolean') { policyChanged ||= (m.keepLog !== false) !== b.keepLog; m.keepLog = b.keepLog; }
     store.save();
+    keepRoom(m);
     if (policyChanged) {
       const info = publicInfo(m, cfg);
       const rooms = [m.id, ...m.rt.groups.map((g) => groupRoom(m.id, g.id))];
@@ -567,6 +677,8 @@ export function createApp({
     if (m.rt.breakoutTimer) clearTimeout(m.rt.breakoutTimer);
     store.addLog(m, { k: 'note', text: 'The host ended the meeting for everyone.' });
     store.save();
+    keepRoom(m);
+    if (m.owner && data?.enabled) note('meeting.end', { owner: m.owner, id: m.id, at: m.endedAt });
     const rooms = [m.id, ...m.rt.groups.map((g) => groupRoom(m.id, g.id))];
     await Promise.allSettled(rooms.map((r) => adapter.endRoom(r)));
     res.json({ ok: true });

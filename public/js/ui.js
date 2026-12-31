@@ -4,8 +4,8 @@
   const TW = global.TW;
   const { h } = TW;
 
-  /** Modal dialog. actions: [{label, kind: 'primary'|'danger'|'ghost', onClick, keepOpen}] */
-  TW.modal = ({ title, body, actions = [], onClose }) => {
+  /** Modal dialog. actions: [{label, kind: 'primary'|'danger'|'ghost', onClick, keepOpen}]. sticky: only a button closes it. */
+  TW.modal = ({ title, body, actions = [], onClose, sticky = false }) => {
     const prevFocus = document.activeElement;
     const close = () => {
       scrim.remove();
@@ -13,13 +13,13 @@
       if (prevFocus && prevFocus.focus) { try { prevFocus.focus(); } catch { /* ignore */ } }
       if (onClose) onClose();
     };
-    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); if (!sticky) close(); } };
     const acts = h('div', { class: 'acts' }, actions.map((a) => h('button', {
       type: 'button', class: 'btn ' + (a.kind || ''),
       onclick: async () => { if (!a.keepOpen) close(); if (a.onClick) await a.onClick(); },
     }, a.label)));
     const box = h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, h('h3', null, title), body, acts);
-    const scrim = h('div', { class: 'scrim', onclick: (e) => { if (e.target === scrim) close(); } }, box);
+    const scrim = h('div', { class: 'scrim', onclick: (e) => { if (e.target === scrim && !sticky) close(); } }, box);
     document.body.append(scrim);
     document.addEventListener('keydown', onKey, true);
     const first = box.querySelector('input,select,textarea,button');

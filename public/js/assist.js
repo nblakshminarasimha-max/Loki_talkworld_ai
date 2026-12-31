@@ -141,7 +141,8 @@
         win.show(
           ...sections.flatMap(([title, list]) => [h('div', { class: 'section-title' }, title), h('ul', { 'data-notr': '1' }, list.map((x) => h('li', null, x)))]),
           h('p', { class: 'muted' }, cut ? 'Made from the newest captions and chat on this device.' : 'Made from the captions and chat on this device.'),
-          this.aiFooter(plain, r.lang));
+          this.aiFooter(plain, r.lang),
+          this.isHost && this.meeting.history && TW.account ? TW.account.saveSummaryButton(this.meetingId, plain) : null);
       } catch (e) {
         win.show(h('p', { class: 'note warn' }, errorText(e)));
       }

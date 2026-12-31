@@ -340,6 +340,7 @@
         h('div', { class: 'section-title' }, 'Share'), h('div', { class: 'share-grid' }, buttons),
         this.j.mode === 'local' ? h('div', { class: 'note warn', style: { marginTop: '12px' } }, '⚠️ Demo mode: this link only works in this same browser (other tabs). To invite people on other devices, run the TalkWorld server and share its https:// link.') : null,
         m.hasPassword ? h('div', { class: 'note', style: { marginTop: '12px' } }, '🔒 The password is not included in the message. Send it separately.') : null,
+        this.isHost && TW.account ? TW.account.inviteSection(m) : null,
       );
       return { body };
     },

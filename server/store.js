@@ -3,8 +3,11 @@ import path from 'node:path';
 
 const PERSISTED = [
   'id', 'title', 'hostName', 'hostKeyHash', 'passSalt', 'passHash', 'waitingRoom',
-  'scheduledFor', 'createdAt', 'locked', 'ended', 'endedAt', 'recordPolicy', 'keepLog',
+  'scheduledFor', 'createdAt', 'locked', 'ended', 'endedAt', 'recordPolicy', 'keepLog', 'owner',
 ];
+
+/** The settings of a meeting that are saved (never the chat, the record or who is waiting). */
+export const pickPersisted = (m) => Object.fromEntries(PERSISTED.filter((k) => m[k] !== undefined).map((k) => [k, m[k]]));
 
 export const LOG_MAX = 3000; // events kept per meeting
 
@@ -99,15 +102,30 @@ export class MeetingStore {
     return m;
   }
 
+  /** When a meeting stops existing: an hour after it ended, or `ttlMs` after it was made (or its scheduled time). */
+  expiresAt(m) {
+    if (m.ended) return (m.endedAt || m.createdAt) + 3600_000;
+    return Math.max(m.createdAt, m.scheduledFor || 0) + this.ttlMs;
+  }
+
   get(id) {
     const m = this.map.get(id);
     if (!m) return null;
-    const age = Date.now() - (m.endedAt || m.createdAt);
-    if (age > (m.ended ? 3600_000 : this.ttlMs)) {
+    if (Date.now() > this.expiresAt(m)) {
       this.map.delete(id);
       return null;
     }
     return m;
+  }
+
+  /** Put back a meeting that was saved elsewhere (after a restart). Returns it, or null if it has expired. */
+  restore(saved) {
+    if (!saved || typeof saved.id !== 'string' || typeof saved.hostKeyHash !== 'string' || !Number.isFinite(saved.createdAt)) return null;
+    if (!this.map.has(saved.id)) {
+      this.map.set(saved.id, { locked: false, ended: false, ...pickPersisted(saved), rt: runtime() });
+      this.save();
+    }
+    return this.get(saved.id);
   }
 
   save() {
@@ -123,7 +141,7 @@ export class MeetingStore {
     if (!this.file || !this.writable) return;
     try {
       fs.mkdirSync(path.dirname(this.file), { recursive: true });
-      const list = [...this.map.values()].map((m) => Object.fromEntries(PERSISTED.map((k) => [k, m[k]])));
+      const list = [...this.map.values()].map(pickPersisted);
       const tmp = `${this.file}.tmp`;
       fs.writeFileSync(tmp, JSON.stringify(list), { mode: 0o600 });
       fs.renameSync(tmp, this.file);

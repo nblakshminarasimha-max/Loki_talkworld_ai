@@ -6,7 +6,7 @@
 
   const STANDALONE = Boolean(global.TW_STANDALONE);
   const app = document.getElementById('app');
-  const state = { backend: null, cfg: null, media: new TW.MediaManager(), room: null, route: 0, asGuest: new Set() };
+  const state = { backend: null, cfg: null, media: new TW.MediaManager(), room: null, route: 0, asGuest: new Set(), invites: {} };
 
   /* ---------------------------------------------------------------- helpers */
   const show = (...nodes) => { app.replaceChildren(...nodes.filter(Boolean)); global.scrollTo(0, 0); };
@@ -104,7 +104,7 @@
 
   /* ---------------------------------------------------------------- lobby */
   function lobby() {
-    const name = h('input', { class: 'input', id: 'lb-name', maxlength: 40, placeholder: 'Your name', autocomplete: 'name', value: TW.store.get('name', '') });
+    const name = h('input', { class: 'input', id: 'lb-name', maxlength: 40, placeholder: 'Your name', autocomplete: 'name', value: TW.store.get('name', '') || TW.account?.user?.name || '' });
     const title = h('input', { class: 'input', maxlength: 80, placeholder: 'Meeting name (optional)' });
     const lang = langSelect(defaultLang());
     const pw = h('input', { class: 'input', type: 'text', maxlength: 64, placeholder: 'Password (optional)', autocomplete: 'off' });
@@ -128,6 +128,10 @@
         });
         saveHostKey(m.id, m.hostKey);
         rememberMeeting(m, true);
+        if (TW.account?.user && !m.saved) {
+          TW.toast('🗂️ This meeting could not be added to your history. Sign in again if this keeps happening.', 'warn', 6000);
+          TW.account.check();
+        }
         go(m.id);
       } catch (e) {
         err.textContent = '⚠️ ' + (e.message || 'Could not create the meeting.');
@@ -156,6 +160,7 @@
 
     show(h('div', { class: 'shell' },
       brand(),
+      TW.account ? TW.account.bar() : null,
       h('div', { class: 'hero' },
         h('h1', null, h('span', { class: 'grad' }, 'One World. Every Language. One Voice.'), ' 🌍'),
         h('p', null, 'Free video meetings with chat, emojis, groups and screen sharing. 🎥💬😀'),
@@ -175,7 +180,7 @@
         h('section', { class: 'card' }, h('h2', null, '🔗 Join a meeting'), h('p', { class: 'muted', style: { margin: '0 0 8px' } }, 'Have a link or a code? Paste it here.'),
           h('label', { class: 'field' }, h('span', null, '🔑 Link or code'), code), jerr,
           h('button', { type: 'button', class: 'btn block', onclick: join }, '➡️ Continue'), recentBox)),
-      h('p', { class: 'footer' }, '🔐 Camera and microphone start only when you allow them. 🤖 Voice-to-voice translation and AI explanations are not part of this version yet — what you see here is real, working video, chat, groups and text translation (beta).'),
+      h('p', { class: 'footer' }, '🔐 Camera and microphone start only when you allow them. 🤖 Translation, voice reading and AI help are in beta and can be wrong.'),
     ));
   }
 
@@ -183,16 +188,23 @@
   async function prejoin(id) {
     show(h('div', { class: 'big-center' }, h('div', null, h('span', { class: 'spinner' }), h('p', { class: 'muted' }, 'Looking for your meeting…'))));
     let info;
+    const stored = state.asGuest.has(id) ? null : hostKeyOf(id);
+    // a tracked invitation link (?i=...) says who opened and joined it; the host's own visits do not count
+    const fromLink = STANDALONE ? null : new URLSearchParams(location.search).get('i');
+    if (fromLink && /^[a-f0-9]{24}$/.test(fromLink)) state.invites[id] = fromLink;
+    const invite = stored ? undefined : state.invites[id];
     try {
-      info = await state.backend.info(id);
+      info = await state.backend.info(id, invite);
     } catch (e) {
-      if (e.code === 'network') return errorScreen(e.message, () => prejoin(id));
+      if (e.code === 'network' || e.code === 'unavailable') return errorScreen(e.message, () => prejoin(id));
       return infoScreen({ emoji: '🔎', title: 'Meeting not found', text: e.message || 'Check the link or ask the host for a new one.', actions: [{ label: '🏠 Home', kind: 'primary', onClick: () => go(null) }] });
     }
     if (info.ended) return infoScreen({ emoji: '👋', title: 'This meeting has ended', text: 'Ask the host for a new link.', actions: [{ label: '🚀 Start my own meeting', kind: 'primary', onClick: () => go(null) }] });
 
-    const hostKey = state.asGuest.has(id) ? null : hostKeyOf(id);
-    const asHost = Boolean(hostKey);
+    const hostKey = stored;
+    // signed in with the account that made the meeting: you can host it from this device too
+    const mine = Boolean(info.mine) && !state.asGuest.has(id);
+    const asHost = Boolean(hostKey) || mine;
     const media = state.media;
     const my = { mic: false, cam: false };
 
@@ -271,13 +283,15 @@
       joinBtn.disabled = true;
       joinBtn.textContent = '⏳ Joining…';
       try {
-        const res = await state.backend.join(id, { name: n, lang: lang.value, password: pw.value || undefined, hostKey: hostKey || undefined });
+        const res = await state.backend.join(id, { name: n, lang: lang.value, password: pw.value || undefined, hostKey: hostKey || undefined, asOwner: (mine && !hostKey) || undefined, invite });
         if (res.status === 'waiting') {
           stopPreviewMeter();
           return waitingRoom(id, res.requestId, n, lang.value, { mic: my.mic, cam: my.cam }, info);
         }
         stopPreviewMeter();
-        await enterRoom(res, { mic: my.mic, cam: my.cam }, hostKey);
+        // the owner on a new device is given the host key with the join
+        if (res.role === 'host' && res.hostKey) saveHostKey(id, res.hostKey);
+        await enterRoom(res, { mic: my.mic, cam: my.cam }, res.role === 'host' ? res.hostKey || hostKey : null);
       } catch (e) {
         err.textContent = '⚠️ ' + (e.message || 'Could not join.');
         if (e.code === 'password_required' || e.code === 'password_wrong') pw.focus();
@@ -304,7 +318,8 @@
             info.waitingRoom ? h('span', { class: 'chip' }, '🚪 Waiting room') : null,
             when ? h('span', { class: 'chip' }, '📅 ' + when.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })) : null,
             info.locked ? h('span', { class: 'chip' }, '🔒 Locked') : null),
-          asHost ? h('div', { class: 'note' }, '👑 You are the host of this meeting (on this browser).') : null,
+          asHost ? h('div', { class: 'note' }, hostKey ? '👑 You are the host of this meeting (on this browser).' : '👑 You are the host of this meeting (signed in).') : null,
+          info.history && info.keepLog !== false && !asHost ? h('div', { class: 'note', style: { margin: '8px 0' } }, '🗂️ The host’s account keeps the meeting name and the names of people who join.') : null,
           h('label', { class: 'field' }, h('span', null, '👤 Your name'), name),
           h('label', { class: 'field' }, h('span', null, '🌐 I speak'), lang),
           info.hasPassword && !asHost ? h('label', { class: 'field' }, h('span', null, '🔒 Password'), pw) : null,
@@ -401,6 +416,13 @@
         state.cfg = await state.backend.config();
       } catch (e) {
         return errorScreen(e.message || 'Cannot reach the TalkWorld server.', () => boot());
+      }
+      if (TW.account) {
+        TW.account.onChange = (user) => {
+          const n = app.querySelector('#lb-name');
+          if (user && n && !n.value) n.value = user.name;
+        };
+        TW.account.init(state.backend, state.cfg);
       }
       global.addEventListener('popstate', route);
       global.addEventListener('hashchange', route);

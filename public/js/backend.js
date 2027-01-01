@@ -92,6 +92,39 @@
       });
     }
 
+    /** Send one voice message or file to the meeting. Resolves with { id, name, size }. */
+    async upload(id, session, blob, { name, to }) {
+      let res;
+      try {
+        res = await fetch(this.base + '/api/meetings/' + encodeURIComponent(id) + '/files', {
+          method: 'POST',
+          headers: { authorization: 'Bearer ' + session, 'content-type': 'application/octet-stream', 'x-file-name': encodeURIComponent(name), ...(to ? { 'x-file-to': to } : {}) },
+          body: blob, credentials: 'omit', cache: 'no-store',
+        });
+      } catch {
+        throw new ApiError('network', 'Cannot reach the server. Check your internet connection.', 0);
+      }
+      let data = null;
+      try { data = await res.json(); } catch { /* not JSON */ }
+      if (!res.ok || !data) {
+        const err = (data && data.error) || {};
+        throw new ApiError(err.code || 'http_' + res.status, err.message || 'The request failed (' + res.status + ').', res.status, err);
+      }
+      return data;
+    }
+
+    /** The bytes of a voice message or file, typed as what the caller expects it to be. */
+    async download(id, session, fileId, type) {
+      let res;
+      try {
+        res = await fetch(this.base + '/api/meetings/' + encodeURIComponent(id) + '/files/' + encodeURIComponent(fileId), { headers: { authorization: 'Bearer ' + session }, credentials: 'omit', cache: 'no-store' });
+      } catch {
+        throw new ApiError('network', 'Cannot reach the server. Check your internet connection.', 0);
+      }
+      if (!res.ok) throw new ApiError('file_gone', 'This file is no longer available.', res.status);
+      return new Blob([await res.arrayBuffer()], { type });
+    }
+
     /** Translate one short text for me (text only). The server knows who I am from my session. */
     translate(id, session, body) {
       return this.request('POST', '/api/translate', { body, headers: { authorization: 'Bearer ' + session }, timeout: 12000 });

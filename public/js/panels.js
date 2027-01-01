@@ -10,7 +10,7 @@
     /* ================= panel frame ================= */
     openPanel(name, opts = {}) {
       if (this.exited) return;
-      if (this.panelName === name && !opts.to && !opts.emoji) { this.closePanel(); return; }
+      if (this.panelName === name && !opts.to && !opts.emoji && !opts.voice) { this.closePanel(); return; }
       this.closePanel(true);
       const builders = { chat: this.buildChat, people: this.buildPeople, groups: this.buildGroups, invite: this.buildInvite, settings: this.buildSettings, help: this.buildHelp, record: this.buildRecord };
       const titles = { chat: '💬 Chat', people: '👥 People', groups: '🧩 Groups', invite: '🔗 Invite people', settings: '⚙️ Settings', help: '🙋 Help me understand', record: '📒 Meeting record' };
@@ -49,6 +49,11 @@
       items.push({ label: this.my.hand ? '👇 Lower hand' : '✋ Raise hand', onClick: () => this.toggleHand() });
       items.push({ label: '🙋 Help me understand', onClick: () => this.openPanel('help') });
       items.push('hr');
+      if (this.openEffects) items.push({ label: '✨ Effects and stickers', onClick: () => this.openEffects() });
+      if (this.openLook) items.push({ label: '🎨 My look', onClick: () => this.openLook() });
+      if (this.filesOn && this.filesOn() && TW.voice.canRecord()) items.push({ label: '🎙️ Voice message', onClick: () => this.openPanel('chat', { voice: true }) });
+      if (this.trAvailable && this.trAvailable() && TW.env.tts) items.push({ label: '🗣️ Hear others in my language', onClick: () => this.voiceTranslate() });
+      items.push('hr');
       items.push({ label: '🔗 Invite people', onClick: () => this.openPanel('invite') });
       items.push({ label: '🧩 Groups' + (this.groupInfo ? ' (' + this.groupInfo.name + ')' : ''), onClick: () => this.openPanel('groups') });
       if (this.hostApi) items.push({ label: '📒 Meeting record', onClick: () => this.openPanel('record') });
@@ -76,14 +81,16 @@
         this.seenMids.add(m.mid);
         if (this.seenMids.size > 500) this.seenMids.delete(this.seenMids.values().next().value);
       }
-      const msg = { from: m.from, name: m.name, text: m.text, ts: m.ts, dm: m.dm };
+      const msg = { from: m.from, name: m.name, text: m.text || '', ts: m.ts, dm: m.dm };
+      if (m.file && TW.voice) msg.file = TW.voice.clean(m.file) || undefined;
+      if (!msg.text && !msg.file) return;
       this.addMsg(msg);
-      if (this.trAutoChat) this.trAutoChat(msg);
+      if (msg.text && this.trAutoChat) this.trAutoChat(msg);
     },
 
     addMsg(msg) {
       // public words only, for the AI summary (assist.js): never system lines or private messages
-      if (!msg.sys && !msg.dm && this.aiNote) this.aiNote(msg.self ? this.self.name : msg.name, msg.text, !msg.self);
+      if (!msg.sys && !msg.dm && msg.text && this.aiNote) this.aiNote(msg.self ? this.self.name : msg.name, msg.text, !msg.self);
       this.chat.msgs.push(msg);
       if (this.chat.msgs.length > 300) this.chat.msgs.shift();
       if (this.chatList) {
@@ -91,7 +98,7 @@
         this.scrollChat();
       } else if (!msg.sys && !msg.self) {
         this.chat.unread += 1;
-        this.toast('💬 ' + msg.name + (msg.dm ? ' (private)' : '') + ': ' + String(msg.text).slice(0, 70));
+        this.toast('💬 ' + msg.name + (msg.dm ? ' (private)' : '') + ': ' + (msg.file ? TW.voice.describe(msg.file) : String(msg.text)).slice(0, 70));
         this.updateControls();
       }
     },
@@ -104,9 +111,9 @@
       if (m.sys) return h('div', { class: 'msg sys' }, m.text);
       const el = h('div', { class: 'msg' + (m.self ? ' me' : '') + (m.dm ? ' dm' : '') },
         h('div', { class: 'who' }, h('span', null, m.self ? (TW.t ? TW.t('You') : 'You') : m.name), m.dm ? h('span', null, m.self ? '🔒 to ' + (m.toName || 'one person') : '🔒 private') : null, h('span', null, TW.fmtTime(m.ts))),
-        h('div', null, TW.linkify(m.text)));
-      if (this.trMsgExtras) this.trMsgExtras(el, m);
-      if (this.aiMsgExtras) this.aiMsgExtras(el, m);
+        m.file && this.fileEl ? this.fileEl(m.file) : h('div', null, TW.linkify(m.text)));
+      if (m.text && this.trMsgExtras) this.trMsgExtras(el, m);
+      if (m.text && this.aiMsgExtras) this.aiMsgExtras(el, m);
       return el;
     },
 
@@ -158,9 +165,11 @@
       };
       const emojiBtn = h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Emoji', title: 'Emoji', onclick: () => togglePicker() }, '😊');
       const sendBtn = h('button', { type: 'button', class: 'btn primary small', onclick: send, 'aria-label': 'Send message' }, '➤');
+      const tools = this.chatTools ? this.chatTools(to, () => chatform) : { attach: null, mic: null };
+      const chatform = h('div', { class: 'chatform' }, emojiBtn, tools.attach, input, tools.mic, sendBtn);
       const footer = h('footer', null, to,
         this.logOn() ? h('div', { class: 'rec-hint' }, '📒 The host keeps a record of who writes to whom. Private message text is never saved.') : null,
-        h('div', { class: 'chatform' }, emojiBtn, input, sendBtn));
+        chatform);
       const togglePicker = (force) => {
         if (picker) { picker.remove(); picker = null; if (!force) return; }
         if (force === false) return;
@@ -168,6 +177,7 @@
         footer.append(picker);
       };
       if (opts.emoji) setTimeout(() => togglePicker(true), 0);
+      if (opts.voice && tools.mic) setTimeout(() => tools.mic.click(), 60);
       return { body, footer, focus: () => input.focus({ preventScroll: true }), refresh: fillTo };
     },
 
@@ -338,6 +348,7 @@
         qr ? h('div', { class: 'qr' }, h('img', { src: qr, alt: 'QR code for the meeting link', width: 168, height: 168 })) : null,
         qr ? h('div', { class: 'muted', style: { textAlign: 'center', fontSize: '13px' } }, '📱 Scan with a phone camera') : null,
         h('div', { class: 'section-title' }, 'Share'), h('div', { class: 'share-grid' }, buttons),
+        TW.share ? h('details', { class: 'more' }, h('summary', null, '📲 Send to a phone number'), TW.share.phoneBox(text)) : null,
         this.j.mode === 'local' ? h('div', { class: 'note warn', style: { marginTop: '12px' } }, '⚠️ Demo mode: this link only works in this same browser (other tabs). To invite people on other devices, run the TalkWorld server and share its https:// link.') : null,
         m.hasPassword ? h('div', { class: 'note', style: { marginTop: '12px' } }, '🔒 The password is not included in the message. Send it separately.') : null,
         this.isHost && TW.account ? TW.account.inviteSection(m) : null,

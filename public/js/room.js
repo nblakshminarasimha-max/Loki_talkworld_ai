@@ -34,7 +34,7 @@
       this.self = { id: join.identity, name: join.name, role: join.role, lang: join.lang };
       this.groupId = null;
       this.groupInfo = null;
-      this.my = { mic: false, cam: false, screen: false, hand: false, audioOnly: false, data: TW.store.get('data.mode', 'auto'), mirror: TW.store.get('mirror', true), captions: false };
+      this.my = { mic: false, cam: false, screen: false, hand: false, audioOnly: false, data: TW.store.get('data.mode', 'auto'), mirror: TW.store.get('mirror', true), captions: false, look: '', frame: '' };
       if (!DATA_MODES[this.my.data]) this.my.data = 'auto';
       this.busy = {};
       this.chat = { msgs: [], unread: 0, to: '' };
@@ -566,7 +566,7 @@
     }
 
     openReactions() {
-      TW.reactBar(this.b.react, (e) => this.sendReaction(e), () => this.openPanel('chat', { emoji: true }));
+      TW.reactBar(this.b.react, (e) => this.sendReaction(e), () => this.openPanel('chat', { emoji: true }), this.openEffects ? () => this.openEffects() : null);
     }
 
     sendReaction(emoji) {
@@ -574,7 +574,11 @@
       this.floatEmoji(this.self.id, emoji);
     }
 
-    onReact(m) { this.floatEmoji(m.from, m.emoji); }
+    onReact(m) {
+      if (m.st && this.showSticker) { this.showSticker(m.from, m.st); return; }
+      this.floatEmoji(m.from, m.emoji);
+      if (m.fx && TW.fx) TW.fx.play(m.fx);
+    }
 
     floatEmoji(id, emoji) {
       const t = this.tiles.get('cam:' + id);
@@ -753,7 +757,7 @@
       const s = t.spec;
       const el = t.el;
       const peer = s.self ? null : this.getPeer(s.id);
-      const st = s.self ? { mic: this.my.mic, cam: this.my.cam, hand: this.my.hand, audioOnly: this.my.audioOnly } : peer ? peer.state : {};
+      const st = s.self ? { mic: this.my.mic, cam: this.my.cam, hand: this.my.hand, audioOnly: this.my.audioOnly, look: this.my.look, frame: this.my.frame } : peer ? peer.state : {};
       t.nameText.textContent = s.name + (s.self && s.kind === 'cam' ? ' (' + (TW.t ? TW.t('You') : 'You') + ')' : '');
       t.avatar.textContent = TW.initials(s.name);
       t.avatar.style.setProperty('--h', String(TW.hue(s.id)));
@@ -771,6 +775,7 @@
       }
 
       t.micIcon.textContent = st.mic ? '🎤' : '🔇';
+      if (this.decorateTile) this.decorateTile(t, st);
       const parts = [];
       if (!s.self && peer && peer.role === 'host') parts.push('👑');
       if (s.self && this.isHost) parts.push('👑');

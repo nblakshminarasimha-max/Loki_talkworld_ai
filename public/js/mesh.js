@@ -13,7 +13,7 @@
   const { Emitter } = TW;
 
   const SLOTS = ['mic', 'cam', 'screen'];
-  const STATE_KEYS = ['mic', 'cam', 'screen', 'hand', 'audioOnly', 'lang', 'recv'];
+  const STATE_KEYS = ['mic', 'cam', 'screen', 'hand', 'audioOnly', 'lang', 'recv', 'look', 'frame'];
   const MAX_AUTO_RESTARTS = 6;
 
   /* ---------- audio level meter (speaking indicator) ---------- */
@@ -323,7 +323,7 @@
       this.iceServers = iceServers || [];
       this.peers = new Map();
       this.local = { mic: null, cam: null, screen: null };
-      this.mine = { mic: false, cam: false, screen: false, hand: false, audioOnly: false, lang: 'en', recv: 'auto' };
+      this.mine = { mic: false, cam: false, screen: false, hand: false, audioOnly: false, lang: 'en', recv: 'auto', look: '', frame: '' };
       this.quality = 'auto';
       this.selfId = signaling.self || '';
       this.meter = new LevelMeter();
@@ -358,8 +358,8 @@
       });
       s.on('pub', (m) => {
         const base = { from: m.from, name: m.name, ts: m.ts || Date.now() };
-        if (m.topic === 'chat') this.emit('chat', { ...base, text: m.d.text, mid: m.d.mid, dm: Boolean(m.d.dm) });
-        else if (m.topic === 'react') this.emit('react', { ...base, emoji: m.d.emoji });
+        if (m.topic === 'chat') this.emit('chat', { ...base, text: m.d.text, mid: m.d.mid, dm: Boolean(m.d.dm), file: m.d.file });
+        else if (m.topic === 'react') this.emit('react', { ...base, emoji: m.d.emoji, fx: m.d.fx, st: m.d.st });
         else if (m.topic === 'cap') this.emit('cap', { ...base, text: m.d.text, final: Boolean(m.d.final) });
       });
       s.on('ctl', (d) => this.emit('ctl', d));
@@ -435,8 +435,8 @@
     /** Ask others to send me less video: 'auto' | 'low' | 'off'. */
     setRecvPref(pref) { this.setState('recv', pref); }
 
-    sendChat({ text, mid, to }) { return this.sig.publish('chat', { text, mid, dm: Boolean(to) }, to); }
-    sendReaction(emoji) { return this.sig.publish('react', { emoji }); }
+    sendChat({ text, mid, to, file }) { return this.sig.publish('chat', { text, mid, dm: Boolean(to), file }, to); }
+    sendReaction(emoji, extra) { return this.sig.publish('react', { emoji, ...extra }); }
     sendCaption(text, final) { return this.sig.publish('cap', { text, final }); }
 
     retry(id) {

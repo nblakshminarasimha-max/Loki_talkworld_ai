@@ -52,13 +52,14 @@
   };
 
   /** Row of reaction emojis above an element. */
-  TW.reactBar = (anchor, onPick, onMore) => {
+  TW.reactBar = (anchor, onPick, onMore, onFx) => {
     document.querySelectorAll('.react-bar').forEach((m) => m.remove());
     const bar = h('div', { class: 'react-bar', role: 'menu', 'aria-label': 'Reactions' });
     const close = () => { bar.remove(); document.removeEventListener('pointerdown', away, true); };
     const away = (e) => { if (!bar.contains(e.target)) close(); };
     for (const e of TW.REACTIONS) bar.append(h('button', { type: 'button', 'aria-label': 'React ' + e, onclick: () => { onPick(e); close(); } }, e));
     if (onMore) bar.append(h('button', { type: 'button', 'aria-label': 'More emojis', onclick: () => { close(); onMore(); } }, '➕'));
+    if (onFx) bar.append(h('button', { type: 'button', 'aria-label': 'Effects and stickers', onclick: () => { close(); onFx(); } }, '✨'));
     document.body.append(bar);
     const r = anchor.getBoundingClientRect();
     const w = bar.offsetWidth;

@@ -44,7 +44,7 @@
       for (const m of this.chat.msgs) {
         const t = TW.fmtTime(m.ts);
         if (m.sys) lines.push('[' + t + '] * ' + m.text);
-        else lines.push('[' + t + '] ' + (m.self ? 'You' : m.name) + (m.dm ? (m.self ? ' (private to ' + (m.toName || 'one person') + ')' : ' (private)') : '') + ': ' + m.text);
+        else lines.push('[' + t + '] ' + (m.self ? 'You' : m.name) + (m.dm ? (m.self ? ' (private to ' + (m.toName || 'one person') + ')' : ' (private)') : '') + ': ' + (m.file ? (m.file.kind === 'voice' ? '[voice message]' : '[file: ' + m.file.name + ']') : m.text));
       }
       return lines.join('\n') + '\n';
     },

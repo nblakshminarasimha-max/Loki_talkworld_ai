@@ -14,6 +14,7 @@ import { AssistError, MAX_EXPLAIN, cleanTranscript, fit } from './assist.js';
 import { HttpError } from './errors.js';
 import { createAccounts } from './accounts.js';
 import { pickPersisted } from './store.js';
+import { FileStore } from './files.js';
 
 export { HttpError };
 
@@ -47,7 +48,7 @@ function publicInfo(m, cfg) {
 }
 
 export function createApp({
-  cfg, store, adapter, limiter, translator = null, assist = null, data = null, publicDir = path.join(ROOT, 'public'),
+  cfg, store, adapter, limiter, translator = null, assist = null, data = null, publicDir = path.join(ROOT, 'public'), files = new FileStore(),
   log = (line) => console.log(line),
 }) {
   const app = express();
@@ -274,6 +275,7 @@ export function createApp({
         maxChars: translator?.enabled ? translator.maxChars : 0,
       },
       assist: { enabled: Boolean(assist?.enabled) },
+      apk: fs.existsSync(path.join(publicDir, 'talkworld.apk')),
       accounts: { enabled: Boolean(data?.enabled) },
     });
   });
@@ -542,6 +544,38 @@ export function createApp({
     res.json({ ok: true, kept });
   });
 
+  /* ---------- voice messages and shared files (memory only, gone when the meeting ends) ---------- */
+  const rawFile = express.raw({ type: 'application/octet-stream', limit: files.limits.maxFile });
+  // who is sending is checked before a single byte of the file is read
+  app.post('/api/meetings/:id/files', limit('file', 60), async (req, res, next) => {
+    const m = await meetingOf(req);
+    if (m.ended) throw new HttpError(410, 'ended', 'This meeting has ended.');
+    req.claims = sessionOf(req, m);
+    req.meeting = m;
+    hit(res, `file:${m.id}:${req.claims.id}`, 20, 60_000, 'Too many files at once. Try again in a minute.');
+    next();
+  }, rawFile, (req, res) => {
+    if (!Buffer.isBuffer(req.body) || !req.body.length) throw new HttpError(400, 'empty', 'That file is empty.');
+    let name = '';
+    try { name = decodeURIComponent(String(req.get('x-file-name') || '')); } catch { /* unreadable name */ }
+    name = cleanText(name.replace(/[\\/]+/g, '_'), 80) || 'file';
+    const to = cleanId(req.get('x-file-to'));
+    const file = files.add(req.meeting.id, { name, from: req.claims.id, to, data: req.body });
+    if (!file) throw new HttpError(503, 'busy', 'The server has no room for more files right now. Try a smaller one later.');
+    res.json({ id: file.id, name: file.name, size: file.data.length });
+  });
+
+  app.get('/api/meetings/:id/files/:fid', limit('file-get', 300), async (req, res) => {
+    const m = await meetingOf(req);
+    const claims = sessionOf(req, m);
+    const f = files.get(m.id, String(req.params.fid));
+    // a private file is only for the two people it is between
+    if (!f || (f.to && claims.id !== f.to && claims.id !== f.from)) throw new HttpError(404, 'file_gone', 'This file is no longer available.');
+    res.setHeader('Content-Type', 'application/octet-stream');
+    res.setHeader('Content-Disposition', "attachment; filename*=UTF-8''" + encodeURIComponent(f.name).replace(/['()*]/g, (c) => '%' + c.charCodeAt(0).toString(16)));
+    res.send(f.data);
+  });
+
   /* ---------- host API ---------- */
   const host = express.Router({ mergeParams: true });
   app.use('/api/meetings/:id/host', limit('host', 180), async (req, res, next) => {
@@ -674,6 +708,7 @@ export function createApp({
     const m = req.meeting;
     m.ended = true;
     m.endedAt = Date.now();
+    files.removeMeeting(m.id);
     if (m.rt.breakoutTimer) clearTimeout(m.rt.breakoutTimer);
     store.addLog(m, { k: 'note', text: 'The host ended the meeting for everyone.' });
     store.save();

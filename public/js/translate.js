@@ -189,6 +189,14 @@
     },
 
     /** One tap: agree (first time), translate what I receive, and caption my own voice so others can translate it. */
+    /** One tap: translate what others say and read it aloud in my language (this device's own voice). */
+    async voiceTranslate() {
+      TW.store.set('tr.speak', true);
+      if (this.tr) this.tr.speak = true;
+      await this.toggleTranslate(true);
+      if (this.trActive()) this.toast('🗣️ Translations will be read aloud. Headphones work best.', 'good', 5000);
+    },
+
     async toggleTranslate(forceOn) {
       const t = this.trInit();
       if (!t.server) { this.toast('🌐 Translation is not available here', 'warn'); return; }

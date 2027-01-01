@@ -14,7 +14,25 @@ export const CLOSE = {
 
 const TOPICS = new Set(['chat', 'react', 'cap']);
 const BOOL_KEYS = new Set(['mic', 'cam', 'screen', 'hand', 'audioOnly']);
-const STR_KEYS = { lang: 12, recv: 8 };
+const STR_KEYS = { lang: 12, recv: 8, look: 10, frame: 10 };
+const FILE_KINDS = new Set(['voice', 'image', 'file']);
+
+/** The description of a voice message or file in chat (the bytes themselves go over HTTPS with a session check). */
+function cleanFile(f) {
+  if (!f || typeof f !== 'object' || typeof f.id !== 'string' || !/^[\w-]{16,40}$/.test(f.id)) return null;
+  const num = (v, max) => Math.max(0, Math.min(max, Math.floor(Number(v)) || 0));
+  return {
+    id: f.id,
+    name: cleanText(f.name, 80) || 'file',
+    size: num(f.size, 5 * 1024 * 1024),
+    kind: FILE_KINDS.has(f.kind) ? f.kind : 'file',
+    mime: cleanText(f.mime, 60),
+    dur: num(f.dur, 120),
+    fx: /^[a-z]{1,8}$/.test(f.fx) ? f.fx : '',
+  };
+}
+
+const effectId = (v) => (typeof v === 'string' && /^[a-z]{2,12}$/.test(v) ? v : '');
 
 const MAX_PAYLOAD = 64 * 1024;
 
@@ -137,7 +155,7 @@ export class Hub {
       name: cleanText(claims.n, 40) || 'Guest',
       role: claims.r === 'host' ? 'host' : 'guest',
       lang: String(claims.l || 'en').slice(0, 12),
-      state: { mic: false, cam: false, screen: false, hand: false, audioOnly: false, lang: String(claims.l || 'en').slice(0, 12), recv: 'auto' },
+      state: { mic: false, cam: false, screen: false, hand: false, audioOnly: false, lang: String(claims.l || 'en').slice(0, 12), recv: 'auto', look: '', frame: '' },
       ws,
       room: claims.room,
       bucket: new Bucket(),
@@ -225,12 +243,15 @@ export class Hub {
   cleanPub(topic, d) {
     if (topic === 'chat') {
       const text = cleanText(d.text, 1000);
-      if (!text) return null;
-      return { text, mid: cleanText(d.mid, 24), dm: Boolean(d.dm) };
+      const file = cleanFile(d.file);
+      if (!text && !file) return null;
+      return { text, mid: cleanText(d.mid, 24), dm: Boolean(d.dm), ...(file ? { file } : {}) };
     }
     if (topic === 'react') {
       const emoji = Array.from(String(d.emoji ?? '')).slice(0, 8).join('');
-      return emoji ? { emoji } : null;
+      const fx = effectId(d.fx);
+      const st = effectId(d.st);
+      return emoji ? { emoji, ...(fx ? { fx } : {}), ...(st ? { st } : {}) } : null;
     }
     if (topic === 'cap') {
       const text = cleanText(d.text, 300);

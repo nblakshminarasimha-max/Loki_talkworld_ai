@@ -14,7 +14,7 @@
   const T_REACT = 'tw-react';
   const T_CAP = 'tw-cap';
   const T_STATE = 'tw-state';
-  const SHARED_STATE = ['hand', 'audioOnly', 'lang'];
+  const SHARED_STATE = ['hand', 'audioOnly', 'lang', 'look', 'frame'];
 
   const enc = new TextEncoder();
   const dec = new TextDecoder();
@@ -33,7 +33,7 @@
       /** @type {Map<string, any>} */
       this.peers = new Map();
       this.local = { mic: null, cam: null, screen: null };
-      this.mine = { mic: false, cam: false, screen: false, hand: false, audioOnly: false, lang: 'en', recv: 'auto' };
+      this.mine = { mic: false, cam: false, screen: false, hand: false, audioOnly: false, lang: 'en', recv: 'auto', look: '', frame: '' };
       this.quality = 'auto';
       this.netQuality = 'unknown';
       this.room = null;
@@ -185,10 +185,11 @@
       const ts = Date.now();
       if (topic === T_CHAT) {
         const text = String(d.text || '').slice(0, 1000);
-        if (text) this.emit('chat', { from, name, ts, text, mid: String(d.mid || '').slice(0, 24), dm: Boolean(d.dm) });
+        const file = d.file && typeof d.file === 'object' ? d.file : undefined; // checked again before it is shown
+        if (text || file) this.emit('chat', { from, name, ts, text, mid: String(d.mid || '').slice(0, 24), dm: Boolean(d.dm), file });
       } else if (topic === T_REACT) {
         const emoji = Array.from(String(d.emoji || '')).slice(0, 8).join('');
-        if (emoji) this.emit('react', { from, name, ts, emoji });
+        if (emoji) this.emit('react', { from, name, ts, emoji, fx: String(d.fx || '').slice(0, 12), st: String(d.st || '').slice(0, 12) });
       } else if (topic === T_CAP) {
         const text = String(d.text || '').slice(0, 300);
         if (text) this.emit('cap', { from, name, ts, text, final: Boolean(d.final) });
@@ -198,6 +199,8 @@
         if ('hand' in d) peer.state.hand = Boolean(d.hand);
         if ('audioOnly' in d) peer.state.audioOnly = Boolean(d.audioOnly);
         if ('lang' in d) { peer.state.lang = String(d.lang).slice(0, 12); peer.lang = peer.state.lang; }
+        if ('look' in d) peer.state.look = String(d.look).slice(0, 10);
+        if ('frame' in d) peer.state.frame = String(d.frame).slice(0, 10);
         this._emitPeer('update', peer);
       }
     }
@@ -226,8 +229,8 @@
       this._send(T_STATE, o, to);
     }
 
-    sendChat({ text, mid, to }) { return this._send(T_CHAT, { text, mid, dm: Boolean(to) }, to); }
-    sendReaction(emoji) { return this._send(T_REACT, { emoji }); }
+    sendChat({ text, mid, to, file }) { return this._send(T_CHAT, { text, mid, dm: Boolean(to), file }, to); }
+    sendReaction(emoji, extra) { return this._send(T_REACT, { emoji, ...extra }); }
     sendCaption(text, final) { return this._send(T_CAP, { text, final }); }
 
     setState(k, v) {

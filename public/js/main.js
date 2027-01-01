@@ -6,7 +6,7 @@
 
   const STANDALONE = Boolean(global.TW_STANDALONE);
   const app = document.getElementById('app');
-  const state = { backend: null, cfg: null, media: new TW.MediaManager(), room: null, route: 0, asGuest: new Set(), invites: {} };
+  const state = { backend: null, cfg: null, media: new TW.MediaManager(), room: null, route: 0, asGuest: new Set(), invites: {}, voice: new Set() };
 
   /* ---------------------------------------------------------------- helpers */
   const show = (...nodes) => { app.replaceChildren(...nodes.filter(Boolean)); global.scrollTo(0, 0); };
@@ -30,9 +30,15 @@
     return location.origin + '/m/' + id;
   }
 
-  function go(id) {
-    const url = id ? (STANDALONE ? '#/m/' + id : '/m/' + id) : STANDALONE ? '#/' : '/meet';
-    try { history.pushState({}, '', url); } catch { try { location.hash = id ? '/m/' + id : '/'; } catch { /* ignore */ } }
+  // a voice call is a meeting that starts with the camera off; its link ends in ?v=1
+  const isVoice = (id) => state.voice.has(id) || /[?&]v=1(?!\d)/.test(location.search + location.hash);
+  const shareLink = (id) => linkFor(id) + (state.voice.has(id) ? '?v=1' : '');
+
+  function go(id, { voice = false } = {}) {
+    if (voice && id) state.voice.add(id);
+    const tail = id && state.voice.has(id) ? '?v=1' : '';
+    const url = id ? (STANDALONE ? '#/m/' + id : '/m/' + id) + tail : STANDALONE ? '#/' : '/meet';
+    try { history.pushState({}, '', url); } catch { try { location.hash = id ? '/m/' + id + tail : '/'; } catch { /* ignore */ } }
     route();
   }
 
@@ -102,6 +108,40 @@
     infoScreen({ emoji: '😕', title: 'Something is not right', text: msg, actions: [...(retry ? [{ label: '🔄 Try again', kind: 'primary', onClick: retry }] : []), { label: '🏠 Home', onClick: () => go(null) }] });
   }
 
+  /* ---------------------------------------------------------------- one-tap links */
+  let creating = false;
+  /** Make a meeting (or voice call) in one tap and show the ways to share its link. */
+  async function quickCreate({ voice = false, name = '' } = {}) {
+    if (creating) return;
+    creating = true;
+    try {
+      const hostName = name.trim() || TW.store.get('name', '') || TW.account?.user?.name || 'Host';
+      const m = await state.backend.create({ title: voice ? TW.t('Voice call') : undefined, hostName });
+      saveHostKey(m.id, m.hostKey);
+      rememberMeeting(m, true);
+      if (voice) state.voice.add(m.id);
+      TW.share.sheet({
+        link: shareLink(m.id), voiceCall: voice, local: STANDALONE, heading: voice ? '📞 Your call link is ready' : '⚡ Your link is ready',
+        join: { label: voice ? '📞 Start the call' : '🚀 Join now', onClick: () => go(m.id, { voice }) },
+      });
+    } catch (e) {
+      TW.toast('⚠️ ' + (e.message || 'Could not create the meeting.'), 'bad', 6000);
+    } finally {
+      creating = false;
+    }
+  }
+
+  const HELLOS = ['Hello', 'నమస్తే', 'नमस्ते', 'வணக்கம்', 'ನಮಸ್ಕಾರ', 'こんにちは', 'Hola', 'مرحبا', 'Bonjour', '안녕하세요'];
+  const helloTicker = () => h('div', { class: 'hellos', 'aria-hidden': 'true', dataset: { notr: '1' } },
+    h('div', { class: 'track' }, [...HELLOS, ...HELLOS].map((w) => h('span', null, w))));
+
+  const quickTile = (tone, icon, label, sub, onclick) => h('button', { type: 'button', class: 'qa ' + tone, onclick },
+    h('span', { class: 'qa-ico', 'aria-hidden': 'true' }, icon), h('b', null, label), h('small', null, sub));
+
+  const appDownload = () => (state.cfg && state.cfg.apk && !global.matchMedia?.('(display-mode: standalone)').matches
+    ? h('a', { class: 'btn block app-download', href: '/talkworld.apk', download: 'TalkWorld.apk' }, '📱 Download the Android app')
+    : null);
+
   /* ---------------------------------------------------------------- lobby */
   function lobby() {
     const name = h('input', { class: 'input', id: 'lb-name', maxlength: 40, placeholder: 'Your name', autocomplete: 'name', value: TW.store.get('name', '') || TW.account?.user?.name || '' });
@@ -147,7 +187,7 @@
     const join = () => {
       const id = parseId(code.value);
       if (!id) { jerr.textContent = '🔎 That does not look like a meeting link or code.'; return; }
-      go(id);
+      go(id, { voice: /[?&]v=1(?!\d)/.test(code.value) });
     };
     code.addEventListener('keydown', (e) => { if (e.key === 'Enter') join(); });
 
@@ -158,14 +198,23 @@
         h('button', { type: 'button', class: 'btn small', onclick: () => go(r.id) }, 'Open'))))
       : null;
 
-    show(h('div', { class: 'shell' },
+    const quick = h('div', { class: 'quick' },
+      quickTile('t1', '⚡', 'Instant link', 'Ready in one tap', () => quickCreate({ name: name.value })),
+      quickTile('t2', '📞', 'Voice call', 'Audio only, saves data', () => quickCreate({ voice: true, name: name.value })),
+      quickTile('t3', '🎥', 'Video meeting', 'Start right now', () => { if (!name.value.trim()) { startBtn.scrollIntoView({ block: 'center', behavior: 'smooth' }); name.focus(); err.textContent = '👤 Please enter your name first.'; } else start(); }),
+      quickTile('t4', '🔗', 'Join', 'With a link or code', () => { code.scrollIntoView({ block: 'center', behavior: 'smooth' }); code.focus(); }));
+
+    show(h('div', { class: 'shell lobby' },
       brand(),
       TW.account ? TW.account.bar() : null,
       h('div', { class: 'hero' },
         h('h1', null, h('span', { class: 'grad' }, 'One World. Every Language. One Voice.'), ' 🌍'),
+        helloTicker(),
         h('p', null, 'Free video meetings with chat, emojis, groups and screen sharing. 🎥💬😀'),
         h('div', null, modeBadge()),
-        TW.i18n ? h('div', { class: 'langrow' }, TW.i18n.picker()) : null),
+        TW.i18n ? h('div', { class: 'langrow' }, TW.i18n.picker()) : null,
+        TW.looks ? TW.looks.themePicker() : null),
+      quick,
       ...envNotes(),
       h('div', { class: 'panels' },
         h('section', { class: 'card' }, h('h2', null, '🎥 Start a meeting'), h('p', { class: 'muted', style: { margin: '0 0 8px' } }, 'Get a link in one tap and share it.'),
@@ -180,6 +229,7 @@
         h('section', { class: 'card' }, h('h2', null, '🔗 Join a meeting'), h('p', { class: 'muted', style: { margin: '0 0 8px' } }, 'Have a link or a code? Paste it here.'),
           h('label', { class: 'field' }, h('span', null, '🔑 Link or code'), code), jerr,
           h('button', { type: 'button', class: 'btn block', onclick: join }, '➡️ Continue'), recentBox)),
+      appDownload(),
       h('p', { class: 'footer' }, '🔐 Camera and microphone start only when you allow them. 🤖 Translation, voice reading and AI help are in beta and can be wrong.'),
     ));
   }
@@ -202,6 +252,9 @@
     if (info.ended) return infoScreen({ emoji: '👋', title: 'This meeting has ended', text: 'Ask the host for a new link.', actions: [{ label: '🚀 Start my own meeting', kind: 'primary', onClick: () => go(null) }] });
 
     const hostKey = stored;
+    const voice = isVoice(id);
+    if (voice) state.voice.add(id);
+    const firstMedia = voice ? 'mic' : 'both';
     // signed in with the account that made the meeting: you can host it from this device too
     const mine = Boolean(info.mine) && !state.asGuest.has(id);
     const asHost = Boolean(hostKey) || mine;
@@ -220,7 +273,7 @@
     const mediaNote = h('div', { class: 'note hidden' });
     const micBtn = h('button', { type: 'button', class: 'cbtn off', 'aria-label': 'Microphone', title: 'Microphone' }, h('span', { class: 'ico' }, '🔇'));
     const camBtn = h('button', { type: 'button', class: 'cbtn off', 'aria-label': 'Camera', title: 'Camera' }, h('span', { class: 'ico' }, '📷'));
-    const startMedia = h('button', { type: 'button', class: 'btn primary', style: { position: 'absolute', zIndex: 3, bottom: '64px' } }, '🎥 Turn on camera & mic');
+    const startMedia = h('button', { type: 'button', class: 'btn primary', style: { position: 'absolute', zIndex: 3, bottom: '64px' } }, voice ? '🎤 Turn on microphone' : '🎥 Turn on camera & mic');
     const dataSel = h('select', { class: 'input', 'aria-label': 'Data usage' }, Object.entries(TW.Room.DATA_MODES).map(([k, v]) => h('option', { value: k, selected: TW.store.get('data.mode', 'auto') === k }, v.label)));
     dataSel.addEventListener('change', () => { TW.store.set('data.mode', dataSel.value); media.profile = TW.Room.DATA_MODES[dataSel.value].profile; });
 
@@ -266,7 +319,7 @@
     }
     micBtn.addEventListener('click', () => { if (my.mic) { media.stop('mic'); my.mic = false; refreshPreview(); } else turnOn('mic'); });
     camBtn.addEventListener('click', () => { if (my.cam) { media.stop('cam'); my.cam = false; refreshPreview(); } else turnOn('cam'); });
-    startMedia.addEventListener('click', () => turnOn('both'));
+    startMedia.addEventListener('click', () => turnOn(firstMedia));
     name.addEventListener('input', () => { avatar.textContent = TW.initials(name.value || '?'); });
     if (!TW.env.media) showMediaErrors({ mic: new TypeError('no media') });
 
@@ -314,6 +367,7 @@
         h('section', { class: 'card' },
           h('h2', null, (info.hasPassword ? '🔒 ' : '') + info.title),
           h('div', { class: 'row wrap', style: { marginBottom: '6px' } },
+            voice ? h('span', { class: 'chip' }, '📞 Voice call') : null,
             h('span', { class: 'chip' }, '👑 ' + info.hostName), h('span', { class: 'chip' }, '🔑 ' + info.id),
             info.waitingRoom ? h('span', { class: 'chip' }, '🚪 Waiting room') : null,
             when ? h('span', { class: 'chip' }, '📅 ' + when.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })) : null,
@@ -333,7 +387,7 @@
       ),
     ));
     refreshPreview();
-    if (TW.env.media && TW.store.get('media.ok', false)) turnOn('both');
+    if (TW.env.media && TW.store.get('media.ok', false)) turnOn(firstMedia);
   }
 
   /* ---------------------------------------------------------------- waiting room */
@@ -369,7 +423,7 @@
       if (res.mode === 'livekit') await ensureLiveKit();
     } catch (e) { return errorScreen(e.message, () => route()); }
     const room = new TW.Room({
-      backend: state.backend, join: res, hostKey, media: state.media, initial, link: linkFor(res.meeting.id), cfg: state.cfg,
+      backend: state.backend, join: res, hostKey, media: state.media, initial, link: shareLink(res.meeting.id), cfg: state.cfg,
       onExit: (info) => { state.room = null; left(res, info); },
     });
     state.room = room;
@@ -402,7 +456,14 @@
     if (state.room) return;
     const id = routeId();
     if (!TW.env.rtc) { lobby(); return; }
-    if (id) prejoin(id); else lobby();
+    if (id) { prejoin(id); return; }
+    lobby();
+    // shortcuts of the installed app: /meet?instant=1 and /meet?voice=1
+    const q = new URLSearchParams(location.search);
+    if (q.get('instant') === '1' || q.get('voice') === '1') {
+      try { history.replaceState({}, '', '/meet'); } catch { /* sandboxed */ }
+      quickCreate({ voice: q.get('voice') === '1' });
+    }
   }
 
   async function boot() {

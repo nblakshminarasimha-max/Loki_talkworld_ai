@@ -44,7 +44,15 @@
     const mh = m.offsetHeight;
     let left = Math.min(Math.max(8, r.right - mw), innerWidth - mw - 8);
     let top = r.bottom + 6;
-    if (top + mh > innerHeight - 8) top = Math.max(8, r.top - mh - 6);
+    if (top + mh > innerHeight - 8) {
+      // a long menu scrolls in the larger space instead of covering the button that opened it
+      const below = innerHeight - r.bottom - 14;
+      const above = r.top - 14;
+      if (above >= below) {
+        if (mh > above) m.style.maxHeight = above + 'px';
+        top = Math.max(8, r.top - Math.min(mh, above) - 6);
+      } else m.style.maxHeight = below + 'px';
+    }
     m.style.left = left + 'px';
     m.style.top = top + 'px';
     setTimeout(() => { document.addEventListener('pointerdown', away, true); document.addEventListener('keydown', esc, true); }, 0);

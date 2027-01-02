@@ -819,6 +819,8 @@ export function createApp({
   vendor('/vendor/livekit-client.umd.js', 'livekit-client/dist/livekit-client.umd.js');
   vendor('/vendor/qrcode.js', 'qrcode-generator/dist/qrcode.js');
 
+  // Lets the Android app open our own links full screen (Digital Asset Links).
+  app.get('/.well-known/assetlinks.json', (req, res) => res.sendFile(path.join(publicDir, 'assetlinks.json')));
   app.use(express.static(publicDir, { index: false, maxAge: '10m', etag: true }));
   app.get('/', (req, res) => res.sendFile(path.join(publicDir, 'index.html')));
   app.get(['/meet', '/m/:id'], (req, res) => {

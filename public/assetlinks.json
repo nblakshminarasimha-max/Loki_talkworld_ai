@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.talkworld.ai",
+      "sha256_cert_fingerprints": [
+        "09:23:A7:2F:2E:D7:C7:05:EA:E0:7E:DA:4E:15:42:79:B3:E3:51:AB:11:4E:A2:8A:BC:8E:02:DC:6A:93:85:73"
+      ]
+    }
+  }
+]

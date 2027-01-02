@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TalkWorld AI</string>
+    <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://talkworld-ai-zmo0.onrender.com\"}}]</string>
+    <color name="bg">#060A18</color>
+    <style name="Launch" parent="@android:style/Theme.NoTitleBar">
+        <item name="android:windowBackground">@drawable/splash</item>
+    </style>
+</resources>

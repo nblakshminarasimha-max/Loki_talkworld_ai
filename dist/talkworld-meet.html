@@ -17,6 +17,10 @@
   --muted: #9aa6c8;
   --accent: #7c6cff;
   --accent2: #22d3ee;
+  --glow1: #26206b;
+  --glow2: #0b4b63;
+  --btn1: #6d5cf0;
+  --btn2: #2563eb;
   --good: #34d399;
   --warn: #fbbf24;
   --bad: #fb7185;
@@ -31,7 +35,7 @@ html, body { margin: 0; height: 100%; }
 body {
   font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Telugu", "Noto Sans Devanagari", sans-serif;
   color: var(--text);
-  background: radial-gradient(1200px 700px at 15% -10%, #26206b 0%, transparent 60%), radial-gradient(900px 600px at 110% 10%, #0b4b63 0%, transparent 55%), var(--bg);
+  background: radial-gradient(1200px 700px at 15% -10%, var(--glow1) 0%, transparent 60%), radial-gradient(900px 600px at 110% 10%, var(--glow2) 0%, transparent 55%), var(--bg);
   background-attachment: fixed;
   overflow-x: hidden;
 }
@@ -52,7 +56,7 @@ a { color: var(--accent2); }
 .btn:hover { background: rgba(255, 255, 255, 0.16); }
 .btn:active { transform: scale(.97); }
 .btn[disabled] { opacity: .5; cursor: not-allowed; }
-.btn.primary { background: linear-gradient(135deg, var(--accent), #5b8cff 55%, var(--accent2)); border-color: transparent; box-shadow: 0 10px 30px -10px rgba(124, 108, 255, .8); }
+.btn.primary { background: linear-gradient(135deg, var(--btn1), var(--btn2)); color: #fff; border-color: transparent; box-shadow: 0 10px 30px -10px var(--btn1); }
 .btn.danger { background: linear-gradient(135deg, #e11d48, #fb7185); border-color: transparent; }
 .btn.ghost { background: transparent; }
 .btn.small { min-height: 34px; padding: 6px 12px; border-radius: 10px; font-size: 14px; }
@@ -115,7 +119,7 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--muted); p
 .avatar { width: clamp(56px, 18%, 120px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: clamp(20px, 4vw, 38px); color: #fff; background: hsl(var(--h, 250) 55% 42%); box-shadow: 0 10px 30px rgba(0, 0, 0, .4), inset 0 0 0 2px rgba(255, 255, 255, .15); }
 
 /* ---------- room ---------- */
-.room { position: fixed; inset: 0; display: grid; grid-template-rows: auto 1fr auto; background: #050816; overflow: hidden; }
+.room { position: fixed; inset: 0; display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); background: #050816; overflow: hidden; }
 .topbar { display: flex; align-items: center; gap: 8px; padding: calc(var(--safe-t) + 8px) 10px 8px; min-height: 52px; }
 .topbar .title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 38vw; }
 .topbar .pill.rec { background: #dc2626; color: #fff; }
@@ -182,7 +186,7 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--muted); p
 .cbtn:hover { background: rgba(255, 255, 255, .18); }
 .cbtn:active { transform: scale(.93); }
 .cbtn.off { background: rgba(251, 113, 133, .22); border-color: rgba(251, 113, 133, .6); }
-.cbtn.on { background: rgba(124, 108, 255, .32); border-color: var(--accent); }
+.cbtn.on { background: rgba(124, 108, 255, .32); background: color-mix(in srgb, var(--accent) 32%, transparent); border-color: var(--accent); }
 .cbtn.leave { background: linear-gradient(135deg, #e11d48, #fb7185); border-color: transparent; }
 .cbtn .dot { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; border-radius: 10px; background: var(--bad); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; padding: 0 5px; }
 .cbtn .dot:empty { display: none; }
@@ -211,13 +215,16 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--muted); p
 /* chat */
 .msgs { display: grid; gap: 8px; align-content: start; }
 .msg { background: var(--card); border-radius: 14px; padding: 8px 12px; max-width: 92%; word-break: break-word; }
-.msg.me { background: rgba(124, 108, 255, .28); justify-self: end; }
+.msg.me { background: rgba(124, 108, 255, .28); background: color-mix(in srgb, var(--accent) 28%, transparent); justify-self: end; }
 .msg.dm { border: 1px dashed rgba(251, 191, 36, .6); }
 .msg .who { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 2px; display: flex; gap: 8px; }
 .msg.sys { background: transparent; color: var(--muted); font-size: 13px; text-align: center; justify-self: center; padding: 2px 8px; }
 .msg-tr { margin-top: 6px; padding: 6px 10px; border-left: 3px solid var(--accent2); background: rgba(255, 255, 255, .06); border-radius: 8px; }
 .msg-acts { margin-top: 2px; display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; }
 .msg-acts.muted { color: var(--muted); }
+.ai-answer ul { margin: 6px 0 10px; padding-left: 20px; }
+.ai-answer li { margin: 4px 0; }
+.ai-quote { margin: 0 0 8px; padding: 6px 10px; border-left: 3px solid var(--line); color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .linkbtn { background: none; border: 0; color: var(--accent2); padding: 4px 0; font: inherit; font-size: 12px; cursor: pointer; min-height: 32px; text-decoration: underline; text-underline-offset: 3px; }
 .tr-consent p { margin: 0 0 10px; line-height: 1.45; }
 .tr-settings { display: grid; gap: 2px; margin-bottom: 8px; }
@@ -244,12 +251,12 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--muted); p
 .modal { background: #0f1636; border: 1px solid var(--line); border-radius: 22px; padding: 20px; width: min(100%, 420px); box-shadow: 0 30px 80px rgba(0, 0, 0, .6); max-height: 90dvh; overflow-y: auto; }
 .modal h3 { margin: 0 0 8px; }
 .modal .acts { display: grid; gap: 8px; margin-top: 16px; }
-.menu { position: fixed; z-index: 70; min-width: 190px; background: #121a40; border: 1px solid var(--line); border-radius: 14px; padding: 6px; box-shadow: 0 18px 50px rgba(0, 0, 0, .55); animation: pop .12s ease; }
+.menu { position: fixed; z-index: 70; min-width: 190px; background: #121a40; border: 1px solid var(--line); border-radius: 14px; padding: 6px; box-shadow: 0 18px 50px rgba(0, 0, 0, .55); animation: pop .12s ease; overflow-y: auto; overscroll-behavior: contain; }
 .menu button { display: flex; gap: 10px; width: 100%; text-align: left; border: 0; background: transparent; padding: 10px 12px; border-radius: 10px; font-size: 15px; }
 .menu button:hover { background: var(--card2); }
 .menu button.danger { color: #ffb3c0; }
 .menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
-.react-bar { position: fixed; z-index: 65; display: flex; gap: 2px; background: #121a40; border: 1px solid var(--line); border-radius: 99px; padding: 6px 8px; box-shadow: 0 18px 50px rgba(0, 0, 0, .55); animation: pop .12s ease; }
+.react-bar { position: fixed; z-index: 65; display: flex; flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 16px); gap: 2px; background: #121a40; border: 1px solid var(--line); border-radius: 99px; padding: 6px 8px; box-shadow: 0 18px 50px rgba(0, 0, 0, .55); animation: pop .12s ease; }
 .react-bar button { border: 0; background: transparent; font-size: 28px; border-radius: 50%; width: 44px; height: 44px; transition: transform .1s; }
 .react-bar button:hover { transform: scale(1.25); }
 .qr { background: #fff; padding: 8px; border-radius: 14px; width: fit-content; margin: 8px auto; }
@@ -282,6 +289,128 @@ html[lang="te"] .cbtn small, html[lang="hi"] .cbtn small { font-size: 10px; line
 .rec-row .sub { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 .rec-line { font-size: 12.5px; color: var(--muted); padding: 3px 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .rec-hint { font-size: 11.5px; color: var(--muted); margin: 0 0 8px; }
+
+/* ---------- accounts, meeting history, invitations, admin ---------- */
+.accountbar { width: min(100%, 880px); display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 10px; margin-bottom: -8px; }
+.accountbar .btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.hint { font-size: 12px; }
+.stack { display: grid; gap: 8px; }
+.stack .field { margin: 4px 0; }
+.stack .err:empty { display: none; }
+.code-box { font: 700 19px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .04em; text-align: center; padding: 14px 8px; margin: 10px 0; border-radius: 12px; border: 1px dashed var(--accent2); background: rgba(34, 211, 238, .08); user-select: all; overflow-wrap: anywhere; }
+.hist { padding: 12px 0; border-bottom: 1px solid var(--line); display: grid; gap: 4px; }
+.hist:last-child { border-bottom: 0; }
+.hist-title { font-weight: 700; overflow-wrap: anywhere; }
+.hist-meta { font-size: 12px; overflow-wrap: anywhere; }
+.hist-people { font-size: 14px; overflow-wrap: anywhere; }
+.hist-summary { white-space: pre-wrap; font-size: 14px; margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, .05); overflow-wrap: anywhere; }
+.invites { margin-top: 14px; }
+.invites .input { flex: 1; min-width: 0; }
+.invites > .row .btn { flex: none; }
+.inv { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, .06); }
+.inv .pname { font-weight: 600; overflow-wrap: anywhere; }
+.inv-status { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.inv-status.good { color: var(--good); }
+
+/* ---------- colour themes ---------- */
+:root[data-theme="sunset"] { --bg: #160a12; --bg2: #2a1020; --accent: #f97352; --accent2: #fbbf24; --glow1: #6b1f3a; --glow2: #7a3b0c; --btn1: #d9432f; --btn2: #b4430e; }
+:root[data-theme="ocean"] { --bg: #04101f; --bg2: #072036; --accent: #2f7df6; --accent2: #2dd4bf; --glow1: #0b3a75; --glow2: #065a52; --btn1: #1d4ed8; --btn2: #0e7490; }
+:root[data-theme="forest"] { --bg: #06120b; --bg2: #0b2115; --accent: #22c55e; --accent2: #bef264; --glow1: #0f4a2a; --glow2: #3a4a0c; --btn1: #15803d; --btn2: #047857; }
+:root[data-theme="neon"] { --bg: #0a0414; --bg2: #160828; --accent: #d946ef; --accent2: #22d3ee; --glow1: #52126b; --glow2: #0a4a63; --btn1: #a21caf; --btn2: #6d28d9; }
+:root[data-theme="candy"] { --bg: #140a18; --bg2: #22102c; --accent: #ec4899; --accent2: #c4b5fd; --glow1: #6b1650; --glow2: #3b2a75; --btn1: #db2777; --btn2: #7c3aed; }
+.themes { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+.swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent; padding: 0; }
+.swatch[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 3px var(--accent); }
+
+/* ---------- lobby ---------- */
+.shell.lobby { position: relative; isolation: isolate; }
+.shell.lobby::before, .shell.lobby::after { content: ""; position: fixed; z-index: -1; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(70px); opacity: .22; pointer-events: none; }
+.shell.lobby::before { background: var(--accent); top: -30vmax; left: -20vmax; animation: drift 18s ease-in-out infinite alternate; }
+.shell.lobby::after { background: var(--accent2); bottom: -34vmax; right: -24vmax; animation: drift 23s ease-in-out infinite alternate-reverse; }
+@keyframes drift { to { transform: translate(8vmax, 6vmax) scale(1.15); } }
+.hellos { overflow: hidden; max-width: min(92vw, 520px); margin: 2px auto; -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); }
+.hellos .track { display: flex; gap: 22px; width: max-content; animation: slide 26s linear infinite; color: var(--accent2); font-weight: 700; font-size: 15px; }
+@keyframes slide { to { transform: translateX(-50%); } }
+.quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: min(100%, 520px); }
+.qa { display: grid; justify-items: start; gap: 4px; text-align: left; padding: 14px; border-radius: 22px; border: 1px solid var(--line); background: var(--card); transition: transform .12s, border-color .2s; }
+.qa:hover { border-color: var(--accent); transform: translateY(-2px); }
+.qa:active { transform: scale(.97); }
+.qa b { font-size: 16px; }
+.qa small { color: var(--muted); font-size: 12px; }
+.qa-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 15px; font-size: 22px; background: linear-gradient(135deg, var(--btn1), var(--btn2)); }
+.qa.t2 .qa-ico { background: linear-gradient(135deg, #047857, #0e7490); }
+.qa.t3 .qa-ico { background: linear-gradient(135deg, #be185d, #b4430e); }
+.qa.t4 .qa-ico { background: linear-gradient(135deg, #6d28d9, #a21caf); }
+.app-download { width: min(100%, 520px); text-decoration: none; color: var(--text); }
+
+/* ---------- share ---------- */
+.share-sheet { display: grid; gap: 10px; margin-top: 8px; }
+.share-sheet .input { min-width: 0; }
+.share-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 6px; }
+.share-grid.three .btn { padding: 8px 4px; font-size: 13px; }
+.btn.wa { background: linear-gradient(135deg, #128c4a, #0f766e); border-color: transparent; color: #fff; }
+.voice-note { display: grid; gap: 8px; }
+.voice-note audio { width: 100%; }
+
+/* ---------- effects, stickers ---------- */
+.fx-canvas { position: fixed; inset: 0; width: 100vw; height: 100dvh; pointer-events: none; z-index: 90; }
+.fx-still { position: fixed; inset: 0; display: grid; place-items: center; font-size: 96px; pointer-events: none; z-index: 90; animation: pop .3s ease; }
+.fx-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.fx-btn { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); font-size: 12px; font-weight: 600; }
+.fx-btn:active { transform: scale(.94); }
+.fx-btn .fx-ico { font-size: 28px; }
+.sticker { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 8px; background: #fff; color: #10162e; border-radius: 99px; padding: 6px 14px; font-size: 14px; max-width: 94%; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); animation: bounce-in .45s ease; pointer-events: none; z-index: 6; }
+.sticker .fx-ico { font-size: 26px; }
+.sticker b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes bounce-in { 0% { transform: translate(-50%, -50%) scale(.2); } 60% { transform: translate(-50%, -50%) scale(1.12); } 100% { transform: translate(-50%, -50%) scale(1); } }
+
+/* ---------- looks and frames ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 7px 12px; font-size: 13px; font-weight: 600; }
+.pick[aria-pressed="true"] { border-color: var(--accent); background: rgba(124, 108, 255, .32); background: color-mix(in srgb, var(--accent) 32%, transparent); }
+.tile.look-warm video { filter: sepia(.25) saturate(1.35) brightness(1.04); }
+.tile.look-cool video { filter: saturate(1.1) hue-rotate(12deg) brightness(1.03); }
+.tile.look-bw video { filter: grayscale(1) contrast(1.08); }
+.tile.look-vintage video { filter: sepia(.55) contrast(.95) saturate(.85); }
+.tile.look-vivid video { filter: saturate(1.7) contrast(1.08); }
+.tile.look-dreamy video { filter: brightness(1.12) saturate(1.25) contrast(.9) blur(.4px); }
+.vframe { position: absolute; inset: 0; pointer-events: none; z-index: 2; border-radius: inherit; border: 5px solid; border-image: none; }
+.vframe span { position: absolute; font-size: 30px; line-height: 1; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .6)); }
+.vframe span:first-child { top: 38px; left: 4px; }
+.vframe span:last-child { top: 38px; right: 4px; }
+.vframe.f-party { border-color: #f59e0b #ec4899 #22d3ee #7c6cff; }
+.vframe.f-hearts { border-color: #fb7185; }
+.vframe.f-stars { border-color: #fde047; }
+.vframe.f-flowers { border-color: #86efac #f9a8d4; }
+.vframe.f-royal { border-color: #d4af37; }
+.vframe.f-shades { border-color: #22d3ee; }
+
+/* ---------- voice messages and files ---------- */
+.attach { display: contents; }
+.chatform .iconbtn { flex: none; height: 44px; }
+.chatform .btn { flex: none; }
+.recbar { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.recbar select { flex: 1; min-width: 0; }
+.recbar b { font-variant-numeric: tabular-nums; }
+.voice-note .recbar .btn:first-of-type { margin-left: auto; }
+.rec-dot { width: 12px; height: 12px; border-radius: 50%; background: #f43f5e; animation: blink 1.2s ease-in-out infinite; flex: none; }
+@keyframes blink { 50% { opacity: .3; } }
+.voice-msg { display: flex; align-items: center; gap: 10px; min-width: 190px; }
+.voice-play { width: 38px; height: 38px; flex: none; border-radius: 50%; border: 0; background: linear-gradient(135deg, var(--btn1), var(--btn2)); color: #fff; }
+.voice-wave { flex: 1; min-width: 60px; height: 22px; opacity: .6; background: repeating-linear-gradient(90deg, var(--accent2) 0 3px, transparent 3px 7px); -webkit-mask-image: radial-gradient(60% 100% at 50% 50%, #000, transparent); mask-image: radial-gradient(60% 100% at 50% 50%, #000, transparent); }
+.voice-wave.on { opacity: 1; animation: wave .6s ease-in-out infinite alternate; }
+@keyframes wave { from { transform: scaleY(.45); } to { transform: scaleY(1.15); } }
+.voice-time { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.file-msg { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.file-name { width: 100%; font-size: 13px; word-break: break-all; }
+.file-msg img { width: 100%; max-height: 260px; object-fit: contain; border-radius: 10px; background: #000; }
+
+@media (prefers-reduced-motion: reduce) {
+  .shell.lobby::before, .shell.lobby::after, .hellos .track, .voice-wave.on, .rec-dot, .sticker { animation: none; }
+}
+.share-sheet .row .btn, .qr + .row .btn { flex: none; white-space: nowrap; }
+.chatform { gap: 6px; }
+.chatform .input::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>
 </head>
 <body>
@@ -2866,7 +2995,83 @@ var qrcode = function() {
     ['Please enter your name', 'దయచేసి మీ పేరు నమోదు చేయండి', 'कृपया अपना नाम दर्ज करें'],
     ['That does not look like a meeting link or code', 'ఇది మీటింగ్ లింక్ లేదా కోడ్‌లా లేదు', 'यह मीटिंग लिंक या कोड जैसा नहीं लगता'],
     ['Camera and microphone start only when you allow them', 'మీరు అనుమతిస్తేనే కెమెరా, మైక్రోఫోన్ ప్రారంభమవుతాయి', 'कैमरा और माइक्रोफ़ोन तभी शुरू होते हैं जब आप अनुमति दें'],
-    ['Voice-to-voice translation and AI explanations are not part of this version yet — what you see here is real, working video, chat, groups and text translation (beta)', 'వాయిస్-టు-వాయిస్ అనువాదం, AI వివరణలు ఈ వెర్షన్‌లో ఇంకా లేవు — ఇక్కడ కనిపించేవి నిజంగా పనిచేసే వీడియో, చాట్, గ్రూపులు, టెక్స్ట్ అనువాదం (బీటా)', 'वॉइस-टू-वॉइस अनुवाद और AI व्याख्या अभी इस संस्करण में नहीं हैं — यहाँ जो दिखता है वह असली, काम करने वाला वीडियो, चैट, ग्रुप और टेक्स्ट अनुवाद (बीटा) है'],
+    ['Camera and microphone start only when you allow them. 🤖 Translation, voice reading and AI help are in beta and can be wrong', 'మీరు అనుమతిస్తేనే కెమెరా, మైక్రోఫోన్ ప్రారంభమవుతాయి. 🤖 అనువాదం, చదివి వినిపించడం, AI సహాయం బీటాలో ఉన్నాయి — తప్పులు రావచ్చు', 'कैमरा और माइक्रोफ़ोन तभी शुरू होते हैं जब आप अनुमति दें. 🤖 अनुवाद, पढ़कर सुनाना और AI मदद बीटा में हैं और गलत हो सकते हैं'],
+
+    /* ---- accounts, history, invitations, admin ---- */
+    ['Sign in', 'సైన్ ఇన్ చేయండి', 'साइन इन करें'],
+    ['Signed in', 'సైన్ ఇన్ అయ్యారు', 'साइन इन हो गया'],
+    ['Sign out', 'సైన్ అవుట్ చేయండి', 'साइन आउट करें'],
+    ['Signed out', 'సైన్ అవుట్ అయ్యారు', 'साइन आउट हो गया'],
+    ['Signed out. Please sign in again', 'సైన్ అవుట్ అయ్యారు. మళ్లీ సైన్ ఇన్ చేయండి', 'साइन आउट हो गया. कृपया फिर साइन इन करें'],
+    ['Optional: keeps your meeting history', 'ఐచ్ఛికం: మీ మీటింగ్ చరిత్ర దాచుకుంటుంది', 'वैकल्पिक: आपकी मीटिंग का इतिहास रखता है'],
+    ['My meetings', 'నా మీటింగ్‌లు', 'मेरी मीटिंग'],
+    ['Account', 'ఖాతా', 'खाता'],
+    ['Admin', 'అడ్మిన్', 'एडमिन'],
+    ['Copied', 'కాపీ అయ్యింది', 'कॉपी हो गया'],
+    ['Something went wrong. Please try again', 'ఏదో తప్పు జరిగింది. మళ్లీ ప్రయత్నించండి', 'कुछ गड़बड़ हुई. कृपया फिर कोशिश करें'],
+    ['Create an account', 'ఖాతా తయారు చేయండి', 'खाता बनाएँ'],
+    ['Forgot password', 'పాస్‌వర్డ్ మర్చిపోయారా', 'पासवर्ड भूल गए'],
+    ['Password (at least 8 characters)', 'పాస్‌వర్డ్ (కనీసం 8 అక్షరాలు)', 'पासवर्ड (कम से कम 8 अक्षर)'],
+    ['We keep your name, email, your password as a scrambled code, your meeting history and your invitations. You can delete your account any time', 'మీ పేరు, ఈమెయిల్, పాస్‌వర్డ్ (గందరగోళ కోడ్ రూపంలో), మీటింగ్ చరిత్ర, ఆహ్వానాలు మాత్రమే దాచుకుంటాం. ఎప్పుడైనా మీ ఖాతా తొలగించవచ్చు', 'हम आपका नाम, ईमेल, पासवर्ड (उलझे हुए कोड के रूप में), मीटिंग का इतिहास और निमंत्रण रखते हैं. आप कभी भी खाता हटा सकते हैं'],
+    ['I already have an account', 'నాకు ఇప్పటికే ఖాతా ఉంది', 'मेरा खाता पहले से है'],
+    ['Create your account', 'మీ ఖాతా తయారు చేయండి', 'अपना खाता बनाएँ'],
+    ['Create account', 'ఖాతా తయారు చేయి', 'खाता बनाएँ'],
+    ['Use the recovery code you saved when you made the account', 'ఖాతా చేసినప్పుడు మీరు దాచుకున్న రికవరీ కోడ్ వాడండి', 'खाता बनाते समय सहेजा हुआ रिकवरी कोड इस्तेमाल करें'],
+    ['Recovery code', 'రికవరీ కోడ్', 'रिकवरी कोड'],
+    ['New password (at least 8 characters)', 'కొత్త పాస్‌వర్డ్ (కనీసం 8 అక్షరాలు)', 'नया पासवर्ड (कम से कम 8 अक्षर)'],
+    ['Reset password', 'పాస్‌వర్డ్ రీసెట్', 'पासवर्ड रीसेट करें'],
+    ['Set new password', 'కొత్త పాస్‌వర్డ్ పెట్టండి', 'नया पासवर्ड सेट करें'],
+    ['Save your recovery code', 'మీ రికవరీ కోడ్ దాచుకోండి', 'अपना रिकवरी कोड सहेज लें'],
+    ['If you forget your password, this code is the only way back in. Write it down or save it somewhere safe. We cannot send it by email', 'పాస్‌వర్డ్ మర్చిపోతే ఈ కోడ్ ఒక్కటే దారి. రాసి పెట్టుకోండి లేదా భద్రంగా దాచండి. దీన్ని ఈమెయిల్‌లో పంపలేం', 'पासवर्ड भूलने पर यही कोड वापस आने का एकमात्र रास्ता है. इसे लिख लें या सुरक्षित रखें. हम इसे ईमेल से नहीं भेज सकते'],
+    ['Copy code', 'కోడ్ కాపీ చేయండి', 'कोड कॉपी करें'],
+    ['I saved it', 'దాచుకున్నాను', 'मैंने सहेज लिया'],
+    ['Loading', 'లోడ్ అవుతోంది', 'लोड हो रहा है'],
+    ['No meetings yet. Meetings you start while signed in appear here', 'ఇంకా మీటింగ్‌లు లేవు. సైన్ ఇన్ అయ్యి మీరు ప్రారంభించే మీటింగ్‌లు ఇక్కడ కనిపిస్తాయి', 'अभी कोई मीटिंग नहीं. साइन इन करके शुरू की गई मीटिंग यहाँ दिखेंगी'],
+    ['Nobody has joined', 'ఎవరూ చేరలేదు', 'कोई शामिल नहीं हुआ'],
+    ['Invited', 'ఆహ్వానించినవారు', 'आमंत्रित'],
+    ['Joined', 'చేరారు', 'शामिल हुए'],
+    ['Summary', 'సారాంశం', 'सारांश'],
+    ['Delete', 'తొలగించు', 'हटाएँ'],
+    ['Delete this meeting from your history', 'ఈ మీటింగ్‌ను మీ చరిత్ర నుండి తొలగించాలా', 'इस मीटिंग को अपने इतिहास से हटाएँ'],
+    ['Save to my history', 'నా చరిత్రలో దాచు', 'मेरे इतिहास में सहेजें'],
+    ['Saved to your history', 'మీ చరిత్రలో దాచాం', 'आपके इतिहास में सहेजा गया'],
+    ['Name (for example Ravi)', 'పేరు (ఉదాహరణకు రవి)', 'नाम (जैसे रवि)'],
+    ['Opened', 'తెరిచారు', 'खोला गया'],
+    ['Not opened yet', 'ఇంకా తెరవలేదు', 'अभी नहीं खोला'],
+    ['Copy link', 'లింక్ కాపీ చేయండి', 'लिंक कॉपी करें'],
+    ['No tracked links yet', 'ఇంకా ట్రాక్ లింక్‌లు లేవు', 'अभी कोई ट्रैक लिंक नहीं'],
+    ['Tracked invitations', 'ట్రాక్ చేసే ఆహ్వానాలు', 'ट्रैक किए गए निमंत्रण'],
+    ['Make one link for each person to see who opened it and who joined', 'ఎవరు తెరిచారు, ఎవరు చేరారు చూడాలంటే ఒక్కొక్కరికి ఒక లింక్ చేయండి', 'किसने खोला और कौन शामिल हुआ, देखने के लिए हर व्यक्ति का अलग लिंक बनाएँ'],
+    ['Create link', 'లింక్ తయారు చేయి', 'लिंक बनाएँ'],
+    ['Type your current password first', 'ముందు మీ ప్రస్తుత పాస్‌వర్డ్ టైప్ చేయండి', 'पहले अपना मौजूदा पासवर्ड लिखें'],
+    ['Password changed', 'పాస్‌వర్డ్ మారింది', 'पासवर्ड बदल गया'],
+    ['Signed out on all devices', 'అన్ని పరికరాల్లో సైన్ అవుట్ అయ్యారు', 'सभी डिवाइस से साइन आउट हो गया'],
+    ['Delete your account? Your history, invitations and saved meeting links go with it. This cannot be undone', 'మీ ఖాతా తొలగించాలా? చరిత్ర, ఆహ్వానాలు, దాచిన మీటింగ్ లింక్‌లు కూడా పోతాయి. తిరిగి తేలేం', 'अपना खाता हटाएँ? इतिहास, निमंत्रण और सहेजे गए मीटिंग लिंक भी हट जाएँगे. इसे वापस नहीं लाया जा सकता'],
+    ['Delete my account', 'నా ఖాతా తొలగించు', 'मेरा खाता हटाएँ'],
+    ['Account deleted', 'ఖాతా తొలగించాం', 'खाता हटा दिया गया'],
+    ['Current password', 'ప్రస్తుత పాస్‌వర్డ్', 'मौजूदा पासवर्ड'],
+    ['Change password', 'పాస్‌వర్డ్ మార్చండి', 'पासवर्ड बदलें'],
+    ['New recovery code', 'కొత్త రికవరీ కోడ్', 'नया रिकवरी कोड'],
+    ['Sign out on all devices', 'అన్ని పరికరాల్లో సైన్ అవుట్', 'सभी डिवाइस से साइन आउट करें'],
+    ['Users', 'వినియోగదారులు', 'उपयोगकर्ता'],
+    ['Meetings', 'మీటింగ్‌లు', 'मीटिंग'],
+    ['Invitations', 'ఆహ్వానాలు', 'निमंत्रण'],
+    ['Saved links', 'దాచిన లింక్‌లు', 'सहेजे गए लिंक'],
+    ['Turned off', 'ఆపివేశారు', 'बंद किया गया'],
+    ['Turn off', 'ఆపివేయండి', 'बंद करें'],
+    ['This meeting could not be added to your history. Sign in again if this keeps happening', 'ఈ మీటింగ్ మీ చరిత్రలో చేరలేదు. ఇలాగే జరుగుతుంటే మళ్లీ సైన్ ఇన్ చేయండి', 'यह मीटिंग आपके इतिहास में नहीं जुड़ सकी. बार-बार ऐसा हो तो फिर साइन इन करें'],
+    ['You are the host of this meeting (signed in)', 'ఈ మీటింగ్‌కు మీరే హోస్ట్ (సైన్ ఇన్ అయ్యారు)', 'आप इस मीटिंग के होस्ट हैं (साइन इन)'],
+    ['The host’s account keeps the meeting name and the names of people who join', 'హోస్ట్ ఖాతాలో మీటింగ్ పేరు, చేరినవారి పేర్లు దాచబడతాయి', 'होस्ट के खाते में मीटिंग का नाम और शामिल होने वालों के नाम रहते हैं'],
+    ['Enter a real email address', 'సరైన ఈమెయిల్ చిరునామా ఇవ్వండి', 'सही ईमेल पता लिखें'],
+    ['The password needs 8 to 128 characters', 'పాస్‌వర్డ్ 8 నుండి 128 అక్షరాలు ఉండాలి', 'पासवर्ड 8 से 128 अक्षरों का होना चाहिए'],
+    ['That email already has an account. Sign in instead', 'ఈ ఈమెయిల్‌తో ఇప్పటికే ఖాతా ఉంది. సైన్ ఇన్ చేయండి', 'इस ईमेल का खाता पहले से है. साइन इन करें'],
+    ['Enter your email and password', 'మీ ఈమెయిల్, పాస్‌వర్డ్ ఇవ్వండి', 'अपना ईमेल और पासवर्ड लिखें'],
+    ['That email or password is not correct', 'ఈమెయిల్ లేదా పాస్‌వర్డ్ సరికాదు', 'ईमेल या पासवर्ड सही नहीं है'],
+    ['Too many tries. Wait a few minutes and try again', 'చాలా సార్లు ప్రయత్నించారు. కొన్ని నిమిషాల తర్వాత మళ్లీ ప్రయత్నించండి', 'बहुत बार कोशिश हुई. कुछ मिनट रुककर फिर कोशिश करें'],
+    ['Enter your email and the recovery code you saved', 'మీ ఈమెయిల్, దాచుకున్న రికవరీ కోడ్ ఇవ్వండి', 'अपना ईमेल और सहेजा हुआ रिकवरी कोड लिखें'],
+    ['That email and recovery code do not match', 'ఈమెయిల్, రికవరీ కోడ్ సరిపోలలేదు', 'ईमेल और रिकवरी कोड मेल नहीं खाते'],
+    ['This account is turned off', 'ఈ ఖాతా ఆపివేయబడింది', 'यह खाता बंद कर दिया गया है'],
+    ['Please sign in again', 'మళ్లీ సైన్ ఇన్ చేయండి', 'कृपया फिर साइन इन करें'],
 
     /* ---- looking up / joining ---- */
     ['Looking for your meeting', 'మీ మీటింగ్ కోసం వెతుకుతున్నాం', 'आपकी मीटिंग खोज रहे हैं'],
@@ -3009,6 +3214,25 @@ var qrcode = function() {
     ['No voice for your language on this device. You can add one in your device’s speech settings', 'ఈ పరికరంలో మీ భాషకు వాయిస్ లేదు. మీ పరికర స్పీచ్ సెట్టింగ్స్‌లో ఒకటి జోడించవచ్చు', 'इस डिवाइस पर आपकी भाषा की आवाज़ नहीं है। आप डिवाइस की स्पीच सेटिंग्स में जोड़ सकते हैं'],
     ['Translate', 'అనువదించు', 'अनुवाद करें'], ['Translating', 'అనువదిస్తోంది', 'अनुवाद हो रहा है'], ['Listen', 'వినండి', 'सुनें'], ['Hide translation', 'అనువాదం దాచు', 'अनुवाद छिपाएँ'],
     ['Live translation', 'లైవ్ అనువాదం', 'लाइव अनुवाद'],
+    /* ---- AI help ---- */
+    ['AI summary', 'AI సారాంశం', 'AI सारांश'], ['AI help', 'AI సహాయం', 'AI सहायता'], ['Explain', 'వివరించు', 'समझाइए'],
+    ['Explain what was just said', 'ఇప్పుడు చెప్పింది సులభంగా వివరించు', 'अभी जो कहा गया उसे आसान भाषा में समझाइए'],
+    ['Summarize this meeting', 'ఈ మీటింగ్ సారాంశం ఇవ్వు', 'इस मीटिंग का सारांश दीजिए'],
+    ['Use AI help', 'AI సహాయం వాడాలా', 'AI सहायता इस्तेमाल करें'], ['OK, use AI', 'సరే, AI వాడు', 'ठीक है, AI इस्तेमाल करें'],
+    ['The words you choose (one message, or this meeting’s captions and public chat for a summary) are sent through this TalkWorld server to Cloudflare Workers AI. Private messages are never sent', 'మీరు ఎంచుకున్న మాటలు (ఒక సందేశం, లేదా సారాంశం కోసం ఈ మీటింగ్ క్యాప్షన్లు, పబ్లిక్ చాట్) ఈ TalkWorld సర్వర్ ద్వారా Cloudflare Workers AI కి పంపబడతాయి. ప్రైవేట్ సందేశాలు ఎప్పుడూ పంపబడవు', 'आपके चुने हुए शब्द (एक संदेश, या सारांश के लिए इस मीटिंग के कैप्शन और सार्वजनिक चैट) इस TalkWorld सर्वर से Cloudflare Workers AI को भेजे जाते हैं. निजी संदेश कभी नहीं भेजे जाते'],
+    ['AI can be wrong. For important things, ask the person', 'AI తప్పులు చేయవచ్చు. ముఖ్యమైన విషయాలకు ఆ వ్యక్తినే అడగండి', 'AI गलत हो सकता है. ज़रूरी बातों के लिए उस व्यक्ति से पूछें'],
+    ['Simple explanation', 'సులభమైన వివరణ', 'आसान व्याख्या'], ['Meeting summary', 'మీటింగ్ సారాంశం', 'मीटिंग का सारांश'],
+    ['Thinking', 'ఆలోచిస్తోంది', 'सोच रहा है'], ['Reading the meeting', 'మీటింగ్ చదువుతోంది', 'मीटिंग पढ़ रहा है'],
+    ['Topics', 'విషయాలు', 'विषय'], ['Decisions', 'నిర్ణయాలు', 'फ़ैसले'], ['Next steps', 'తదుపరి పనులు', 'अगले कदम'],
+    ['Made from the captions and chat on this device', 'ఈ పరికరంలోని క్యాప్షన్లు, చాట్ నుండి తయారైంది', 'इस डिवाइस के कैप्शन और चैट से बनाया गया'],
+    ['Made from the newest captions and chat on this device', 'ఈ పరికరంలోని కొత్త క్యాప్షన్లు, చాట్ నుండి తయారైంది', 'इस डिवाइस के नए कैप्शन और चैट से बनाया गया'],
+    ['Nothing to summarize yet. Turn on captions (📝) or use the chat first', 'సారాంశం కోసం ఇంకా ఏమీ లేదు. ముందు క్యాప్షన్లు (📝) ఆన్ చేయండి లేదా చాట్ వాడండి', 'अभी सारांश के लिए कुछ नहीं है. पहले कैप्शन (📝) चालू करें या चैट करें'],
+    ['Nothing to explain yet. Ask others to turn on captions (📝), or tap Explain on a chat message', 'వివరించడానికి ఇంకా ఏమీ లేదు. ఇతరులను క్యాప్షన్లు (📝) ఆన్ చేయమనండి, లేదా చాట్ సందేశం కింద వివరించు నొక్కండి', 'अभी समझाने को कुछ नहीं है. दूसरों से कैप्शन (📝) चालू करने को कहें, या किसी चैट संदेश पर समझाइए दबाएँ'],
+    ['Today’s free AI limit is used up. It resets later', 'ఈ రోజు ఉచిత AI పరిమితి అయిపోయింది. తర్వాత మళ్లీ వస్తుంది', 'आज की मुफ़्त AI सीमा खत्म हो गई. बाद में फिर मिलेगी'],
+    ['Too many AI requests. Please wait a few minutes', 'చాలా AI అభ్యర్థనలు. కొన్ని నిమిషాలు ఆగండి', 'बहुत ज़्यादा AI अनुरोध. कुछ मिनट रुकें'],
+    ['AI help is switched off on this server', 'ఈ సర్వర్‌లో AI సహాయం ఆఫ్ చేయబడింది', 'इस सर्वर पर AI सहायता बंद है'],
+    ['No internet connection. Please try again', 'ఇంటర్నెట్ లేదు. మళ్లీ ప్రయత్నించండి', 'इंटरनेट नहीं है. फिर कोशिश करें'],
+    ['The AI is not answering right now. Please try again', 'AI ఇప్పుడు స్పందించడం లేదు. మళ్లీ ప్రయత్నించండి', 'AI अभी जवाब नहीं दे रहा. फिर कोशिश करें'],
     ['Translate what others say and write into my language', 'ఇతరులు చెప్పేది, రాసేది నా భాషలోకి అనువదించు', 'दूसरे जो कहें और लिखें उसे मेरी भाषा में अनुवाद करें'],
     ['Translate new chat messages automatically', 'కొత్త చాట్ సందేశాలను ఆటోమేటిక్‌గా అనువదించు', 'नए चैट संदेश अपने आप अनुवाद करें'],
     ['Read translations aloud', 'అనువాదాలను గట్టిగా చదివి వినిపించు', 'अनुवाद ज़ोर से पढ़कर सुनाएँ'],
@@ -3111,6 +3335,113 @@ var qrcode = function() {
     ['Meetings and translated captions work today; voice-to-voice translation is still to come', 'మీటింగ్‌లు, అనువదించిన క్యాప్షన్లు ఈ రోజే పనిచేస్తాయి; వాయిస్-టు-వాయిస్ అనువాదం ఇంకా రావాలి', 'मीटिंग और अनुवादित कैप्शन आज काम करते हैं; वॉइस-टू-वॉइस अनुवाद आना बाकी है'],
     ['Skip to content', 'కంటెంట్‌కు వెళ్లండి', 'सामग्री पर जाएँ'], ['Legal', 'చట్టపరమైన', 'कानूनी'],
     ['Meeting', 'మీటింగ్', 'मीटिंग'], ['Live Meetings', 'లైవ్ మీటింగ్‌లు', 'लाइव मीटिंग'],
+    // home page: express and connect
+    ['Working now: video and voice calls, instant links, chat with voice messages and files, effects, groups, screen sharing, translated captions and chat (beta, text-based) and AI explanations (beta). 🛠️ Not built yet: translated speech in the speaker\'s own voice', 'ఇప్పుడు పనిచేస్తున్నవి: వీడియో, వాయిస్ కాల్స్, తక్షణ లింక్‌లు, వాయిస్ సందేశాలు మరియు ఫైళ్లతో చాట్, ఎఫెక్ట్స్, గ్రూపులు, స్క్రీన్ షేరింగ్, అనువదించిన క్యాప్షన్లు మరియు చాట్ (బీటా, టెక్స్ట్), AI వివరణలు (బీటా). 🛠️ ఇంకా లేదు: మాట్లాడేవారి స్వంత గొంతులో అనువదించిన ప్రసంగం', 'अभी काम कर रहा है: वीडियो और वॉइस कॉल, तुरंत लिंक, वॉइस संदेश और फ़ाइलों वाली चैट, इफ़ेक्ट, ग्रुप, स्क्रीन शेयरिंग, अनुवादित कैप्शन और चैट (बीटा, टेक्स्ट), और AI व्याख्या (बीटा)। 🛠️ अभी नहीं बना: बोलने वाले की अपनी आवाज़ में अनुवादित भाषण'],
+    ['Express yourself and connect', 'మీ భావాలు చెప్పండి, కలవండి', 'खुद को व्यक्त करें और जुड़ें'],
+    ['Share one link, talk with voice or video, and add some fun to the conversation', 'ఒక్క లింక్ షేర్ చేయండి, వాయిస్ లేదా వీడియోలో మాట్లాడండి, సంభాషణకు కొంచెం సరదా జోడించండి', 'एक लिंक भेजें, आवाज़ या वीडियो में बात करें और बातचीत को मज़ेदार बनाएँ'],
+    ['Reach people quickly', 'మనుషులను త్వరగా చేరుకోండి', 'लोगों तक जल्दी पहुँचें'],
+    ['Say it your way', 'మీ తీరులో చెప్పండి', 'अपने अंदाज़ में कहें'],
+    ['Instant link in one tap, with SMS, WhatsApp and QR sharing', 'ఒక్క ట్యాప్‌లో తక్షణ లింక్, SMS, WhatsApp, QR షేరింగ్‌తో', 'एक टैप में तुरंत लिंक, SMS, WhatsApp और QR शेयरिंग के साथ'],
+    ['Voice-only calls that save data', 'డేటా ఆదా చేసే వాయిస్ కాల్స్', 'डेटा बचाने वाली वॉइस कॉल'],
+    ['Android app, or add the site to your home screen', 'ఆండ్రాయిడ్ యాప్, లేదా సైట్‌ను హోమ్ స్క్రీన్‌కు జోడించండి', 'एंड्रॉइड ऐप, या साइट को होम स्क्रीन पर जोड़ें'],
+    ['Effects with sound and animated stickers', 'శబ్దంతో ఎఫెక్ట్స్ మరియు కదిలే స్టిక్కర్లు', 'आवाज़ वाले इफ़ेक्ट और चलते स्टिकर'],
+    ['Colour themes, video looks and frames', 'రంగుల థీమ్‌లు, వీడియో లుక్స్ మరియు ఫ్రేమ్‌లు', 'रंग थीम, वीडियो लुक और फ़्रेम'],
+    ['Voice messages and file sharing in chat', 'చాట్‌లో వాయిస్ సందేశాలు మరియు ఫైల్ షేరింగ్', 'चैट में वॉइस संदेश और फ़ाइल शेयरिंग'],
+    ['Calls run over the internet and are free. Calls to ordinary phone numbers are not possible; you can send the link to a number by SMS or WhatsApp', 'కాల్స్ ఇంటర్నెట్ ద్వారా ఉచితంగా నడుస్తాయి. సాధారణ ఫోన్ నంబర్లకు కాల్ చేయలేరు; లింక్‌ను SMS లేదా WhatsApp ద్వారా ఒక నంబర్‌కు పంపవచ్చు', 'कॉल इंटरनेट पर मुफ़्त चलती हैं। साधारण फ़ोन नंबर पर कॉल नहीं हो सकती; लिंक SMS या WhatsApp से किसी नंबर पर भेज सकते हैं'],
+    ['Explain a message', 'సందేశాన్ని వివరించు', 'संदेश समझाएँ'],
+    ['Example of an AI explanation (illustrative only)', 'AI వివరణకు ఒక ఉదాహరణ (నమూనా మాత్రమే)', 'AI व्याख्या का एक उदाहरण (केवल नमूना)'],
+    // effects, looks, voice messages, sharing
+    ['Instant link', 'తక్షణ లింక్', 'तुरंत लिंक'],
+    ['Ready in one tap', 'ఒక్క ట్యాప్‌తో సిద్ధం', 'एक टैप में तैयार'],
+    ['Voice call', 'వాయిస్ కాల్', 'वॉइस कॉल'],
+    ['Audio only, saves data', 'ఆడియో మాత్రమే, డేటా ఆదా', 'सिर्फ़ ऑडियो, डेटा बचत'],
+    ['Video meeting', 'వీడియో మీటింగ్', 'वीडियो मीटिंग'],
+    ['Start right now', 'ఇప్పుడే మొదలుపెట్టండి', 'अभी शुरू करें'],
+    ['Join', 'చేరండి', 'शामिल हों'],
+    ['With a link or code', 'లింక్ లేదా కోడ్‌తో', 'लिंक या कोड से'],
+    ['Download the Android app', 'ఆండ్రాయిడ్ యాప్ డౌన్‌లోడ్ చేయండి', 'एंड्रॉइड ऐप डाउनलोड करें'],
+    ['Your call link is ready', 'మీ కాల్ లింక్ సిద్ధంగా ఉంది', 'आपका कॉल लिंक तैयार है'],
+    ['Your link is ready', 'మీ లింక్ సిద్ధంగా ఉంది', 'आपका लिंक तैयार है'],
+    ['Start the call', 'కాల్ మొదలుపెట్టండి', 'कॉल शुरू करें'],
+    ['Could not create the meeting', 'మీటింగ్ సృష్టించలేకపోయాం', 'मीटिंग नहीं बन पाई'],
+    ['Turn on microphone', 'మైక్ ఆన్ చేయండి', 'माइक चालू करें'],
+    ['Colour theme', 'రంగుల థీమ్', 'रंग थीम'],
+    ['Send to a phone number', 'ఫోన్ నంబర్‌కు పంపండి', 'फ़ोन नंबर पर भेजें'],
+    ['Show QR code', 'QR కోడ్ చూపించు', 'QR कोड दिखाएँ'],
+    ['Phone number', 'ఫోన్ నంబర్', 'फ़ोन नंबर'],
+    ['Contacts', 'కాంటాక్ట్స్', 'संपर्क'],
+    ['Phone call', 'ఫోన్ కాల్', 'फ़ोन कॉल'],
+    ['SMS and phone calls use your own SIM and its normal charges. Meetings and calls on the link are over the internet', 'SMS, ఫోన్ కాల్స్ మీ సిమ్ నుండి వెళ్తాయి, సాధారణ చార్జీలు పడతాయి. లింక్ మీటింగ్‌లు, కాల్స్ ఇంటర్నెట్ ద్వారా జరుగుతాయి', 'SMS और फ़ोन कॉल आपकी सिम से होते हैं और सामान्य शुल्क लगता है। लिंक वाली मीटिंग और कॉल इंटरनेट से होती हैं'],
+    ['Type the number with its country code, for example +91', 'దేశం కోడ్‌తో నంబర్ టైప్ చేయండి, ఉదాహరణకు +91', 'देश कोड के साथ नंबर लिखें, जैसे +91'],
+    ['Record a voice note to send', 'పంపడానికి వాయిస్ నోట్ రికార్డ్ చేయండి', 'भेजने के लिए वॉइस नोट रिकॉर्ड करें'],
+    ['Send the voice note', 'వాయిస్ నోట్ పంపండి', 'वॉइस नोट भेजें'],
+    ['This phone cannot share audio from the app. Play it here, or send a voice message inside a meeting', 'ఈ ఫోన్ యాప్ నుండి ఆడియో షేర్ చేయలేదు. ఇక్కడ వినండి, లేదా మీటింగ్‌లో వాయిస్ మెసేజ్ పంపండి', 'यह फ़ोन ऐप से ऑडियो शेयर नहीं कर सकता। यहाँ सुनें, या मीटिंग में वॉइस मैसेज भेजें'],
+    ['Discard', 'వదిలేయండి', 'हटा दें'],
+    ['Stop', 'ఆపండి', 'रोकें'],
+    ['Join my TalkWorld AI voice call', 'నా TalkWorld AI వాయిస్ కాల్‌లో చేరండి', 'मेरी TalkWorld AI वॉइस कॉल में शामिल हों'],
+    ['Join my TalkWorld AI meeting', 'నా TalkWorld AI మీటింగ్‌లో చేరండి', 'मेरी TalkWorld AI मीटिंग में शामिल हों'],
+    ['QR code for the meeting link', 'మీటింగ్ లింక్ QR కోడ్', 'मीटिंग लिंक का QR कोड'],
+    ['Effects and stickers', 'ఎఫెక్ట్స్, స్టిక్కర్లు', 'इफ़ेक्ट और स्टिकर'],
+    ['Express yourself', 'మీ భావం చెప్పండి', 'अपनी भावना जताएँ'],
+    ['Effects for everyone', 'అందరికీ కనిపించే ఎఫెక్ట్స్', 'सबको दिखने वाले इफ़ेक्ट'],
+    ['Stickers', 'స్టిక్కర్లు', 'स्टिकर'],
+    ['Show effects on my screen', 'నా స్క్రీన్‌పై ఎఫెక్ట్స్ చూపించు', 'मेरी स्क्रीन पर इफ़ेक्ट दिखाएँ'],
+    ['Effect sounds', 'ఎఫెక్ట్ శబ్దాలు', 'इफ़ेक्ट की आवाज़'],
+    ['Confetti', 'రంగు కాగితాలు', 'रंगीन काग़ज़'],
+    ['Fireworks', 'బాణసంచా', 'आतिशबाज़ी'],
+    ['Balloons', 'బెలూన్లు', 'गुब्बारे'],
+    ['Snow', 'మంచు', 'बर्फ़'],
+    ['Stars', 'నక్షత్రాలు', 'तारे'],
+    ['Applause', 'చప్పట్లు', 'तालियाँ'],
+    ['Laughter', 'నవ్వులు', 'हँसी'],
+    ['On fire', 'అదరగొట్టారు', 'धमाल'],
+    ['Drum roll', 'డ్రమ్ రోల్', 'ड्रम रोल'],
+    ['Hello', 'నమస్కారం', 'नमस्ते'],
+    ['Thank you', 'ధన్యవాదాలు', 'धन्यवाद'],
+    ['Great job', 'చాలా బాగా చేశారు', 'बहुत बढ़िया'],
+    ['Love it', 'చాలా నచ్చింది', 'बहुत पसंद आया'],
+    ['Congratulations', 'అభినందనలు', 'बधाई हो'],
+    ['One moment please', 'ఒక్క నిమిషం', 'एक मिनट रुकिए'],
+    ['You are on mute', 'మీ మైక్ మ్యూట్‌లో ఉంది', 'आपका माइक म्यूट है'],
+    ['Please speak slowly', 'దయచేసి నెమ్మదిగా మాట్లాడండి', 'कृपया धीरे बोलिए'],
+    ['Goodbye', 'వెళ్ళొస్తాను', 'अलविदा'],
+    ['My look', 'నా లుక్', 'मेरा लुक'],
+    ['Video colours', 'వీడియో రంగులు', 'वीडियो के रंग'],
+    ['Frame', 'ఫ్రేమ్', 'फ़्रेम'],
+    ['Everyone in this meeting sees your colours and frame. Recordings show the plain video', 'మీ రంగులు, ఫ్రేమ్ ఈ మీటింగ్‌లో అందరికీ కనిపిస్తాయి. రికార్డింగ్‌లో సాధారణ వీడియో ఉంటుంది', 'आपके रंग और फ़्रेम इस मीटिंग में सबको दिखते हैं। रिकॉर्डिंग में सादा वीडियो रहता है'],
+    ['Done', 'అయ్యింది', 'हो गया'],
+    ['Normal', 'సాధారణం', 'सामान्य'],
+    ['Warm', 'వెచ్చని', 'गर्म'],
+    ['Cool', 'చల్లని', 'ठंडा'],
+    ['Black and white', 'నలుపు తెలుపు', 'श्वेत श्याम'],
+    ['Vintage', 'పాత ఫోటో స్టైల్', 'पुरानी फ़ोटो जैसा'],
+    ['Vivid', 'మెరిసే రంగులు', 'चटक रंग'],
+    ['Dreamy', 'కలల లాంటి', 'सपनों जैसा'],
+    ['No frame', 'ఫ్రేమ్ వద్దు', 'कोई फ़्रेम नहीं'],
+    ['Party', 'పార్టీ', 'पार्टी'],
+    ['Flowers', 'పువ్వులు', 'फूल'],
+    ['Royal', 'రాజసం', 'शाही'],
+    ['Voice message', 'వాయిస్ మెసేజ్', 'वॉइस मैसेज'],
+    ['Normal voice', 'మామూలు గొంతు', 'सामान्य आवाज़'],
+    ['Chipmunk', 'చిన్నపిల్లల గొంతు', 'पतली मज़ेदार आवाज़'],
+    ['Deep voice', 'గంభీరమైన గొంతు', 'भारी आवाज़'],
+    ['Robot', 'రోబో గొంతు', 'रोबोट आवाज़'],
+    ['Send a file', 'ఫైల్ పంపండి', 'फ़ाइल भेजें'],
+    ['Choose a file', 'ఫైల్ ఎంచుకోండి', 'फ़ाइल चुनें'],
+    ['Record a voice message', 'వాయిస్ మెసేజ్ రికార్డ్ చేయండి', 'वॉइस मैसेज रिकॉर्ड करें'],
+    ['Cancel voice message', 'వాయిస్ మెసేజ్ రద్దు చేయండి', 'वॉइस मैसेज रद्द करें'],
+    ['Send voice message', 'వాయిస్ మెసేజ్ పంపండి', 'वॉइस मैसेज भेजें'],
+    ['Voice effect', 'గొంతు ఎఫెక్ట్', 'आवाज़ इफ़ेक्ट'],
+    ['Play voice message', 'వాయిస్ మెసేజ్ వినండి', 'वॉइस मैसेज सुनें'],
+    ['View picture', 'బొమ్మ చూడండి', 'तस्वीर देखें'],
+    ['Save', 'సేవ్ చేయండి', 'सेव करें'],
+    ['That file is empty', 'ఆ ఫైల్ ఖాళీగా ఉంది', 'वह फ़ाइल खाली है'],
+    ['Files up to 5 MB can be sent', '5 MB వరకు ఫైల్స్ పంపవచ్చు', '5 MB तक की फ़ाइलें भेजी जा सकती हैं'],
+    ['Sending', 'పంపుతున్నాం', 'भेज रहे हैं'],
+    ['Could not send. Check your connection', 'పంపలేకపోయాం. మీ ఇంటర్నెట్ చూడండి', 'नहीं भेज पाए। अपना इंटरनेट जाँचें'],
+    ['This file is no longer available', 'ఈ ఫైల్ ఇక అందుబాటులో లేదు', 'यह फ़ाइल अब उपलब्ध नहीं है'],
+    ['Hear others in my language', 'ఇతరుల మాటలు నా భాషలో వినండి', 'दूसरों को मेरी भाषा में सुनें'],
+    ['Translations will be read aloud. Headphones work best', 'అనువాదాలు చదివి వినిపిస్తాం. హెడ్‌ఫోన్స్ వాడితే మంచిది', 'अनुवाद पढ़कर सुनाए जाएँगे। हेडफ़ोन बेहतर रहेंगे'],
   ];
 
   /* strings with a name or number inside. $1 is filled in from the English text. */
@@ -3124,6 +3455,7 @@ var qrcode = function() {
     [/^Options for (.+)$/, '$1 కోసం ఎంపికలు', '$1 के लिए विकल्प'],
     [/^(.+) joined$/, '$1 చేరారు', '$1 शामिल हुए'],
     [/^(.+) left$/, '$1 వెళ్లిపోయారు', '$1 चले गए'],
+    [/^(.+) asked for an AI summary$/, '$1 AI సారాంశం అడిగారు', '$1 ने AI सारांश माँगा'],
     [/^(.+) wants to join$/, '$1 చేరాలనుకుంటున్నారు', '$1 शामिल होना चाहते हैं'],
     [/^(.+) raised a hand$/, '$1 చేయి ఎత్తారు', '$1 ने हाथ उठाया'],
     [/^Admitted (.+)$/, '$1 ను అనుమతించారు', '$1 को अनुमति दी गई'],
@@ -3885,7 +4217,7 @@ var qrcode = function() {
   const { Emitter } = TW;
 
   const SLOTS = ['mic', 'cam', 'screen'];
-  const STATE_KEYS = ['mic', 'cam', 'screen', 'hand', 'audioOnly', 'lang', 'recv'];
+  const STATE_KEYS = ['mic', 'cam', 'screen', 'hand', 'audioOnly', 'lang', 'recv', 'look', 'frame'];
   const MAX_AUTO_RESTARTS = 6;
 
   /* ---------- audio level meter (speaking indicator) ---------- */
@@ -4195,7 +4527,7 @@ var qrcode = function() {
       this.iceServers = iceServers || [];
       this.peers = new Map();
       this.local = { mic: null, cam: null, screen: null };
-      this.mine = { mic: false, cam: false, screen: false, hand: false, audioOnly: false, lang: 'en', recv: 'auto' };
+      this.mine = { mic: false, cam: false, screen: false, hand: false, audioOnly: false, lang: 'en', recv: 'auto', look: '', frame: '' };
       this.quality = 'auto';
       this.selfId = signaling.self || '';
       this.meter = new LevelMeter();
@@ -4230,8 +4562,8 @@ var qrcode = function() {
       });
       s.on('pub', (m) => {
         const base = { from: m.from, name: m.name, ts: m.ts || Date.now() };
-        if (m.topic === 'chat') this.emit('chat', { ...base, text: m.d.text, mid: m.d.mid, dm: Boolean(m.d.dm) });
-        else if (m.topic === 'react') this.emit('react', { ...base, emoji: m.d.emoji });
+        if (m.topic === 'chat') this.emit('chat', { ...base, text: m.d.text, mid: m.d.mid, dm: Boolean(m.d.dm), file: m.d.file });
+        else if (m.topic === 'react') this.emit('react', { ...base, emoji: m.d.emoji, fx: m.d.fx, st: m.d.st });
         else if (m.topic === 'cap') this.emit('cap', { ...base, text: m.d.text, final: Boolean(m.d.final) });
       });
       s.on('ctl', (d) => this.emit('ctl', d));
@@ -4307,8 +4639,8 @@ var qrcode = function() {
     /** Ask others to send me less video: 'auto' | 'low' | 'off'. */
     setRecvPref(pref) { this.setState('recv', pref); }
 
-    sendChat({ text, mid, to }) { return this.sig.publish('chat', { text, mid, dm: Boolean(to) }, to); }
-    sendReaction(emoji) { return this.sig.publish('react', { emoji }); }
+    sendChat({ text, mid, to, file }) { return this.sig.publish('chat', { text, mid, dm: Boolean(to), file }, to); }
+    sendReaction(emoji, extra) { return this.sig.publish('react', { emoji, ...extra }); }
     sendCaption(text, final) { return this.sig.publish('cap', { text, final }); }
 
     retry(id) {
@@ -4443,9 +4775,13 @@ var qrcode = function() {
     }
 
     config() { return this.request('GET', '/api/config'); }
-    create(opts) { return this.request('POST', '/api/meetings', { body: opts }); }
-    info(id) { return this.request('GET', '/api/meetings/' + encodeURIComponent(id)); }
-    join(id, body) { return this.request('POST', '/api/meetings/' + encodeURIComponent(id) + '/join', { body }); }
+    // a signed-in person is told apart by the account header (history, invitations, hosting from another device)
+    account() { return TW.account ? TW.account.headers() : {}; }
+    create(opts) { return this.request('POST', '/api/meetings', { body: opts, headers: this.account() }); }
+    info(id, invite) {
+      return this.request('GET', '/api/meetings/' + encodeURIComponent(id) + (invite ? '?i=' + encodeURIComponent(invite) : ''), { headers: this.account() });
+    }
+    join(id, body) { return this.request('POST', '/api/meetings/' + encodeURIComponent(id) + '/join', { body, headers: this.account() }); }
     token(id, session, group) {
       return this.request('POST', '/api/meetings/' + encodeURIComponent(id) + '/token', {
         body: group ? { group } : {},
@@ -4453,9 +4789,47 @@ var qrcode = function() {
       });
     }
 
+    /** Send one voice message or file to the meeting. Resolves with { id, name, size }. */
+    async upload(id, session, blob, { name, to }) {
+      let res;
+      try {
+        res = await fetch(this.base + '/api/meetings/' + encodeURIComponent(id) + '/files', {
+          method: 'POST',
+          headers: { authorization: 'Bearer ' + session, 'content-type': 'application/octet-stream', 'x-file-name': encodeURIComponent(name), ...(to ? { 'x-file-to': to } : {}) },
+          body: blob, credentials: 'omit', cache: 'no-store',
+        });
+      } catch {
+        throw new ApiError('network', 'Cannot reach the server. Check your internet connection.', 0);
+      }
+      let data = null;
+      try { data = await res.json(); } catch { /* not JSON */ }
+      if (!res.ok || !data) {
+        const err = (data && data.error) || {};
+        throw new ApiError(err.code || 'http_' + res.status, err.message || 'The request failed (' + res.status + ').', res.status, err);
+      }
+      return data;
+    }
+
+    /** The bytes of a voice message or file, typed as what the caller expects it to be. */
+    async download(id, session, fileId, type) {
+      let res;
+      try {
+        res = await fetch(this.base + '/api/meetings/' + encodeURIComponent(id) + '/files/' + encodeURIComponent(fileId), { headers: { authorization: 'Bearer ' + session }, credentials: 'omit', cache: 'no-store' });
+      } catch {
+        throw new ApiError('network', 'Cannot reach the server. Check your internet connection.', 0);
+      }
+      if (!res.ok) throw new ApiError('file_gone', 'This file is no longer available.', res.status);
+      return new Blob([await res.arrayBuffer()], { type });
+    }
+
     /** Translate one short text for me (text only). The server knows who I am from my session. */
     translate(id, session, body) {
       return this.request('POST', '/api/translate', { body, headers: { authorization: 'Bearer ' + session }, timeout: 12000 });
+    }
+
+    // The AI helper (explain, summary). The session says which meeting.
+    assist(id, session, body) {
+      return this.request('POST', '/api/assist', { body, headers: { authorization: 'Bearer ' + session }, timeout: 30000 });
     }
 
     /** Tell the meeting record what I just did (my own actions only; the server knows who I am from my session). */
@@ -5090,8 +5464,8 @@ var qrcode = function() {
   const TW = global.TW;
   const { h } = TW;
 
-  /** Modal dialog. actions: [{label, kind: 'primary'|'danger'|'ghost', onClick, keepOpen}] */
-  TW.modal = ({ title, body, actions = [], onClose }) => {
+  /** Modal dialog. actions: [{label, kind: 'primary'|'danger'|'ghost', onClick, keepOpen}]. sticky: only a button closes it. */
+  TW.modal = ({ title, body, actions = [], onClose, sticky = false }) => {
     const prevFocus = document.activeElement;
     const close = () => {
       scrim.remove();
@@ -5099,13 +5473,13 @@ var qrcode = function() {
       if (prevFocus && prevFocus.focus) { try { prevFocus.focus(); } catch { /* ignore */ } }
       if (onClose) onClose();
     };
-    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); if (!sticky) close(); } };
     const acts = h('div', { class: 'acts' }, actions.map((a) => h('button', {
       type: 'button', class: 'btn ' + (a.kind || ''),
       onclick: async () => { if (!a.keepOpen) close(); if (a.onClick) await a.onClick(); },
     }, a.label)));
     const box = h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, h('h3', null, title), body, acts);
-    const scrim = h('div', { class: 'scrim', onclick: (e) => { if (e.target === scrim) close(); } }, box);
+    const scrim = h('div', { class: 'scrim', onclick: (e) => { if (e.target === scrim && !sticky) close(); } }, box);
     document.body.append(scrim);
     document.addEventListener('keydown', onKey, true);
     const first = box.querySelector('input,select,textarea,button');
@@ -5130,7 +5504,15 @@ var qrcode = function() {
     const mh = m.offsetHeight;
     let left = Math.min(Math.max(8, r.right - mw), innerWidth - mw - 8);
     let top = r.bottom + 6;
-    if (top + mh > innerHeight - 8) top = Math.max(8, r.top - mh - 6);
+    if (top + mh > innerHeight - 8) {
+      // a long menu scrolls in the larger space instead of covering the button that opened it
+      const below = innerHeight - r.bottom - 14;
+      const above = r.top - 14;
+      if (above >= below) {
+        if (mh > above) m.style.maxHeight = above + 'px';
+        top = Math.max(8, r.top - Math.min(mh, above) - 6);
+      } else m.style.maxHeight = below + 'px';
+    }
     m.style.left = left + 'px';
     m.style.top = top + 'px';
     setTimeout(() => { document.addEventListener('pointerdown', away, true); document.addEventListener('keydown', esc, true); }, 0);
@@ -5138,13 +5520,14 @@ var qrcode = function() {
   };
 
   /** Row of reaction emojis above an element. */
-  TW.reactBar = (anchor, onPick, onMore) => {
+  TW.reactBar = (anchor, onPick, onMore, onFx) => {
     document.querySelectorAll('.react-bar').forEach((m) => m.remove());
     const bar = h('div', { class: 'react-bar', role: 'menu', 'aria-label': 'Reactions' });
     const close = () => { bar.remove(); document.removeEventListener('pointerdown', away, true); };
     const away = (e) => { if (!bar.contains(e.target)) close(); };
     for (const e of TW.REACTIONS) bar.append(h('button', { type: 'button', 'aria-label': 'React ' + e, onclick: () => { onPick(e); close(); } }, e));
     if (onMore) bar.append(h('button', { type: 'button', 'aria-label': 'More emojis', onclick: () => { close(); onMore(); } }, '➕'));
+    if (onFx) bar.append(h('button', { type: 'button', 'aria-label': 'Effects and stickers', onclick: () => { close(); onFx(); } }, '✨'));
     document.body.append(bar);
     const r = anchor.getBoundingClientRect();
     const w = bar.offsetWidth;
@@ -5249,6 +5632,7 @@ var qrcode = function() {
       this.backend = backend;
       this.cfgProvider = cfg && cfg.provider;
       this.cfgTranslate = (cfg && cfg.translate) || null;
+      this.cfgAssist = (cfg && cfg.assist) || null;
       this.j = join;
       this.meetingId = join.meeting.id;
       this.meeting = join.meeting;
@@ -5262,7 +5646,7 @@ var qrcode = function() {
       this.self = { id: join.identity, name: join.name, role: join.role, lang: join.lang };
       this.groupId = null;
       this.groupInfo = null;
-      this.my = { mic: false, cam: false, screen: false, hand: false, audioOnly: false, data: TW.store.get('data.mode', 'auto'), mirror: TW.store.get('mirror', true), captions: false };
+      this.my = { mic: false, cam: false, screen: false, hand: false, audioOnly: false, data: TW.store.get('data.mode', 'auto'), mirror: TW.store.get('mirror', true), captions: false, look: '', frame: '' };
       if (!DATA_MODES[this.my.data]) this.my.data = 'auto';
       this.busy = {};
       this.chat = { msgs: [], unread: 0, to: '' };
@@ -5390,7 +5774,7 @@ var qrcode = function() {
     exit(reason, message, extra = {}) {
       if (this.exited) return;
       this.exited = true;
-      this.reportLeave();
+      if (reason !== 'removed') this.reportLeave(); // the server records a removal itself (and refuses the removed person)
       this.destroy();
       this.onExit({ reason, message, ...extra });
     }
@@ -5615,6 +5999,9 @@ var qrcode = function() {
           if (this.groupId) { this.banner('🏠 Returning to the main room…', 'announce', { ms: 3000 }); this.moveTo(null).catch(() => {}); }
           break;
         case 'policy': this.onPolicy(d); break;
+        case 'notice':
+          if (d.kind === 'summary') this.sys('📋 ' + String(d.name || 'Someone').slice(0, 40) + ' asked for an AI summary');
+          break;
         case 'broadcast': {
           const text = String(d.text || '').slice(0, 300);
           if (text) {
@@ -5791,7 +6178,7 @@ var qrcode = function() {
     }
 
     openReactions() {
-      TW.reactBar(this.b.react, (e) => this.sendReaction(e), () => this.openPanel('chat', { emoji: true }));
+      TW.reactBar(this.b.react, (e) => this.sendReaction(e), () => this.openPanel('chat', { emoji: true }), this.openEffects ? () => this.openEffects() : null);
     }
 
     sendReaction(emoji) {
@@ -5799,7 +6186,11 @@ var qrcode = function() {
       this.floatEmoji(this.self.id, emoji);
     }
 
-    onReact(m) { this.floatEmoji(m.from, m.emoji); }
+    onReact(m) {
+      if (m.st && this.showSticker) { this.showSticker(m.from, m.st); return; }
+      this.floatEmoji(m.from, m.emoji);
+      if (m.fx && TW.fx) TW.fx.play(m.fx);
+    }
 
     floatEmoji(id, emoji) {
       const t = this.tiles.get('cam:' + id);
@@ -5978,7 +6369,7 @@ var qrcode = function() {
       const s = t.spec;
       const el = t.el;
       const peer = s.self ? null : this.getPeer(s.id);
-      const st = s.self ? { mic: this.my.mic, cam: this.my.cam, hand: this.my.hand, audioOnly: this.my.audioOnly } : peer ? peer.state : {};
+      const st = s.self ? { mic: this.my.mic, cam: this.my.cam, hand: this.my.hand, audioOnly: this.my.audioOnly, look: this.my.look, frame: this.my.frame } : peer ? peer.state : {};
       t.nameText.textContent = s.name + (s.self && s.kind === 'cam' ? ' (' + (TW.t ? TW.t('You') : 'You') + ')' : '');
       t.avatar.textContent = TW.initials(s.name);
       t.avatar.style.setProperty('--h', String(TW.hue(s.id)));
@@ -5996,6 +6387,7 @@ var qrcode = function() {
       }
 
       t.micIcon.textContent = st.mic ? '🎤' : '🔇';
+      if (this.decorateTile) this.decorateTile(t, st);
       const parts = [];
       if (!s.self && peer && peer.role === 'host') parts.push('👑');
       if (s.self && this.isHost) parts.push('👑');
@@ -6055,7 +6447,9 @@ var qrcode = function() {
 
     /* =================================================== captions */
     onCaption(m) {
-      if (m.from !== this.self.id && this.trCaption && this.trCaption(m)) return; // translated captions (translate.js)
+      const own = m.from === this.self.id;
+      if (m.final && this.aiNote) this.aiNote(own ? this.self.name : m.name, m.text, !own); // for the AI summary (assist.js)
+      if (!own && this.trCaption && this.trCaption(m)) return; // translated captions (translate.js)
       this.caps.set(m.from, { name: m.name, text: m.text, ts: Date.now() });
       this.renderCaptions();
     }
@@ -6088,7 +6482,7 @@ var qrcode = function() {
           for (let i = ev.resultIndex; i < ev.results.length; i++) { text += ev.results[i][0].transcript; if (ev.results[i].isFinal) final = true; }
           text = text.trim().slice(-280);
           if (!text) return;
-          this.onCaption({ from: this.self.id, name: 'You', text });
+          this.onCaption({ from: this.self.id, name: 'You', text, final });
           if (final || Date.now() - lastSent > 700) { lastSent = Date.now(); this.transport.sendCaption(text, final); }
         };
         r.onerror = (ev) => {
@@ -6238,7 +6632,7 @@ var qrcode = function() {
     /* ================= panel frame ================= */
     openPanel(name, opts = {}) {
       if (this.exited) return;
-      if (this.panelName === name && !opts.to && !opts.emoji) { this.closePanel(); return; }
+      if (this.panelName === name && !opts.to && !opts.emoji && !opts.voice) { this.closePanel(); return; }
       this.closePanel(true);
       const builders = { chat: this.buildChat, people: this.buildPeople, groups: this.buildGroups, invite: this.buildInvite, settings: this.buildSettings, help: this.buildHelp, record: this.buildRecord };
       const titles = { chat: '💬 Chat', people: '👥 People', groups: '🧩 Groups', invite: '🔗 Invite people', settings: '⚙️ Settings', help: '🙋 Help me understand', record: '📒 Meeting record' };
@@ -6277,6 +6671,11 @@ var qrcode = function() {
       items.push({ label: this.my.hand ? '👇 Lower hand' : '✋ Raise hand', onClick: () => this.toggleHand() });
       items.push({ label: '🙋 Help me understand', onClick: () => this.openPanel('help') });
       items.push('hr');
+      if (this.openEffects) items.push({ label: '✨ Effects and stickers', onClick: () => this.openEffects() });
+      if (this.openLook) items.push({ label: '🎨 My look', onClick: () => this.openLook() });
+      if (this.filesOn && this.filesOn() && TW.voice.canRecord()) items.push({ label: '🎙️ Voice message', onClick: () => this.openPanel('chat', { voice: true }) });
+      if (this.trAvailable && this.trAvailable() && TW.env.tts) items.push({ label: '🗣️ Hear others in my language', onClick: () => this.voiceTranslate() });
+      items.push('hr');
       items.push({ label: '🔗 Invite people', onClick: () => this.openPanel('invite') });
       items.push({ label: '🧩 Groups' + (this.groupInfo ? ' (' + this.groupInfo.name + ')' : ''), onClick: () => this.openPanel('groups') });
       if (this.hostApi) items.push({ label: '📒 Meeting record', onClick: () => this.openPanel('record') });
@@ -6284,6 +6683,7 @@ var qrcode = function() {
       items.push({ label: this.my.audioOnly ? '📹 Turn video back on (leave audio-only)' : '📴 Audio only (save data)', onClick: () => this.applyDataMode(this.my.audioOnly ? 'auto' : 'audio') });
       if (TW.env.speech) items.push({ label: this.my.captions ? '📝 Captions: on' : '📝 Live captions (beta)', onClick: () => this.setCaptions(!this.my.captions) });
       if (this.trAvailable && this.trAvailable()) items.push({ label: this.trActive() ? '🌐 Translation: on' : '🌐 Translate for me (beta)', onClick: () => this.toggleTranslate() });
+      if (this.aiAvailable && this.aiAvailable()) items.push({ label: '📋 AI summary', onClick: () => this.aiSummary() });
       if (this.my.cam && (TW.env.mobile || TW.env.touch)) items.push({ label: '🔄 Flip camera', onClick: () => this.flipCamera() });
       items.push('hr');
       items.push({ label: '💾 Save chat to a file', onClick: () => this.saveChat() });
@@ -6303,12 +6703,16 @@ var qrcode = function() {
         this.seenMids.add(m.mid);
         if (this.seenMids.size > 500) this.seenMids.delete(this.seenMids.values().next().value);
       }
-      const msg = { from: m.from, name: m.name, text: m.text, ts: m.ts, dm: m.dm };
+      const msg = { from: m.from, name: m.name, text: m.text || '', ts: m.ts, dm: m.dm };
+      if (m.file && TW.voice) msg.file = TW.voice.clean(m.file) || undefined;
+      if (!msg.text && !msg.file) return;
       this.addMsg(msg);
-      if (this.trAutoChat) this.trAutoChat(msg);
+      if (msg.text && this.trAutoChat) this.trAutoChat(msg);
     },
 
     addMsg(msg) {
+      // public words only, for the AI summary (assist.js): never system lines or private messages
+      if (!msg.sys && !msg.dm && msg.text && this.aiNote) this.aiNote(msg.self ? this.self.name : msg.name, msg.text, !msg.self);
       this.chat.msgs.push(msg);
       if (this.chat.msgs.length > 300) this.chat.msgs.shift();
       if (this.chatList) {
@@ -6316,7 +6720,7 @@ var qrcode = function() {
         this.scrollChat();
       } else if (!msg.sys && !msg.self) {
         this.chat.unread += 1;
-        this.toast('💬 ' + msg.name + (msg.dm ? ' (private)' : '') + ': ' + String(msg.text).slice(0, 70));
+        this.toast('💬 ' + msg.name + (msg.dm ? ' (private)' : '') + ': ' + (msg.file ? TW.voice.describe(msg.file) : String(msg.text)).slice(0, 70));
         this.updateControls();
       }
     },
@@ -6329,8 +6733,9 @@ var qrcode = function() {
       if (m.sys) return h('div', { class: 'msg sys' }, m.text);
       const el = h('div', { class: 'msg' + (m.self ? ' me' : '') + (m.dm ? ' dm' : '') },
         h('div', { class: 'who' }, h('span', null, m.self ? (TW.t ? TW.t('You') : 'You') : m.name), m.dm ? h('span', null, m.self ? '🔒 to ' + (m.toName || 'one person') : '🔒 private') : null, h('span', null, TW.fmtTime(m.ts))),
-        h('div', null, TW.linkify(m.text)));
-      if (this.trMsgExtras) this.trMsgExtras(el, m);
+        m.file && this.fileEl ? this.fileEl(m.file) : h('div', null, TW.linkify(m.text)));
+      if (m.text && this.trMsgExtras) this.trMsgExtras(el, m);
+      if (m.text && this.aiMsgExtras) this.aiMsgExtras(el, m);
       return el;
     },
 
@@ -6382,9 +6787,11 @@ var qrcode = function() {
       };
       const emojiBtn = h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Emoji', title: 'Emoji', onclick: () => togglePicker() }, '😊');
       const sendBtn = h('button', { type: 'button', class: 'btn primary small', onclick: send, 'aria-label': 'Send message' }, '➤');
+      const tools = this.chatTools ? this.chatTools(to, () => chatform) : { attach: null, mic: null };
+      const chatform = h('div', { class: 'chatform' }, emojiBtn, tools.attach, input, tools.mic, sendBtn);
       const footer = h('footer', null, to,
         this.logOn() ? h('div', { class: 'rec-hint' }, '📒 The host keeps a record of who writes to whom. Private message text is never saved.') : null,
-        h('div', { class: 'chatform' }, emojiBtn, input, sendBtn));
+        chatform);
       const togglePicker = (force) => {
         if (picker) { picker.remove(); picker = null; if (!force) return; }
         if (force === false) return;
@@ -6392,6 +6799,7 @@ var qrcode = function() {
         footer.append(picker);
       };
       if (opts.emoji) setTimeout(() => togglePicker(true), 0);
+      if (opts.voice && tools.mic) setTimeout(() => tools.mic.click(), 60);
       return { body, footer, focus: () => input.focus({ preventScroll: true }), refresh: fillTo };
     },
 
@@ -6562,8 +6970,10 @@ var qrcode = function() {
         qr ? h('div', { class: 'qr' }, h('img', { src: qr, alt: 'QR code for the meeting link', width: 168, height: 168 })) : null,
         qr ? h('div', { class: 'muted', style: { textAlign: 'center', fontSize: '13px' } }, '📱 Scan with a phone camera') : null,
         h('div', { class: 'section-title' }, 'Share'), h('div', { class: 'share-grid' }, buttons),
+        TW.share ? h('details', { class: 'more' }, h('summary', null, '📲 Send to a phone number'), TW.share.phoneBox(text)) : null,
         this.j.mode === 'local' ? h('div', { class: 'note warn', style: { marginTop: '12px' } }, '⚠️ Demo mode: this link only works in this same browser (other tabs). To invite people on other devices, run the TalkWorld server and share its https:// link.') : null,
         m.hasPassword ? h('div', { class: 'note', style: { marginTop: '12px' } }, '🔒 The password is not included in the message. Send it separately.') : null,
+        this.isHost && TW.account ? TW.account.inviteSection(m) : null,
       );
       return { body };
     },
@@ -6656,6 +7066,7 @@ var qrcode = function() {
         h('div', { class: 'note' }, '🙋 Tap one to quietly tell everyone what you need. These signals are sent as a chat message and an emoji.'),
         h('div', { class: 'section-title' }, 'I need…'),
         h('div', { class: 'helpchips' }, choices.map(([e, t]) => h('button', { type: 'button', class: 'btn', onclick: () => this.sendHelp(t, e) }, e + ' ' + t))),
+        ...(this.aiHelpSection ? this.aiHelpSection() : []),
         h('div', { class: 'section-title' }, '⌨️ Keyboard shortcuts'),
         h('div', { class: 'kv' }, ...[['M', 'Mic on/off'], ['V', 'Camera on/off'], ['S', 'Share screen'], ['H', 'Raise hand'], ['E', 'Reactions'], ['C', 'Chat'], ['P', 'People'], ['I', 'Invite'], ['F', 'Full screen'], ['Esc', 'Close panel']]
           .flatMap(([k, v]) => [h('span', { class: 'kbd' }, k), h('span', null, v)])),
@@ -6665,6 +7076,795 @@ var qrcode = function() {
   };
 
   Object.assign(Room.prototype, P);
+})(window);
+</script>
+<script>/* effects.js */
+/* TalkWorld AI - effects, sounds and stickers to show how you feel.
+ * Everything is drawn and played on each device; only a short id travels to the others. */
+(function (global) {
+  'use strict';
+  const TW = global.TW;
+  const { h } = TW;
+
+  const EFFECTS = [
+    ['confetti', '🎊', 'Confetti'], ['hearts', '💖', 'Hearts'], ['fireworks', '🎆', 'Fireworks'], ['balloons', '🎈', 'Balloons'],
+    ['snow', '❄️', 'Snow'], ['stars', '🌟', 'Stars'], ['clap', '👏', 'Applause'], ['laugh', '😂', 'Laughter'],
+    ['fire', '🔥', 'On fire'], ['drum', '🥁', 'Drum roll'],
+  ];
+  // stickers are words: each person reads them in their own app language
+  const STICKERS = [
+    ['hi', '👋', 'Hello'], ['thanks', '🙏', 'Thank you'], ['great', '👍', 'Great job'], ['love', '❤️', 'Love it'],
+    ['party', '🥳', 'Congratulations'], ['question', '🙋', 'I have a question'], ['wait', '⏳', 'One moment please'],
+    ['mute', '🔇', 'You are on mute'], ['slow', '🐢', 'Please speak slowly'], ['bye', '🫡', 'Goodbye'],
+  ];
+  const byId = (list, id) => list.find((e) => e[0] === id) || null;
+
+  const pref = (key) => TW.store.get(key, true) !== false;
+  const stillness = () => Boolean(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /* ---------------------------------------------------------------- sounds (made here, no files) */
+  let ac = null;
+  function withAudio(playIt) {
+    const C = global.AudioContext || global.webkitAudioContext;
+    if (!C) return;
+    try {
+      if (!ac) ac = new C();
+      const asked = Date.now();
+      const run = () => {
+        if (ac.state !== 'running' || Date.now() - asked > 1000) return; // too late would be a surprise
+        const out = ac.createGain();
+        out.gain.value = 0.22;
+        out.connect(ac.destination);
+        playIt(ac, out, ac.currentTime + 0.02);
+        setTimeout(() => out.disconnect(), 3500);
+      };
+      if (ac.state === 'running') run(); else ac.resume().then(run).catch(() => {});
+    } catch { /* sound is a bonus */ }
+  }
+
+  function tone(a, out, at, freq, dur, type = 'sine', gain = 0.6, slideTo = 0) {
+    const o = a.createOscillator();
+    const g = a.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, at);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, at + dur);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(gain, at + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.connect(g).connect(out);
+    o.start(at);
+    o.stop(at + dur + 0.05);
+  }
+
+  function noise(a, out, at, dur, freq, gain = 0.6, type = 'bandpass') {
+    const len = Math.max(1, Math.floor(a.sampleRate * dur));
+    const buf = a.createBuffer(1, len, a.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = a.createBufferSource();
+    const f = a.createBiquadFilter();
+    const g = a.createGain();
+    f.type = type;
+    f.frequency.value = freq;
+    g.gain.value = gain;
+    src.buffer = buf;
+    src.connect(f).connect(g).connect(out);
+    src.start(at);
+  }
+
+  const SOUNDS = {
+    confetti: (a, o, t) => [523, 659, 784, 1047].forEach((f, i) => tone(a, o, t + i * 0.09, f, 0.25, 'triangle')),
+    hearts: (a, o, t) => [659, 880, 1109].forEach((f, i) => tone(a, o, t + i * 0.16, f, 0.6, 'sine', 0.45)),
+    fireworks: (a, o, t) => [0, 0.45, 0.95, 1.5].forEach((d) => { tone(a, o, t + d, 300, 0.22, 'sine', 0.3, 1200); noise(a, o, t + d + 0.22, 0.45, 900, 0.8, 'lowpass'); }),
+    balloons: (a, o, t) => [0, 0.2, 0.4, 0.6].forEach((d, i) => tone(a, o, t + d, 240 + i * 60, 0.22, 'sine', 0.5, 520 + i * 80)),
+    snow: (a, o, t) => [1319, 1175, 1047, 880, 1047].forEach((f, i) => tone(a, o, t + i * 0.22, f, 0.5, 'sine', 0.3)),
+    stars: (a, o, t) => [1047, 1319, 1568, 2093, 2637].forEach((f, i) => tone(a, o, t + i * 0.07, f, 0.3, 'sine', 0.3)),
+    clap: (a, o, t) => { for (let i = 0; i < 28; i++) noise(a, o, t + i * 0.065 + Math.random() * 0.03, 0.04, 1200 + Math.random() * 900, 1.1); },
+    laugh: (a, o, t) => [0, 0.14, 0.28, 0.42, 0.56].forEach((d, i) => tone(a, o, t + d, 520 - i * 35, 0.11, 'square', 0.2, 380 - i * 25)),
+    fire: (a, o, t) => { noise(a, o, t, 1.2, 500, 0.9, 'lowpass'); tone(a, o, t, 120, 1.0, 'sawtooth', 0.15, 60); },
+    drum: (a, o, t) => { for (let i = 0; i < 22; i++) noise(a, o, t + i * 0.05, 0.05, 220, 0.5 + i * 0.03, 'lowpass'); noise(a, o, t + 1.15, 0.8, 5000, 0.9, 'highpass'); },
+  };
+
+  /* ---------------------------------------------------------------- pictures */
+  let canvas = null;
+  let parts = [];
+  let raf = 0;
+  let last = 0;
+  const rnd = (min, max) => min + Math.random() * (max - min);
+  const COLORS = ['#f43f5e', '#f59e0b', '#22c55e', '#22d3ee', '#7c6cff', '#e879f9', '#fde047'];
+  const pick = (list) => list[Math.floor(Math.random() * list.length)];
+
+  function makeParts(id, w, hgt) {
+    const out = [];
+    const add = (n, f) => { for (let i = 0; i < n; i++) out.push({ x: rnd(0, w), y: 0, vx: 0, vy: 0, g: 0, age: 0, delay: 0, life: 3, size: 24, rot: 0, vr: 0, sway: 0, ...f(i) }); };
+    const rising = (glyphs, n, speed) => add(n, () => ({ glyph: pick(glyphs), y: hgt + 30, vy: -rnd(speed * 0.7, speed * 1.2), size: rnd(24, 44), delay: rnd(0, 0.9), life: 3.2, sway: rnd(10, 40) }));
+    if (id === 'confetti' || id === 'drum') {
+      add(140, () => ({ color: pick(COLORS), y: rnd(-hgt * 0.4, -10), vx: rnd(-60, 60), vy: rnd(120, 300), g: 60, size: rnd(6, 11), rot: rnd(0, 6.3), vr: rnd(-8, 8), life: 3.4, delay: id === 'drum' ? 1.15 : 0 }));
+      if (id === 'drum') out.push({ glyph: '🥁', x: w / 2, y: hgt / 2, vx: 0, vy: 0, g: 0, age: 0, delay: 0, life: 1.4, size: 96, rot: 0, vr: 0, sway: 6 });
+    } else if (id === 'hearts') rising(['💖', '💕', '❤️', '💜'], 30, hgt * 0.42);
+    else if (id === 'balloons') rising(['🎈'], 16, hgt * 0.36);
+    else if (id === 'clap') rising(['👏'], 26, hgt * 0.45);
+    else if (id === 'laugh') rising(['😂', '🤣', '😄'], 26, hgt * 0.45);
+    else if (id === 'fire') rising(['🔥'], 34, hgt * 0.55);
+    else if (id === 'snow') add(110, () => ({ color: '#ffffff', round: true, y: rnd(-hgt * 0.5, 0), vy: rnd(60, 150), size: rnd(3, 8), life: 3.8, sway: rnd(8, 30) }));
+    else if (id === 'stars') add(34, () => ({ glyph: pick(['⭐', '🌟', '✨']), y: rnd(20, hgt - 60), size: rnd(18, 42), delay: rnd(0, 1.6), life: 1.2 }));
+    else if (id === 'fireworks') {
+      for (let b = 0; b < 5; b++) {
+        const cx = rnd(w * 0.15, w * 0.85);
+        const cy = rnd(hgt * 0.15, hgt * 0.55);
+        const color = pick(COLORS);
+        add(44, (i) => { const a = (i / 44) * Math.PI * 2; const s = rnd(90, 220); return { color, round: true, x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, g: 130, size: rnd(3, 6), delay: b * 0.4, life: 1.3 }; });
+      }
+    }
+    return out;
+  }
+
+  function frame(now) {
+    const ctx = canvas.getContext('2d');
+    const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+    last = now;
+    const dpr = canvas.width / canvas.clientWidth || 1;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    parts = parts.filter((p) => p.age < p.life);
+    for (const p of parts) {
+      if (p.delay > 0) { p.delay -= dt; continue; }
+      p.age += dt;
+      p.vy += p.g * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.rot += p.vr * dt;
+      const x = p.x + Math.sin(p.age * 3 + p.size) * p.sway;
+      ctx.globalAlpha = Math.max(0, Math.min(1, (p.life - p.age) / 0.6, p.age / 0.15));
+      if (p.glyph) {
+        ctx.font = p.size + 'px system-ui, "Apple Color Emoji", "Noto Color Emoji", sans-serif';
+        ctx.fillText(p.glyph, x, p.y);
+      } else if (p.round) {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(x, p.y, p.size / 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.save();
+        ctx.translate(x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+        ctx.restore();
+      }
+    }
+    if (parts.length) raf = global.requestAnimationFrame(frame);
+    else stop();
+  }
+
+  function stop() {
+    if (raf) global.cancelAnimationFrame(raf);
+    raf = 0;
+    parts = [];
+    if (canvas) canvas.remove();
+    canvas = null;
+  }
+
+  let shownAt = 0;
+  /** Show one effect on this screen. Ignores effects that arrive on top of each other. */
+  function play(id) {
+    const fx = byId(EFFECTS, id);
+    if (!fx || Date.now() - shownAt < 1200 || !pref('fx.show')) return false;
+    shownAt = Date.now();
+    if (pref('fx.sound') && SOUNDS[id]) withAudio(SOUNDS[id]);
+    if (stillness()) { // no moving particles for people who asked for less motion
+      const el = h('div', { class: 'fx-still', 'aria-hidden': 'true' }, fx[1]);
+      document.body.append(el);
+      setTimeout(() => el.remove(), 1600);
+      return true;
+    }
+    if (!canvas) {
+      canvas = h('canvas', { class: 'fx-canvas', 'aria-hidden': 'true' });
+      document.body.append(canvas);
+      const dpr = Math.min(2, global.devicePixelRatio || 1);
+      canvas.width = canvas.clientWidth * dpr;
+      canvas.height = canvas.clientHeight * dpr;
+    }
+    parts.push(...makeParts(id, canvas.clientWidth, canvas.clientHeight));
+    if (!raf) { last = global.performance.now(); raf = global.requestAnimationFrame(frame); }
+    return true;
+  }
+
+  TW.fx = { EFFECTS, STICKERS, play, stop, effect: (id) => byId(EFFECTS, id), sticker: (id) => byId(STICKERS, id) };
+
+  /* ---------------------------------------------------------------- in the meeting */
+  const Room = TW.Room;
+  if (!Room) return;
+  const X = {
+    openEffects() {
+      let modal = null;
+      const tile = (e, onPick) => h('button', { type: 'button', class: 'fx-btn', onclick: () => { modal.close(); onPick(e[0]); } }, h('span', { class: 'fx-ico', 'aria-hidden': 'true' }, e[1]), h('span', null, e[2]));
+      const toggle = (key, label) => {
+        const box = h('input', { type: 'checkbox', checked: pref(key), onchange: () => TW.store.set(key, box.checked) });
+        return h('label', { class: 'check' }, box, h('span', null, label));
+      };
+      const body = h('div', null,
+        h('div', { class: 'section-title' }, 'Effects for everyone'),
+        h('div', { class: 'fx-grid' }, EFFECTS.map((e) => tile(e, (id) => this.sendEffect(id)))),
+        h('div', { class: 'section-title' }, 'Stickers'),
+        h('div', { class: 'fx-grid' }, STICKERS.map((e) => tile(e, (id) => this.sendSticker(id)))),
+        toggle('fx.show', 'Show effects on my screen'),
+        toggle('fx.sound', 'Effect sounds'),
+      );
+      modal = TW.modal({ title: '✨ Express yourself', body, actions: [{ label: 'Close', kind: 'ghost' }] });
+    },
+
+    expressAllowed() {
+      const now = Date.now();
+      if (now - (this.expressedAt || 0) < 2000) { this.toast('Slow down a little 🙂', 'warn'); return false; }
+      this.expressedAt = now;
+      return true;
+    },
+
+    sendEffect(id) {
+      const e = byId(EFFECTS, id);
+      if (!e || !this.expressAllowed()) return;
+      this.transport.sendReaction(e[1], { fx: id });
+      this.floatEmoji(this.self.id, e[1]);
+      play(id);
+    },
+
+    sendSticker(id) {
+      const e = byId(STICKERS, id);
+      if (!e || !this.expressAllowed()) return;
+      this.transport.sendReaction(e[1], { st: id });
+      this.showSticker(this.self.id, id);
+    },
+
+    showSticker(personId, id) {
+      const e = byId(STICKERS, id);
+      if (!e || !pref('fx.show')) return;
+      const tile = this.tiles.get('cam:' + personId);
+      const layer = tile ? tile.react : this.globalReact;
+      for (const old of layer.querySelectorAll('.sticker')) old.remove();
+      const el = h('div', { class: 'sticker', role: 'status' }, h('span', { class: 'fx-ico', 'aria-hidden': 'true' }, e[1]), h('b', null, e[2]));
+      layer.append(el);
+      setTimeout(() => el.remove(), 4000);
+    },
+  };
+  for (const k of Object.getOwnPropertyNames(X)) Object.defineProperty(Room.prototype, k, Object.getOwnPropertyDescriptor(X, k));
+})(window);
+</script>
+<script>/* looks.js */
+/* TalkWorld AI - colour themes for the app, and looks and frames for your video.
+ * A look is only a colour style and a frame is only decoration: neither hides anything. */
+(function (global) {
+  'use strict';
+  const TW = global.TW;
+  const { h } = TW;
+
+  const THEMES = [['aurora', 'Aurora', '#7c6cff', '#22d3ee'], ['sunset', 'Sunset', '#f97352', '#fbbf24'], ['ocean', 'Ocean', '#2f7df6', '#2dd4bf'],
+    ['forest', 'Forest', '#16a34a', '#a3e635'], ['neon', 'Neon', '#d946ef', '#22d3ee'], ['candy', 'Candy', '#ec4899', '#a78bfa']];
+  const LOOKS = [['', 'Normal'], ['warm', 'Warm'], ['cool', 'Cool'], ['bw', 'Black and white'], ['vintage', 'Vintage'], ['vivid', 'Vivid'], ['dreamy', 'Dreamy']];
+  const FRAMES = [['', 'No frame', ''], ['party', 'Party', '🎉🎊'], ['hearts', 'Hearts', '💖💕'], ['stars', 'Stars', '⭐✨'], ['flowers', 'Flowers', '🌸🌼'], ['royal', 'Royal', '👑💎'], ['shades', 'Cool', '😎🔥']];
+  const known = (list, id) => list.some((x) => x[0] === id);
+
+  const theme = () => { const t = TW.store.get('theme', 'aurora'); return known(THEMES, t) ? t : 'aurora'; };
+  function setTheme(id) {
+    if (!known(THEMES, id)) return;
+    TW.store.set('theme', id);
+    document.documentElement.dataset.theme = id;
+  }
+  document.documentElement.dataset.theme = theme();
+
+  /** A row of round colour buttons. */
+  function themePicker() {
+    const row = h('div', { class: 'themes', role: 'group', 'aria-label': 'Colour theme' });
+    const paint = () => { for (const b of row.children) b.setAttribute('aria-pressed', String(b.dataset.id === theme())); };
+    for (const [id, name, a, b] of THEMES) {
+      row.append(h('button', { type: 'button', class: 'swatch', dataset: { id }, title: name, 'aria-label': name, style: { background: `linear-gradient(135deg, ${a}, ${b})` }, onclick: () => { setTheme(id); paint(); } }));
+    }
+    paint();
+    return row;
+  }
+
+  TW.looks = { THEMES, LOOKS, FRAMES, theme, setTheme, themePicker };
+
+  /* ---------------------------------------------------------------- in the meeting */
+  const Room = TW.Room;
+  if (!Room) return;
+  const X = {
+    setLook(key, id) {
+      const list = key === 'look' ? LOOKS : FRAMES;
+      const value = known(list, id) ? id : '';
+      this.my[key] = value;
+      TW.store.set(key, value);
+      this.transport.setState(key, value);
+      this.scheduleRender();
+    },
+
+    applyStoredLook() {
+      for (const key of ['look', 'frame']) {
+        const saved = TW.store.get(key, '');
+        if (saved) this.setLook(key, saved);
+      }
+    },
+
+    openLook() {
+      const group = (title, key, list) => {
+        const row = h('div', { class: 'chips' });
+        const paint = () => { for (const b of row.children) b.setAttribute('aria-pressed', String(b.dataset.id === (this.my[key] || ''))); };
+        for (const [id, name, marks] of list) {
+          row.append(h('button', { type: 'button', class: 'pick', dataset: { id }, onclick: () => { this.setLook(key, id); paint(); } }, marks ? h('span', { 'aria-hidden': 'true' }, marks + ' ') : null, h('span', null, name)));
+        }
+        paint();
+        return [h('div', { class: 'section-title' }, title), row];
+      };
+      const body = h('div', null,
+        ...group('Video colours', 'look', LOOKS),
+        ...group('Frame', 'frame', FRAMES),
+        h('div', { class: 'section-title' }, 'Colour theme'), themePicker(),
+        h('div', { class: 'note', style: { marginTop: '10px' } }, 'Everyone in this meeting sees your colours and frame. Recordings show the plain video.'));
+      TW.modal({ title: '🎨 My look', body, actions: [{ label: 'Done', kind: 'primary' }] });
+    },
+
+    /** Put a person's colours and frame on their video tile. Only ids from the lists above are used. */
+    decorateTile(t, state) {
+      const look = state && known(LOOKS, state.look) ? state.look : '';
+      const frame = state && known(FRAMES, state.frame) ? state.frame : '';
+      if ((t.look || '') !== look) {
+        if (t.look) t.el.classList.remove('look-' + t.look);
+        if (look) t.el.classList.add('look-' + look);
+        t.look = look;
+      }
+      if ((t.frame || '') !== frame) {
+        if (t.frameEl) t.frameEl.remove();
+        t.frameEl = null;
+        if (frame) {
+          const marks = Array.from(FRAMES.find((f) => f[0] === frame)[2]);
+          t.frameEl = h('div', { class: 'vframe f-' + frame, 'aria-hidden': 'true' }, h('span', null, marks[0]), h('span', null, marks[1] || marks[0]));
+          t.el.append(t.frameEl);
+        }
+        t.frame = frame;
+      }
+    },
+  };
+  for (const k of Object.getOwnPropertyNames(X)) Object.defineProperty(Room.prototype, k, Object.getOwnPropertyDescriptor(X, k));
+
+  const start = Room.prototype.start;
+  Room.prototype.start = async function startWithLook(...args) {
+    const ok = await start.apply(this, args);
+    if (ok) this.applyStoredLook();
+    return ok;
+  };
+})(window);
+</script>
+<script>/* voice.js */
+/* TalkWorld AI - voice messages and files in the meeting chat.
+ * The bytes go to the TalkWorld server (kept in memory until the meeting ends); chat carries only the description. */
+(function (global) {
+  'use strict';
+  const TW = global.TW;
+  const { h } = TW;
+
+  const MAX_FILE = 5 * 1024 * 1024;
+  const MAX_SECONDS = 60;
+  const IMAGES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
+  const AUDIO = ['audio/webm', 'audio/mp4', 'audio/ogg', 'audio/mpeg', 'audio/wav'];
+  const FX = [['', 'Normal voice'], ['chip', 'Chipmunk'], ['deep', 'Deep voice'], ['robot', 'Robot']];
+
+  const canRecord = () => Boolean(TW.env.media && typeof global.MediaRecorder === 'function');
+  const clock = (s) => Math.floor(s / 60) + ':' + TW.pad(Math.floor(s % 60));
+  const sizeText = (n) => (n >= 1024 * 1024 ? (n / 1024 / 1024).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
+
+  /** Check a file description that came from someone else. */
+  function clean(f) {
+    if (!f || typeof f !== 'object' || typeof f.id !== 'string' || !/^[\w-]{16,40}$/.test(f.id)) return null;
+    const num = (v, max) => Math.max(0, Math.min(max, Math.floor(Number(v)) || 0));
+    const mime = String(f.mime || '').toLowerCase().split(';')[0];
+    let kind = f.kind === 'voice' || f.kind === 'image' ? f.kind : 'file';
+    // only real audio and safe picture types are ever opened inside the page
+    if (kind === 'voice' && !AUDIO.includes(mime)) kind = 'file';
+    if (kind === 'image' && !IMAGES.includes(mime)) kind = 'file';
+    return { id: f.id, name: String(f.name || 'file').slice(0, 80), size: num(f.size, MAX_FILE), kind, mime: kind === 'file' ? 'application/octet-stream' : mime, dur: num(f.dur, 120), fx: FX.some((x) => x[0] === f.fx) ? f.fx : '' };
+  }
+
+  const describe = (f) => (f.kind === 'voice' ? '🎙️ Voice message' : '📎 ' + f.name);
+
+  /* ---------------------------------------------------------------- recording */
+  /** Start recording the microphone. Resolves with { stop(), cancel() } or rejects if the mic is refused. */
+  async function record({ maxSeconds = MAX_SECONDS, onTick, onLimit } = {}) {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    const wanted = ['audio/mp4;codecs=mp4a.40.2', 'audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
+    const type = wanted.find((t) => global.MediaRecorder.isTypeSupported && global.MediaRecorder.isTypeSupported(t));
+    let rec;
+    try {
+      rec = new global.MediaRecorder(stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 32000 });
+    } catch (e) {
+      stream.getTracks().forEach((t) => t.stop());
+      throw e;
+    }
+    const chunks = [];
+    const started = Date.now();
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.start(500);
+    const seconds = () => (Date.now() - started) / 1000;
+    const timer = setInterval(() => {
+      if (onTick) onTick(seconds());
+      if (seconds() >= maxSeconds && onLimit) { clearInterval(timer); onLimit(); }
+    }, 200);
+    const release = () => { clearInterval(timer); stream.getTracks().forEach((t) => t.stop()); };
+    return {
+      stop() {
+        const dur = Math.max(1, Math.round(Math.min(seconds(), maxSeconds)));
+        return new Promise((resolve) => {
+          rec.onstop = () => {
+            release();
+            const mime = String(rec.mimeType || type || 'audio/webm').split(';')[0];
+            resolve({ blob: new Blob(chunks, { type: mime }), mime, dur, ext: mime === 'audio/mp4' ? 'm4a' : mime === 'audio/ogg' ? 'ogg' : 'weba' });
+          };
+          try { rec.stop(); } catch { release(); resolve(null); }
+        });
+      },
+      cancel() {
+        rec.onstop = null;
+        try { rec.stop(); } catch { /* already stopped */ }
+        release();
+      },
+    };
+  }
+
+  /* ---------------------------------------------------------------- playing */
+  /** Play a voice message with its fun effect. Returns a function that stops it. */
+  function playVoice(url, fx, onEnd) {
+    const audio = new Audio(url);
+    let ctx = null;
+    let over = false;
+    const done = () => {
+      if (over) return;
+      over = true;
+      audio.pause();
+      if (ctx) ctx.close().catch(() => {});
+      if (onEnd) onEnd();
+    };
+    if (fx === 'chip' || fx === 'deep') {
+      audio.preservesPitch = false;
+      audio.mozPreservesPitch = false;
+      audio.webkitPreservesPitch = false;
+      audio.playbackRate = fx === 'chip' ? 1.45 : 0.78;
+    }
+    if (fx === 'robot') {
+      try {
+        const C = global.AudioContext || global.webkitAudioContext;
+        ctx = new C();
+        const ring = ctx.createGain();
+        ring.gain.value = 0;
+        const osc = ctx.createOscillator();
+        osc.frequency.value = 55;
+        osc.connect(ring.gain);
+        ctx.createMediaElementSource(audio).connect(ring);
+        ring.connect(ctx.destination);
+        osc.start();
+        ctx.resume().catch(() => {});
+      } catch { /* play it plain */ }
+    }
+    audio.addEventListener('ended', done);
+    audio.addEventListener('error', done);
+    audio.play().catch(done);
+    return done;
+  }
+
+  /** Big phone photos are made smaller first: faster to send and kinder to the free server. */
+  async function shrinkImage(file) {
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size < 900 * 1024 || !global.createImageBitmap) return file;
+    try {
+      const img = await global.createImageBitmap(file);
+      const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const canvas = h('canvas', { width: Math.round(img.width * scale), height: Math.round(img.height * scale) });
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.84));
+      if (!blob || blob.size >= file.size) return file;
+      return new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' });
+    } catch {
+      return file;
+    }
+  }
+
+  TW.voice = { FX, MAX_SECONDS, canRecord, record, playVoice, clean, describe, clock, sizeText, shrinkImage };
+
+  /* ---------------------------------------------------------------- in the meeting chat */
+  const Room = TW.Room;
+  if (!Room) return;
+  const X = {
+    filesOn() { return Boolean(this.backend.upload) && this.j.mode !== 'local'; },
+
+    /** Upload and tell the chat. Returns true when it was sent. */
+    async sendFile(blob, meta, to) {
+      if (!blob || !blob.size) { this.toast('That file is empty.', 'warn'); return false; }
+      if (blob.size > MAX_FILE) { this.toast('⚠️ Files up to 5 MB can be sent.', 'warn'); return false; }
+      this.toast('⏳ Sending…', '', 1500);
+      let saved;
+      try {
+        saved = await this.backend.upload(this.meetingId, this.j.session, blob, { name: meta.name, to: to || undefined });
+      } catch (e) {
+        this.toast('⚠️ ' + e.message, 'bad');
+        return false;
+      }
+      const file = clean({ ...meta, id: saved.id, name: saved.name, size: saved.size });
+      if (!file) return false;
+      const mid = TW.uid(10);
+      this.seenMids = this.seenMids || new Set();
+      this.seenMids.add(mid);
+      const sent = await this.transport.sendChat({ text: '', mid, to: to || undefined, file });
+      if (sent === false) { this.toast('⚠️ Could not send. Check your connection.', 'bad'); return false; }
+      this.reportLog(to ? { type: 'dm', to, len: 0 } : { type: 'chat', text: describe(file) });
+      this.addMsg({ self: true, name: 'You', text: '', ts: Date.now(), dm: Boolean(to), toName: to ? this.nameOf(to) : '', file: { ...file, blob } });
+      return true;
+    },
+
+    async fileBlob(file) {
+      if (!file.blob) file.blob = await this.backend.download(this.meetingId, this.j.session, file.id, file.mime);
+      return file.blob;
+    },
+
+    fileUrl(file) {
+      if (!this.fileUrls) {
+        this.fileUrls = new Map();
+        this.cleanups.push(() => { for (const u of this.fileUrls.values()) URL.revokeObjectURL(u); this.fileUrls = null; if (this.stopVoice) this.stopVoice(); });
+      }
+      let url = this.fileUrls.get(file.id);
+      if (!url) {
+        url = URL.createObjectURL(file.blob);
+        this.fileUrls.set(file.id, url);
+      }
+      return url;
+    },
+
+    async saveFile(file) {
+      try {
+        await this.fileBlob(file);
+        const a = h('a', { href: this.fileUrl(file), download: file.name });
+        document.body.append(a);
+        a.click();
+        a.remove();
+      } catch (e) { this.toast('⚠️ ' + e.message, 'bad'); }
+    },
+
+    fileEl(file) {
+      if (file.kind === 'voice') {
+        const icon = h('span', { 'aria-hidden': 'true' }, '▶');
+        const btn = h('button', { type: 'button', class: 'voice-play', 'aria-label': 'Play voice message' }, icon);
+        const bar = h('span', { class: 'voice-wave', 'aria-hidden': 'true' });
+        const fx = FX.find((x) => x[0] === file.fx);
+        let stop = null;
+        btn.addEventListener('click', async () => {
+          if (stop) { stop(); return; }
+          try { await this.fileBlob(file); } catch (e) { this.toast('⚠️ ' + e.message, 'bad'); return; }
+          if (this.stopVoice) this.stopVoice();
+          icon.textContent = '⏸';
+          bar.classList.add('on');
+          stop = playVoice(this.fileUrl(file), file.fx, () => { stop = null; icon.textContent = '▶'; bar.classList.remove('on'); });
+          this.stopVoice = stop;
+        });
+        return h('div', { class: 'voice-msg' }, btn, bar, h('span', { class: 'voice-time' }, clock(file.dur)), fx && fx[0] ? h('span', { class: 'chip' }, fx[1]) : null);
+      }
+      const box = h('div', { class: 'file-msg' });
+      const save = h('button', { type: 'button', class: 'btn small', onclick: () => this.saveFile(file) }, '⬇️ Save');
+      const label = h('div', { class: 'file-name', dataset: { notr: '1' } }, (file.kind === 'image' ? '🖼️ ' : '📄 ') + file.name + ' · ' + sizeText(file.size));
+      box.append(label);
+      if (file.kind === 'image') {
+        const view = h('button', { type: 'button', class: 'btn small' }, '👁️ View picture');
+        const showIt = async () => {
+          try { await this.fileBlob(file); } catch (e) { this.toast('⚠️ ' + e.message, 'bad'); return; }
+          view.replaceWith(h('img', { src: this.fileUrl(file), alt: file.name, onload: () => this.scrollChat() }));
+        };
+        view.addEventListener('click', showIt);
+        box.append(view);
+        if (file.blob) showIt();
+      }
+      box.append(save);
+      return box;
+    },
+
+    /** The extra buttons of the chat box: attach a file and record a voice message. */
+    chatTools(toSelect, chatform) {
+      if (!this.filesOn()) return { attach: null, mic: null };
+      const input = h('input', { type: 'file', class: 'hidden', 'aria-label': 'Choose a file' });
+      input.addEventListener('change', async () => {
+        const picked = input.files && input.files[0];
+        input.value = '';
+        if (!picked) return;
+        const file = await shrinkImage(picked);
+        const kind = IMAGES.includes(file.type) ? 'image' : 'file';
+        await this.sendFile(file, { name: file.name || 'file', kind, mime: file.type }, toSelect.value);
+      });
+      const attach = h('span', { class: 'attach' }, h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Send a file', title: 'Send a file', onclick: () => input.click() }, '📎'), input);
+      const mic = canRecord() ? h('button', { type: 'button', class: 'iconbtn mic-msg', 'aria-label': 'Record a voice message', title: 'Voice message', onclick: () => this.recordVoice(toSelect, chatform()) }, '🎙️') : null;
+      return { attach, mic };
+    },
+
+    async recordVoice(toSelect, form) {
+      if (this.recordingVoice) return;
+      this.recordingVoice = true;
+      const to = toSelect.value;
+      const time = h('b', null, '0:00');
+      const fx = h('select', { class: 'input', 'aria-label': 'Voice effect' }, FX.map(([v, n]) => h('option', { value: v }, n)));
+      let rec = null;
+      let closed = false;
+      const bar = h('div', { class: 'recbar' });
+      const close = () => {
+        closed = true;
+        this.recordingVoice = false;
+        bar.remove();
+        form.classList.remove('hidden');
+      };
+      const cancel = () => { if (rec) rec.cancel(); rec = null; close(); };
+      const send = async () => {
+        if (!rec || closed) return;
+        const active = rec;
+        rec = null;
+        const effect = fx.value;
+        close();
+        const out = await active.stop();
+        if (out) await this.sendFile(out.blob, { name: 'voice-message.' + out.ext, kind: 'voice', mime: out.mime, dur: out.dur, fx: effect }, to);
+      };
+      bar.append(h('span', { class: 'rec-dot', 'aria-hidden': 'true' }), time, fx,
+        h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Cancel voice message', onclick: cancel }, '✖'),
+        h('button', { type: 'button', class: 'btn primary small', 'aria-label': 'Send voice message', onclick: send }, '➤'));
+      form.classList.add('hidden');
+      form.after(bar);
+      try {
+        // closing the chat panel stops the recording without sending it
+        const started = await record({ onTick: (s) => { time.textContent = clock(s); if (!bar.isConnected) cancel(); }, onLimit: send });
+        if (closed) started.cancel(); else rec = started;
+      } catch (e) {
+        close();
+        this.toast('📹 ' + TW.mediaErrorMessage(e), 'bad');
+      }
+    },
+  };
+  for (const k of Object.getOwnPropertyNames(X)) Object.defineProperty(Room.prototype, k, Object.getOwnPropertyDescriptor(X, k));
+})(window);
+</script>
+<script>/* share.js */
+/* TalkWorld AI - share a meeting or call link: WhatsApp, SMS, a phone number, a voice note or a QR code.
+ * Links are opened in the phone's own apps. TalkWorld never sends messages or makes phone calls itself. */
+(function (global) {
+  'use strict';
+  const TW = global.TW;
+  const { h } = TW;
+
+  const zone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } };
+  const isApple = () => /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  /** A typed phone number as +countrycode digits, or '' if it does not look like a number. */
+  function phoneNumber(raw) {
+    const text = String(raw || '').trim();
+    let digits = text.replace(/\D/g, '');
+    if (digits.startsWith('00') && !text.startsWith('+')) digits = digits.slice(2);
+    else if (!text.startsWith('+') && /^Asia\/(Kolkata|Calcutta)$/.test(zone())) {
+      // a bare 10-digit number typed in India gets the India code; the person sees the result before sending
+      const local = digits.replace(/^0/, '');
+      if (/^[6-9]\d{9}$/.test(local)) digits = '91' + local;
+    }
+    return digits.length >= 8 && digits.length <= 15 ? '+' + digits : '';
+  }
+
+  const smsUrl = (number, text) => 'sms:' + number + (isApple() ? '&' : '?') + 'body=' + encodeURIComponent(text);
+  const waUrl = (number, text) => 'https://wa.me/' + number.replace(/\D/g, '') + '?text=' + encodeURIComponent(text);
+
+  /** Hand a sms: or tel: link to the phone. */
+  function openPhoneApp(url) {
+    const a = h('a', { href: url });
+    document.body.append(a);
+    a.click();
+    a.remove();
+  }
+
+  async function copy(text) {
+    const ok = await TW.copyText(text);
+    TW.toast(ok ? '📋 Copied' : 'Could not copy. Select the text and copy it manually.', ok ? 'good' : 'warn');
+  }
+
+  function open(url, fallback) { if (!TW.openExternal(url)) copy(fallback); }
+
+  /* ---------------------------------------------------------------- send to a phone number */
+  function phoneBox(text) {
+    const input = h('input', { class: 'input', type: 'tel', inputmode: 'tel', autocomplete: 'off', placeholder: '+91 98765 43210', 'aria-label': 'Phone number' });
+    const shown = h('div', { class: 'muted', style: { fontSize: '13px', minHeight: '18px' }, 'aria-live': 'polite', dataset: { notr: '1' } });
+    input.addEventListener('input', () => { const n = phoneNumber(input.value); shown.textContent = n ? '✓ ' + n : ''; });
+    const need = () => {
+      const n = phoneNumber(input.value);
+      if (!n) { TW.toast('📱 Type the number with its country code, for example +91.', 'warn'); input.focus(); }
+      return n;
+    };
+    const contacts = navigator.contacts && typeof navigator.contacts.select === 'function'
+      ? h('button', {
+        type: 'button', class: 'btn small', onclick: async () => {
+          try {
+            const [c] = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+            if (c && c.tel && c.tel[0]) { input.value = c.tel[0]; input.dispatchEvent(new Event('input')); }
+          } catch { /* closed without choosing */ }
+        },
+      }, '👤 Contacts')
+      : null;
+    return h('div', null,
+      h('div', { class: 'row' }, input, contacts),
+      shown,
+      h('div', { class: 'share-grid three' },
+        h('button', { type: 'button', class: 'btn', onclick: () => { const n = need(); if (n) open(waUrl(n, text), text); } }, '💬 WhatsApp'),
+        h('button', { type: 'button', class: 'btn', onclick: () => { const n = need(); if (n) openPhoneApp(smsUrl(n, text)); } }, '✉️ SMS'),
+        h('button', { type: 'button', class: 'btn', onclick: () => { const n = need(); if (n) openPhoneApp('tel:' + n); } }, '📞 Phone call')),
+      h('div', { class: 'note', style: { marginTop: '8px' } }, 'SMS and phone calls use your own SIM and its normal charges. Meetings and calls on the link are over the internet.'));
+  }
+
+  /* ---------------------------------------------------------------- voice note to any app */
+  function voiceNoteBox(text) {
+    if (!TW.voice || !TW.voice.canRecord() || !navigator.canShare) return null;
+    const box = h('div', { class: 'voice-note' });
+    const start = h('button', { type: 'button', class: 'btn block' }, '🎙️ Record a voice note to send');
+    let rec = null;
+    let url = '';
+    const reset = () => { rec = null; if (url) URL.revokeObjectURL(url); url = ''; box.replaceChildren(start); };
+    const finish = async () => {
+      const active = rec;
+      rec = null;
+      const out = active && await active.stop();
+      if (!out) return reset();
+      const file = new File([out.blob], 'voice-note.' + out.ext, { type: out.mime });
+      const data = { files: [file], text };
+      url = URL.createObjectURL(out.blob);
+      // a fresh tap is needed to share, so a Send button appears once the recording is ready
+      const sendNow = h('button', {
+        type: 'button', class: 'btn primary block', onclick: async () => {
+          try {
+            if (navigator.canShare(data)) await navigator.share(data);
+            else TW.toast('This phone cannot share audio from the app. Play it here, or send a voice message inside a meeting.', 'warn', 6000);
+          } catch { /* closed without sharing */ }
+        },
+      }, '📤 Send the voice note');
+      box.replaceChildren(h('audio', { controls: true, src: url }), sendNow, h('button', { type: 'button', class: 'btn ghost block small', onclick: reset }, '✖ Discard'));
+    };
+    start.addEventListener('click', async () => {
+      const time = h('b', null, '0:00');
+      start.disabled = true;
+      try {
+        rec = await TW.voice.record({ onTick: (s) => { time.textContent = TW.voice.clock(s); if (!box.isConnected && rec) { rec.cancel(); rec = null; } }, onLimit: finish });
+      } catch (e) {
+        TW.toast('📹 ' + TW.mediaErrorMessage(e), 'bad');
+        return;
+      } finally { start.disabled = false; }
+      box.replaceChildren(h('div', { class: 'recbar' }, h('span', { class: 'rec-dot', 'aria-hidden': 'true' }), time,
+        h('button', { type: 'button', class: 'btn ghost small', onclick: () => { if (rec) rec.cancel(); reset(); } }, '✖ Discard'),
+        h('button', { type: 'button', class: 'btn primary small', onclick: finish }, '⏹ Stop')));
+    });
+    reset();
+    return box;
+  }
+
+  /* ---------------------------------------------------------------- the sheet */
+  /** @param {{link:string, title?:string, heading:string, voiceCall?:boolean, local?:boolean, join?:{label:string,onClick:Function}}} opts */
+  function sheet({ link, title = '', heading, voiceCall = false, local = false, join }) {
+    const words = TW.t(voiceCall ? 'Join my TalkWorld AI voice call' : 'Join my TalkWorld AI meeting');
+    const text = words + (title ? ' “' + title + '”' : '') + ':\n' + link;
+    const input = h('input', { class: 'input', readOnly: true, value: link, 'aria-label': 'Meeting link', onfocus: (e) => e.target.select() });
+    const qr = TW.qrDataUrl(link);
+    const body = h('div', { class: 'share-sheet' },
+      h('div', { class: 'row' }, input, h('button', { type: 'button', class: 'btn primary small', onclick: () => copy(link) }, '📋 Copy')),
+      h('div', { class: 'share-grid' },
+        h('button', { type: 'button', class: 'btn wa', onclick: () => open('https://wa.me/?text=' + encodeURIComponent(text), text) }, '💬 WhatsApp'),
+        h('button', { type: 'button', class: 'btn', onclick: () => openPhoneApp(smsUrl('', text)) }, '✉️ SMS'),
+        TW.env.share ? h('button', { type: 'button', class: 'btn', onclick: () => navigator.share({ title: title || 'TalkWorld AI', text: words, url: link }).catch(() => {}) }, '📤 Share…') : null,
+        h('button', { type: 'button', class: 'btn', onclick: () => copy(text) }, '📋 Copy invite')),
+      h('details', { class: 'more' }, h('summary', null, '📲 Send to a phone number'), phoneBox(text)),
+      voiceNoteBox(text),
+      qr ? h('details', { class: 'more' }, h('summary', null, '🔳 Show QR code'), h('div', { class: 'qr' }, h('img', { src: qr, alt: 'QR code for the meeting link', width: 168, height: 168 }))) : null,
+      local ? h('div', { class: 'note warn' }, '⚠️ Demo mode: this link only works in this same browser (other tabs). To invite people on other devices, run the TalkWorld server and share its https:// link.') : null,
+    );
+    const actions = [];
+    if (join) actions.push({ label: join.label, kind: 'primary', onClick: join.onClick });
+    actions.push({ label: 'Close', kind: 'ghost' });
+    return TW.modal({ title: heading, body, actions });
+  }
+
+  TW.share = { sheet, phoneNumber, smsUrl, waUrl, phoneBox };
 })(window);
 </script>
 <script>/* extras.js */
@@ -6714,7 +7914,7 @@ var qrcode = function() {
       for (const m of this.chat.msgs) {
         const t = TW.fmtTime(m.ts);
         if (m.sys) lines.push('[' + t + '] * ' + m.text);
-        else lines.push('[' + t + '] ' + (m.self ? 'You' : m.name) + (m.dm ? (m.self ? ' (private to ' + (m.toName || 'one person') + ')' : ' (private)') : '') + ': ' + m.text);
+        else lines.push('[' + t + '] ' + (m.self ? 'You' : m.name) + (m.dm ? (m.self ? ' (private to ' + (m.toName || 'one person') + ')' : ' (private)') : '') + ': ' + (m.file ? (m.file.kind === 'voice' ? '[voice message]' : '[file: ' + m.file.name + ']') : m.text));
       }
       return lines.join('\n') + '\n';
     },
@@ -7238,6 +8438,14 @@ var qrcode = function() {
     },
 
     /** One tap: agree (first time), translate what I receive, and caption my own voice so others can translate it. */
+    /** One tap: translate what others say and read it aloud in my language (this device's own voice). */
+    async voiceTranslate() {
+      TW.store.set('tr.speak', true);
+      if (this.tr) this.tr.speak = true;
+      await this.toggleTranslate(true);
+      if (this.trActive()) this.toast('🗣️ Translations will be read aloud. Headphones work best.', 'good', 5000);
+    },
+
     async toggleTranslate(forceOn) {
       const t = this.trInit();
       if (!t.server) { this.toast('🌐 Translation is not available here', 'warn'); return; }
@@ -7416,6 +8624,550 @@ var qrcode = function() {
   for (const k of Object.getOwnPropertyNames(X)) Object.defineProperty(Room.prototype, k, Object.getOwnPropertyDescriptor(X, k));
 })(window);
 </script>
+<script>/* assist.js */
+/* TalkWorld AI - AI help: "explain this simply" and "summarize this meeting".
+ *
+ * Words are sent only when the person asks, after one agreement pop-up that names the service. The summary reads the
+ * final captions and public chat that this device has seen (private messages never). Nothing is saved.
+ */
+(function (global) {
+  'use strict';
+  const TW = global.TW;
+  const { h } = TW;
+  const Room = TW.Room;
+
+  const KEEP = 500; // lines remembered on this device, in memory only
+  const MAX_SEND = 8000; // what the server accepts
+
+  /** The newest whole lines that fit: { text, cut } */
+  function transcriptText(lines, max = MAX_SEND) {
+    let size = -1; // no newline before the first line
+    let from = lines.length;
+    while (from > 0 && size + lines[from - 1].length + 1 <= max) size += lines[--from].length + 1;
+    return { text: lines.slice(from).join('\n'), cut: from > 0 };
+  }
+  TW.aiTranscriptText = transcriptText;
+
+  if (!Room) return; // (unit tests load only the part above)
+
+  const ERRORS = {
+    quota: 'Today’s free AI limit is used up. It resets later',
+    rate_limited: 'Too many AI requests. Please wait a few minutes',
+    disabled: 'AI help is switched off on this server',
+    bad_session: 'Your session expired. Please join again',
+    removed: 'Your session expired. Please join again',
+    network: 'No internet connection. Please try again',
+  };
+  const errorText = (e) => ERRORS[e && e.code] || 'The AI is not answering right now. Please try again';
+
+  const X = {
+    aiInit() {
+      if (this.ai) return this.ai;
+      const cfg = this.cfgAssist || {};
+      this.ai = {
+        server: Boolean(cfg.enabled) && typeof this.backend.assist === 'function' && this.j.mode !== 'local',
+        ok: TW.store.get('ai.ok', false) === true,
+        lines: [],
+        lastOther: '',
+        busy: false,
+      };
+      return this.ai;
+    },
+
+    aiAvailable() { return this.aiInit().server; },
+
+    /** remembers one thing said or typed, for "explain what was just said" and the summary */
+    aiNote(name, text, fromOther) {
+      const a = this.aiInit();
+      const clean = String(text || '').replace(/\s+/g, ' ').trim();
+      if (!clean) return;
+      a.lines.push((String(name || 'Guest').slice(0, 40) + ': ' + clean).slice(0, 400));
+      if (a.lines.length > KEEP) a.lines.shift();
+      if (fromOther) a.lastOther = clean.slice(0, 1000);
+    },
+
+    /* ================= the agreement pop-up ================= */
+    aiConsent() {
+      const a = this.aiInit();
+      if (a.ok) return Promise.resolve(true);
+      return new Promise((resolve) => {
+        let answered = false;
+        const answer = (v) => { if (answered) return; answered = true; resolve(v); };
+        TW.modal({
+          title: '🤖 Use AI help?',
+          body: h('div', { class: 'tr-consent' },
+            h('p', null, 'The words you choose (one message, or this meeting’s captions and public chat for a summary) are sent through this TalkWorld server to Cloudflare Workers AI. Private messages are never sent.'),
+            h('p', { class: 'muted' }, 'AI can be wrong. For important things, ask the person.')),
+          actions: [
+            { label: 'Not now', kind: 'ghost', onClick: () => answer(false) },
+            { label: 'OK, use AI', kind: 'primary', onClick: () => { a.ok = true; TW.store.set('ai.ok', true); answer(true); } },
+          ],
+          onClose: () => setTimeout(() => answer(false), 0), // runs after a button's own handler, so OK wins
+        });
+      });
+    },
+
+    /** a window that says what it is doing, then shows the answer */
+    aiWindow(title, waiting) {
+      const body = h('div', { class: 'ai-answer', 'aria-live': 'polite' }, h('p', { class: 'muted' }, waiting));
+      TW.modal({ title, body, actions: [{ label: 'Close', kind: 'ghost' }] });
+      return { show: (...nodes) => body.replaceChildren(...nodes.filter(Boolean)) };
+    },
+
+    aiFooter(plain, lang) {
+      return h('div', { class: 'msg-acts' },
+        TW.env.tts && this.speak ? h('button', { type: 'button', class: 'linkbtn', onclick: () => this.speak(plain, lang) }, '🔊 ' + TW.t('Listen')) : null,
+        h('button', {
+          type: 'button', class: 'linkbtn', onclick: async () => {
+            const ok = await TW.copyText(plain);
+            this.toast(ok ? '📋 Copied' : 'Could not copy.', ok ? 'good' : 'warn');
+          },
+        }, '📋 ' + TW.t('Copy')));
+    },
+
+    /* ================= explain ================= */
+    async aiExplain(text) {
+      const a = this.aiInit();
+      if (!a.server || a.busy || !(await this.aiConsent())) return;
+      a.busy = true;
+      const win = this.aiWindow('🤔 Simple explanation', 'Thinking…');
+      try {
+        const r = await this.backend.assist(this.meetingId, this.j.session, { task: 'explain', text, to: this.self.lang });
+        const words = r.words || [];
+        const plain = [r.explanation, ...words.map((w) => w.word + ': ' + w.meaning)].join('\n');
+        win.show(
+          h('blockquote', { class: 'ai-quote', 'data-notr': '1' }, text.length > 200 ? text.slice(0, 200) + '…' : text),
+          h('p', { 'data-notr': '1' }, r.explanation),
+          words.length ? h('ul', { 'data-notr': '1' }, words.map((w) => h('li', null, h('b', null, w.word), ' — ' + w.meaning))) : null,
+          this.aiFooter(plain, r.lang));
+      } catch (e) {
+        win.show(h('p', { class: 'note warn' }, errorText(e)));
+      }
+      a.busy = false;
+    },
+
+    aiExplainLast() {
+      const a = this.aiInit();
+      if (!a.lastOther) { this.toast('🤔 Nothing to explain yet. Ask others to turn on captions (📝), or tap Explain on a chat message', 'warn', 6000); return; }
+      this.aiExplain(a.lastOther);
+    },
+
+    /* ================= summary ================= */
+    async aiSummary() {
+      const a = this.aiInit();
+      if (!a.server) return;
+      const { text, cut } = transcriptText(a.lines);
+      if (!text) { this.toast('📋 Nothing to summarize yet. Turn on captions (📝) or use the chat first', 'warn', 5000); return; }
+      if (a.busy || !(await this.aiConsent())) return;
+      a.busy = true;
+      const win = this.aiWindow('📋 Meeting summary', 'Reading the meeting…');
+      try {
+        const r = await this.backend.assist(this.meetingId, this.j.session, { task: 'summary', text, to: this.self.lang });
+        const sections = [['Topics', r.topics || []], ['Decisions', r.decisions || []], ['Next steps', r.next || []]].filter(([, list]) => list.length);
+        const plain = sections.map(([title, list]) => TW.t(title) + ':\n' + list.map((x) => '- ' + x).join('\n')).join('\n\n');
+        win.show(
+          ...sections.flatMap(([title, list]) => [h('div', { class: 'section-title' }, title), h('ul', { 'data-notr': '1' }, list.map((x) => h('li', null, x)))]),
+          h('p', { class: 'muted' }, cut ? 'Made from the newest captions and chat on this device.' : 'Made from the captions and chat on this device.'),
+          this.aiFooter(plain, r.lang),
+          this.isHost && this.meeting.history && TW.account ? TW.account.saveSummaryButton(this.meetingId, plain) : null);
+      } catch (e) {
+        win.show(h('p', { class: 'note warn' }, errorText(e)));
+      }
+      a.busy = false;
+    },
+
+    /* ================= chat ================= */
+    aiMsgExtras(el, m) {
+      if (m.sys || m.self || !this.aiAvailable()) return;
+      el.append(h('div', { class: 'msg-acts' }, h('button', { type: 'button', class: 'linkbtn', onclick: () => this.aiExplain(m.text) }, '🤔 ' + TW.t('Explain'))));
+    },
+
+    /** the AI buttons in the "Help me understand" panel */
+    aiHelpSection() {
+      if (!this.aiAvailable()) return [];
+      return [
+        h('div', { class: 'section-title' }, '🤖 AI help'),
+        h('div', { class: 'helpchips' },
+          h('button', { type: 'button', class: 'btn', onclick: () => this.aiExplainLast() }, '🤔 Explain what was just said'),
+          h('button', { type: 'button', class: 'btn', onclick: () => this.aiSummary() }, '📋 Summarize this meeting')),
+      ];
+    },
+  };
+
+  for (const k of Object.getOwnPropertyNames(X)) Object.defineProperty(Room.prototype, k, Object.getOwnPropertyDescriptor(X, k));
+})(window);
+</script>
+<script>/* account.js */
+/* TalkWorld AI - accounts (optional): sign in, meeting history, tracked invitations, account settings, admin.
+ * Guests never need one. The sign-in is remembered in this browser; the server checks it on every request. */
+(function (global) {
+  'use strict';
+  const TW = global.TW;
+  const { h } = TW;
+
+  const saved = () => TW.store.get('account', null) || {};
+  const field = (label, input) => h('label', { class: 'field' }, h('span', null, label), input);
+  const chip = (label, n) => h('span', { class: 'chip' }, h('span', null, label), h('b', { 'data-notr': '1' }, ' ' + n));
+  const when = (ts) => new Date(ts).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+  const copied = async (text) => {
+    const ok = await TW.copyText(text);
+    TW.toast(ok ? '📋 Copied' : 'Could not copy.', ok ? 'good' : 'warn');
+  };
+
+  const A = {
+    enabled: false,
+    backend: null,
+    user: null,
+    paintBar: null,
+    onChange: null,
+
+    token: () => saved().token || '',
+    headers() {
+      const t = A.enabled ? A.token() : '';
+      return t ? { 'x-account-token': t } : {};
+    },
+    request(method, path, body) {
+      return A.backend.request(method, path, { body, headers: A.headers(), timeout: 20000 });
+    },
+
+    keep(token, user) {
+      const same = JSON.stringify(user) === JSON.stringify(A.user);
+      TW.store.set('account', { token, user });
+      A.user = user;
+      if (!same) A.changed();
+    },
+    forget() {
+      TW.store.del('account');
+      A.user = null;
+      A.changed();
+    },
+    changed() {
+      if (A.paintBar) A.paintBar();
+      if (A.onChange) A.onChange(A.user);
+    },
+
+    /** an old or switched-off sign-in: forget it and say so */
+    expired(e) {
+      if (!e || e.code !== 'signed_out') return false;
+      A.forget();
+      TW.toast('👤 Signed out. Please sign in again.', 'warn', 5000);
+      return true;
+    },
+
+    init(backend, cfg) {
+      A.backend = backend;
+      A.enabled = Boolean(cfg && cfg.accounts && cfg.accounts.enabled) && typeof backend.request === 'function';
+      A.user = A.enabled ? saved().user || null : null;
+      if (A.enabled && A.token()) A.check();
+    },
+
+    check() {
+      return A.request('GET', '/api/account/me').then((r) => A.keep(A.token(), r.user), (e) => { A.expired(e); });
+    },
+
+    /* ================= the button on the first screen ================= */
+    bar() {
+      if (!A.enabled) return null;
+      const box = h('div', { class: 'accountbar' });
+      A.paintBar = () => box.replaceChildren(...(A.user
+        ? [h('button', { type: 'button', class: 'btn small', 'data-notr': '1', onclick: (e) => A.menu(e.currentTarget) }, '👤 ' + A.user.name + ' ▾')]
+        : [h('button', { type: 'button', class: 'btn small', onclick: () => A.signIn() }, '👤 Sign in'),
+          h('span', { class: 'muted hint' }, 'Optional: keeps your meeting history')]));
+      A.paintBar();
+      return box;
+    },
+
+    menu(anchor) {
+      TW.menu(anchor, [
+        { label: '🗂️ My meetings', onClick: () => A.history() },
+        { label: '⚙️ Account', onClick: () => A.settings() },
+        ...(A.user && A.user.isAdmin ? [{ label: '🛠️ Admin', onClick: () => A.admin() }] : []),
+        'hr',
+        { label: '🚪 Sign out', onClick: () => { A.forget(); TW.toast('👋 Signed out', 'info'); } },
+      ]);
+    },
+
+    /** runs a form action: buttons are off while it works, a problem is shown under the fields */
+    async submit(modal, err, fn) {
+      const buttons = [...modal.box.querySelectorAll('.btn')];
+      if (buttons.some((b) => b.disabled)) return;
+      buttons.forEach((b) => { b.disabled = true; });
+      err.textContent = '';
+      try {
+        await fn();
+      } catch (e) {
+        if (!A.expired(e)) err.textContent = '⚠️ ' + (e.message || 'Something went wrong. Please try again.');
+      }
+      buttons.forEach((b) => { b.disabled = false; });
+    },
+
+    form(go, ...nodes) {
+      return h('form', { class: 'stack', onsubmit: (e) => { e.preventDefault(); go(); } },
+        ...nodes, h('button', { type: 'submit', class: 'hidden', 'aria-hidden': 'true', tabindex: '-1' }));
+    },
+
+    /* ================= sign in, sign up, forgot password ================= */
+    signIn() {
+      const email = h('input', { class: 'input', type: 'email', autocomplete: 'email', maxlength: 254 });
+      const pass = h('input', { class: 'input', type: 'password', autocomplete: 'current-password', maxlength: 128 });
+      const err = h('div', { class: 'err', role: 'alert' });
+      let m = null;
+      const go = () => A.submit(m, err, async () => {
+        const r = await A.request('POST', '/api/account/login', { email: email.value, password: pass.value });
+        m.close();
+        A.keep(r.token, r.user);
+        TW.toast('✅ Signed in', 'good');
+      });
+      const body = A.form(go, field('Email', email), field('Password', pass), err,
+        h('div', { class: 'row wrap' },
+          h('button', { type: 'button', class: 'linkbtn', onclick: () => { m.close(); A.signUp(); } }, '✨ Create an account'),
+          h('button', { type: 'button', class: 'linkbtn', onclick: () => { m.close(); A.recover(); } }, 'Forgot password?')));
+      m = TW.modal({ title: '👤 Sign in', body, actions: [{ label: 'Sign in', kind: 'primary', keepOpen: true, onClick: go }, { label: 'Cancel', kind: 'ghost' }] });
+    },
+
+    signUp() {
+      const name = h('input', { class: 'input', autocomplete: 'name', maxlength: 40, value: TW.store.get('name', '') });
+      const email = h('input', { class: 'input', type: 'email', autocomplete: 'email', maxlength: 254 });
+      const pass = h('input', { class: 'input', type: 'password', autocomplete: 'new-password', maxlength: 128 });
+      const err = h('div', { class: 'err', role: 'alert' });
+      let m = null;
+      const go = () => A.submit(m, err, async () => {
+        const r = await A.request('POST', '/api/account/register', { name: name.value, email: email.value, password: pass.value });
+        m.close();
+        A.keep(r.token, r.user);
+        A.showCode(r.recoveryCode);
+      });
+      const body = A.form(go, field('Your name', name), field('Email', email), field('Password (at least 8 characters)', pass), err,
+        h('p', { class: 'note' }, 'We keep your name, email, your password as a scrambled code, your meeting history and your invitations. You can delete your account any time.'),
+        h('button', { type: 'button', class: 'linkbtn', onclick: () => { m.close(); A.signIn(); } }, 'I already have an account'));
+      m = TW.modal({ title: '✨ Create your account', body, actions: [{ label: 'Create account', kind: 'primary', keepOpen: true, onClick: go }, { label: 'Cancel', kind: 'ghost' }] });
+    },
+
+    recover() {
+      const email = h('input', { class: 'input', type: 'email', autocomplete: 'email', maxlength: 254 });
+      const code = h('input', { class: 'input', autocomplete: 'off', maxlength: 40, placeholder: 'XXXXX-XXXXX-XXXXX-XXXXX', autocapitalize: 'characters' });
+      const pass = h('input', { class: 'input', type: 'password', autocomplete: 'new-password', maxlength: 128 });
+      const err = h('div', { class: 'err', role: 'alert' });
+      let m = null;
+      const go = () => A.submit(m, err, async () => {
+        const r = await A.request('POST', '/api/account/recover', { email: email.value, recoveryCode: code.value, newPassword: pass.value });
+        m.close();
+        A.keep(r.token, r.user);
+        A.showCode(r.recoveryCode);
+      });
+      const body = A.form(go, h('p', { class: 'muted' }, 'Use the recovery code you saved when you made the account.'),
+        field('Email', email), field('Recovery code', code), field('New password (at least 8 characters)', pass), err);
+      m = TW.modal({ title: '🔑 Reset password', body, actions: [{ label: 'Set new password', kind: 'primary', keepOpen: true, onClick: go }, { label: 'Cancel', kind: 'ghost' }] });
+    },
+
+    showCode(code) {
+      TW.modal({
+        title: '🔑 Save your recovery code',
+        sticky: true,
+        body: h('div', null,
+          h('p', null, 'If you forget your password, this code is the only way back in. Write it down or save it somewhere safe. We cannot send it by email.'),
+          h('div', { class: 'code-box', 'data-notr': '1' }, code),
+          h('button', { type: 'button', class: 'btn block', onclick: () => copied(code) }, '📋 Copy code')),
+        actions: [{ label: 'I saved it', kind: 'primary' }],
+      });
+    },
+
+    confirm(question, yes, fn) {
+      TW.modal({
+        title: question,
+        body: h('div'),
+        actions: [{ label: yes, kind: 'danger', onClick: fn }, { label: 'Cancel', kind: 'ghost' }],
+      });
+    },
+
+    /* ================= my meetings ================= */
+    history() {
+      const list = h('div', { 'aria-live': 'polite' }, h('p', { class: 'muted' }, 'Loading…'));
+      let m = null;
+      const load = async () => {
+        try {
+          const r = await A.request('GET', '/api/history');
+          list.replaceChildren(...(r.meetings.length
+            ? r.meetings.map((x) => A.historyItem(x, () => m.close(), load))
+            : [h('p', { class: 'muted' }, 'No meetings yet. Meetings you start while signed in appear here.')]));
+        } catch (e) {
+          if (A.expired(e)) m.close();
+          else list.replaceChildren(h('p', { class: 'note warn' }, e.message));
+        }
+      };
+      m = TW.modal({ title: '🗂️ My meetings', body: list, actions: [{ label: 'Close', kind: 'ghost' }] });
+      load();
+    },
+
+    historyItem(x, close, reload) {
+      const open = !x.endedAt && Date.now() - x.createdAt < 48 * 3600 * 1000;
+      return h('div', { class: 'hist' },
+        h('div', { class: 'hist-title', 'data-notr': '1' }, x.title),
+        h('div', { class: 'muted hist-meta', 'data-notr': '1' }, when(x.createdAt) + ' · ' + x.id),
+        x.participants.length
+          ? h('div', { class: 'hist-people' }, '👥 ', h('span', { 'data-notr': '1' }, x.participants.join(', ')))
+          : h('div', { class: 'muted' }, 'Nobody has joined'),
+        x.invites ? h('div', { class: 'row wrap' }, chip('📨 Invited', x.invites), chip('✅ Joined', x.joined)) : null,
+        x.summary ? h('details', null, h('summary', null, '📋 Summary'), h('div', { class: 'hist-summary', 'data-notr': '1' }, x.summary)) : null,
+        h('div', { class: 'row wrap' },
+          open ? h('button', { type: 'button', class: 'btn small', onclick: () => { close(); TW.app.go(x.id); } }, '➡️ Open') : null,
+          h('button', {
+            type: 'button', class: 'btn small ghost', onclick: () => A.confirm('Delete this meeting from your history?', 'Delete', async () => {
+              try { await A.request('DELETE', '/api/history/' + encodeURIComponent(x.id)); } catch (e) { if (!A.expired(e)) TW.toast(e.message, 'warn'); }
+              reload();
+            }),
+          }, '🗑️ Delete')));
+    },
+
+    saveSummaryButton(meetingId, text) {
+      if (!A.user) return null;
+      const b = h('button', {
+        type: 'button', class: 'linkbtn', onclick: async () => {
+          b.disabled = true;
+          try {
+            await A.request('POST', '/api/history/' + encodeURIComponent(meetingId) + '/summary', { summary: text });
+            TW.toast('💾 Saved to your history', 'good');
+          } catch (e) {
+            b.disabled = false;
+            if (!A.expired(e)) TW.toast(e.message, 'warn', 5000);
+          }
+        },
+      }, '💾 ' + TW.t('Save to my history'));
+      return b;
+    },
+
+    /* ================= tracked invitations (in the meeting's invite panel) ================= */
+    inviteSection(meeting) {
+      if (!A.user || !meeting.history) return null;
+      const url = '/api/meetings/' + encodeURIComponent(meeting.id) + '/invites';
+      const label = h('input', { class: 'input', maxlength: 60, placeholder: 'Name (for example Ravi)', 'aria-label': 'Name (for example Ravi)' });
+      const err = h('div', { class: 'err', role: 'alert' });
+      const list = h('div', { 'aria-live': 'polite' });
+      const box = h('div', { class: 'invites' });
+      const share = (x) => 'You are invited to “' + meeting.title + '” on TalkWorld AI 🌍\nJoin: ' + location.origin + x.link + (meeting.hasPassword ? '\n🔒 Password needed — ask the host.' : '');
+      const status = (x) => (x.joinedAt
+        ? h('div', { class: 'inv-status good' }, h('span', null, '✅ Joined'), h('span', { 'data-notr': '1' }, ' · ' + x.joinedName + ' · ' + TW.fmtTime(x.joinedAt)))
+        : h('div', { class: 'inv-status' }, x.openedAt ? '👀 Opened' : '⏳ Not opened yet'));
+      const row = (x) => h('div', { class: 'inv' },
+        h('div', { class: 'grow' }, h('div', { class: 'pname', 'data-notr': '1' }, x.label), status(x)),
+        h('button', { type: 'button', class: 'btn small', 'aria-label': 'Copy link', onclick: () => copied(share(x)) }, '📋'),
+        h('button', { type: 'button', class: 'btn small', 'aria-label': 'WhatsApp', onclick: () => { if (!TW.openExternal('https://wa.me/?text=' + encodeURIComponent(share(x)))) copied(share(x)); } }, '💬'));
+      const load = async () => {
+        try {
+          const r = await A.request('GET', url);
+          list.replaceChildren(...(r.invites.length ? r.invites.map(row) : [h('p', { class: 'muted' }, 'No tracked links yet.')]));
+        } catch (e) {
+          if (A.expired(e) || e.status === 403) box.remove();
+          else list.replaceChildren(h('p', { class: 'note warn' }, e.message));
+        }
+      };
+      const add = async () => {
+        err.textContent = '';
+        try {
+          await A.request('POST', url, { label: label.value });
+          label.value = '';
+          await load();
+        } catch (e) {
+          if (!A.expired(e)) err.textContent = '⚠️ ' + e.message;
+        }
+      };
+      label.addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
+      box.append(
+        h('div', { class: 'section-title' }, '📨 Tracked invitations'),
+        h('p', { class: 'muted hint' }, 'Make one link for each person to see who opened it and who joined.'),
+        h('div', { class: 'row' }, label, h('button', { type: 'button', class: 'btn primary small', onclick: add }, '➕ Create link')),
+        err, list,
+        h('button', { type: 'button', class: 'btn small ghost', onclick: load }, '🔄 Refresh'));
+      load();
+      return box;
+    },
+
+    /* ================= account settings ================= */
+    settings() {
+      const cur = h('input', { class: 'input', type: 'password', autocomplete: 'current-password', maxlength: 128 });
+      const next = h('input', { class: 'input', type: 'password', autocomplete: 'new-password', maxlength: 128 });
+      const err = h('div', { class: 'err', role: 'alert' });
+      let m = null;
+      const need = () => {
+        if (cur.value) return true;
+        err.textContent = '🔒 Type your current password first.';
+        cur.focus();
+        return false;
+      };
+      const change = () => need() && A.submit(m, err, async () => {
+        const r = await A.request('POST', '/api/account/password', { current: cur.value, newPassword: next.value });
+        A.keep(r.token, A.user);
+        cur.value = '';
+        next.value = '';
+        TW.toast('✅ Password changed', 'good');
+      });
+      const newCode = () => need() && A.submit(m, err, async () => {
+        const r = await A.request('POST', '/api/account/recovery-code', { password: cur.value });
+        m.close();
+        A.showCode(r.recoveryCode);
+      });
+      const everywhere = () => A.submit(m, err, async () => {
+        await A.request('POST', '/api/account/logout-all', {});
+        m.close();
+        A.forget();
+        TW.toast('👋 Signed out on all devices', 'good');
+      });
+      const remove = () => need() && A.confirm('Delete your account? Your history, invitations and saved meeting links go with it. This cannot be undone.', 'Delete my account', async () => {
+        try {
+          await A.request('POST', '/api/account/delete', { password: cur.value });
+          m.close();
+          A.forget();
+          TW.toast('🗑️ Account deleted', 'good');
+        } catch (e) {
+          if (!A.expired(e)) err.textContent = '⚠️ ' + e.message;
+        }
+      });
+      const btn = (label, onclick, kind = '') => h('button', { type: 'button', class: 'btn block ' + kind, onclick }, label);
+      const body = h('div', { class: 'stack' },
+        h('p', { class: 'muted', 'data-notr': '1' }, A.user.email),
+        field('Current password', cur),
+        field('New password (at least 8 characters)', next),
+        err,
+        btn('🔒 Change password', change, 'primary'),
+        btn('🔑 New recovery code', newCode),
+        btn('📵 Sign out on all devices', everywhere),
+        btn('🗑️ Delete my account', remove, 'danger'));
+      m = TW.modal({ title: '⚙️ Account', body, actions: [{ label: 'Close', kind: 'ghost' }] });
+    },
+
+    /* ================= admin ================= */
+    admin() {
+      const box = h('div', { 'aria-live': 'polite' }, h('p', { class: 'muted' }, 'Loading…'));
+      let m = null;
+      const load = async () => {
+        try {
+          const [s, u] = await Promise.all([A.request('GET', '/api/admin/stats'), A.request('GET', '/api/admin/users')]);
+          box.replaceChildren(
+            h('div', { class: 'row wrap' }, chip('👤 Users', s.users), chip('🎥 Meetings', s.meetings), chip('📨 Invitations', s.invites), chip('🔗 Saved links', s.rooms)),
+            ...u.users.map((x) => h('div', { class: 'inv' },
+              h('div', { class: 'grow' },
+                h('div', { class: 'pname', 'data-notr': '1' }, (x.isAdmin ? '🛠️ ' : '') + x.name),
+                h('div', { class: 'muted hist-meta', 'data-notr': '1' }, x.email + ' · ' + when(x.createdAt)),
+                x.disabled ? h('div', { class: 'inv-status' }, '⛔ Turned off') : null),
+              x.isAdmin ? null : h('button', {
+                type: 'button', class: 'btn small ' + (x.disabled ? '' : 'danger'), onclick: async () => {
+                  try { await A.request('POST', '/api/admin/users/' + encodeURIComponent(x.id) + '/disabled', { disabled: !x.disabled }); } catch (e) { if (!A.expired(e)) TW.toast(e.message, 'warn'); }
+                  load();
+                },
+              }, x.disabled ? 'Turn on' : 'Turn off'))));
+        } catch (e) {
+          if (A.expired(e)) m.close();
+          else box.replaceChildren(h('p', { class: 'note warn' }, e.message));
+        }
+      };
+      m = TW.modal({ title: '🛠️ Admin', body: box, actions: [{ label: 'Close', kind: 'ghost' }] });
+      load();
+    },
+  };
+
+  TW.account = A;
+})(window);
+</script>
 <script>/* main.js */
 /* TalkWorld AI - start-up, lobby, pre-join, waiting room and "left" screens. */
 (function (global) {
@@ -7425,7 +9177,7 @@ var qrcode = function() {
 
   const STANDALONE = Boolean(global.TW_STANDALONE);
   const app = document.getElementById('app');
-  const state = { backend: null, cfg: null, media: new TW.MediaManager(), room: null, route: 0, asGuest: new Set() };
+  const state = { backend: null, cfg: null, media: new TW.MediaManager(), room: null, route: 0, asGuest: new Set(), invites: {}, voice: new Set() };
 
   /* ---------------------------------------------------------------- helpers */
   const show = (...nodes) => { app.replaceChildren(...nodes.filter(Boolean)); global.scrollTo(0, 0); };
@@ -7449,9 +9201,15 @@ var qrcode = function() {
     return location.origin + '/m/' + id;
   }
 
-  function go(id) {
-    const url = id ? (STANDALONE ? '#/m/' + id : '/m/' + id) : STANDALONE ? '#/' : '/meet';
-    try { history.pushState({}, '', url); } catch { try { location.hash = id ? '/m/' + id : '/'; } catch { /* ignore */ } }
+  // a voice call is a meeting that starts with the camera off; its link ends in ?v=1
+  const isVoice = (id) => state.voice.has(id) || /[?&]v=1(?!\d)/.test(location.search + location.hash);
+  const shareLink = (id) => linkFor(id) + (state.voice.has(id) ? '?v=1' : '');
+
+  function go(id, { voice = false } = {}) {
+    if (voice && id) state.voice.add(id);
+    const tail = id && state.voice.has(id) ? '?v=1' : '';
+    const url = id ? (STANDALONE ? '#/m/' + id : '/m/' + id) + tail : STANDALONE ? '#/' : '/meet';
+    try { history.pushState({}, '', url); } catch { try { location.hash = id ? '/m/' + id + tail : '/'; } catch { /* ignore */ } }
     route();
   }
 
@@ -7521,9 +9279,43 @@ var qrcode = function() {
     infoScreen({ emoji: '😕', title: 'Something is not right', text: msg, actions: [...(retry ? [{ label: '🔄 Try again', kind: 'primary', onClick: retry }] : []), { label: '🏠 Home', onClick: () => go(null) }] });
   }
 
+  /* ---------------------------------------------------------------- one-tap links */
+  let creating = false;
+  /** Make a meeting (or voice call) in one tap and show the ways to share its link. */
+  async function quickCreate({ voice = false, name = '' } = {}) {
+    if (creating) return;
+    creating = true;
+    try {
+      const hostName = name.trim() || TW.store.get('name', '') || TW.account?.user?.name || 'Host';
+      const m = await state.backend.create({ title: voice ? TW.t('Voice call') : undefined, hostName });
+      saveHostKey(m.id, m.hostKey);
+      rememberMeeting(m, true);
+      if (voice) state.voice.add(m.id);
+      TW.share.sheet({
+        link: shareLink(m.id), voiceCall: voice, local: STANDALONE, heading: voice ? '📞 Your call link is ready' : '⚡ Your link is ready',
+        join: { label: voice ? '📞 Start the call' : '🚀 Join now', onClick: () => go(m.id, { voice }) },
+      });
+    } catch (e) {
+      TW.toast('⚠️ ' + (e.message || 'Could not create the meeting.'), 'bad', 6000);
+    } finally {
+      creating = false;
+    }
+  }
+
+  const HELLOS = ['Hello', 'నమస్తే', 'नमस्ते', 'வணக்கம்', 'ನಮಸ್ಕಾರ', 'こんにちは', 'Hola', 'مرحبا', 'Bonjour', '안녕하세요'];
+  const helloTicker = () => h('div', { class: 'hellos', 'aria-hidden': 'true', dataset: { notr: '1' } },
+    h('div', { class: 'track' }, [...HELLOS, ...HELLOS].map((w) => h('span', null, w))));
+
+  const quickTile = (tone, icon, label, sub, onclick) => h('button', { type: 'button', class: 'qa ' + tone, onclick },
+    h('span', { class: 'qa-ico', 'aria-hidden': 'true' }, icon), h('b', null, label), h('small', null, sub));
+
+  const appDownload = () => (state.cfg && state.cfg.apk && !global.matchMedia?.('(display-mode: standalone)').matches
+    ? h('a', { class: 'btn block app-download', href: '/talkworld.apk', download: 'TalkWorld.apk' }, '📱 Download the Android app')
+    : null);
+
   /* ---------------------------------------------------------------- lobby */
   function lobby() {
-    const name = h('input', { class: 'input', id: 'lb-name', maxlength: 40, placeholder: 'Your name', autocomplete: 'name', value: TW.store.get('name', '') });
+    const name = h('input', { class: 'input', id: 'lb-name', maxlength: 40, placeholder: 'Your name', autocomplete: 'name', value: TW.store.get('name', '') || TW.account?.user?.name || '' });
     const title = h('input', { class: 'input', maxlength: 80, placeholder: 'Meeting name (optional)' });
     const lang = langSelect(defaultLang());
     const pw = h('input', { class: 'input', type: 'text', maxlength: 64, placeholder: 'Password (optional)', autocomplete: 'off' });
@@ -7547,6 +9339,10 @@ var qrcode = function() {
         });
         saveHostKey(m.id, m.hostKey);
         rememberMeeting(m, true);
+        if (TW.account?.user && !m.saved) {
+          TW.toast('🗂️ This meeting could not be added to your history. Sign in again if this keeps happening.', 'warn', 6000);
+          TW.account.check();
+        }
         go(m.id);
       } catch (e) {
         err.textContent = '⚠️ ' + (e.message || 'Could not create the meeting.');
@@ -7562,7 +9358,7 @@ var qrcode = function() {
     const join = () => {
       const id = parseId(code.value);
       if (!id) { jerr.textContent = '🔎 That does not look like a meeting link or code.'; return; }
-      go(id);
+      go(id, { voice: /[?&]v=1(?!\d)/.test(code.value) });
     };
     code.addEventListener('keydown', (e) => { if (e.key === 'Enter') join(); });
 
@@ -7573,13 +9369,23 @@ var qrcode = function() {
         h('button', { type: 'button', class: 'btn small', onclick: () => go(r.id) }, 'Open'))))
       : null;
 
-    show(h('div', { class: 'shell' },
+    const quick = h('div', { class: 'quick' },
+      quickTile('t1', '⚡', 'Instant link', 'Ready in one tap', () => quickCreate({ name: name.value })),
+      quickTile('t2', '📞', 'Voice call', 'Audio only, saves data', () => quickCreate({ voice: true, name: name.value })),
+      quickTile('t3', '🎥', 'Video meeting', 'Start right now', () => { if (!name.value.trim()) { startBtn.scrollIntoView({ block: 'center', behavior: 'smooth' }); name.focus(); err.textContent = '👤 Please enter your name first.'; } else start(); }),
+      quickTile('t4', '🔗', 'Join', 'With a link or code', () => { code.scrollIntoView({ block: 'center', behavior: 'smooth' }); code.focus(); }));
+
+    show(h('div', { class: 'shell lobby' },
       brand(),
+      TW.account ? TW.account.bar() : null,
       h('div', { class: 'hero' },
         h('h1', null, h('span', { class: 'grad' }, 'One World. Every Language. One Voice.'), ' 🌍'),
+        helloTicker(),
         h('p', null, 'Free video meetings with chat, emojis, groups and screen sharing. 🎥💬😀'),
         h('div', null, modeBadge()),
-        TW.i18n ? h('div', { class: 'langrow' }, TW.i18n.picker()) : null),
+        TW.i18n ? h('div', { class: 'langrow' }, TW.i18n.picker()) : null,
+        TW.looks ? TW.looks.themePicker() : null),
+      quick,
       ...envNotes(),
       h('div', { class: 'panels' },
         h('section', { class: 'card' }, h('h2', null, '🎥 Start a meeting'), h('p', { class: 'muted', style: { margin: '0 0 8px' } }, 'Get a link in one tap and share it.'),
@@ -7594,7 +9400,8 @@ var qrcode = function() {
         h('section', { class: 'card' }, h('h2', null, '🔗 Join a meeting'), h('p', { class: 'muted', style: { margin: '0 0 8px' } }, 'Have a link or a code? Paste it here.'),
           h('label', { class: 'field' }, h('span', null, '🔑 Link or code'), code), jerr,
           h('button', { type: 'button', class: 'btn block', onclick: join }, '➡️ Continue'), recentBox)),
-      h('p', { class: 'footer' }, '🔐 Camera and microphone start only when you allow them. 🤖 Voice-to-voice translation and AI explanations are not part of this version yet — what you see here is real, working video, chat, groups and text translation (beta).'),
+      appDownload(),
+      h('p', { class: 'footer' }, '🔐 Camera and microphone start only when you allow them. 🤖 Translation, voice reading and AI help are in beta and can be wrong.'),
     ));
   }
 
@@ -7602,16 +9409,26 @@ var qrcode = function() {
   async function prejoin(id) {
     show(h('div', { class: 'big-center' }, h('div', null, h('span', { class: 'spinner' }), h('p', { class: 'muted' }, 'Looking for your meeting…'))));
     let info;
+    const stored = state.asGuest.has(id) ? null : hostKeyOf(id);
+    // a tracked invitation link (?i=...) says who opened and joined it; the host's own visits do not count
+    const fromLink = STANDALONE ? null : new URLSearchParams(location.search).get('i');
+    if (fromLink && /^[a-f0-9]{24}$/.test(fromLink)) state.invites[id] = fromLink;
+    const invite = stored ? undefined : state.invites[id];
     try {
-      info = await state.backend.info(id);
+      info = await state.backend.info(id, invite);
     } catch (e) {
-      if (e.code === 'network') return errorScreen(e.message, () => prejoin(id));
+      if (e.code === 'network' || e.code === 'unavailable') return errorScreen(e.message, () => prejoin(id));
       return infoScreen({ emoji: '🔎', title: 'Meeting not found', text: e.message || 'Check the link or ask the host for a new one.', actions: [{ label: '🏠 Home', kind: 'primary', onClick: () => go(null) }] });
     }
     if (info.ended) return infoScreen({ emoji: '👋', title: 'This meeting has ended', text: 'Ask the host for a new link.', actions: [{ label: '🚀 Start my own meeting', kind: 'primary', onClick: () => go(null) }] });
 
-    const hostKey = state.asGuest.has(id) ? null : hostKeyOf(id);
-    const asHost = Boolean(hostKey);
+    const hostKey = stored;
+    const voice = isVoice(id);
+    if (voice) state.voice.add(id);
+    const firstMedia = voice ? 'mic' : 'both';
+    // signed in with the account that made the meeting: you can host it from this device too
+    const mine = Boolean(info.mine) && !state.asGuest.has(id);
+    const asHost = Boolean(hostKey) || mine;
     const media = state.media;
     const my = { mic: false, cam: false };
 
@@ -7627,7 +9444,7 @@ var qrcode = function() {
     const mediaNote = h('div', { class: 'note hidden' });
     const micBtn = h('button', { type: 'button', class: 'cbtn off', 'aria-label': 'Microphone', title: 'Microphone' }, h('span', { class: 'ico' }, '🔇'));
     const camBtn = h('button', { type: 'button', class: 'cbtn off', 'aria-label': 'Camera', title: 'Camera' }, h('span', { class: 'ico' }, '📷'));
-    const startMedia = h('button', { type: 'button', class: 'btn primary', style: { position: 'absolute', zIndex: 3, bottom: '64px' } }, '🎥 Turn on camera & mic');
+    const startMedia = h('button', { type: 'button', class: 'btn primary', style: { position: 'absolute', zIndex: 3, bottom: '64px' } }, voice ? '🎤 Turn on microphone' : '🎥 Turn on camera & mic');
     const dataSel = h('select', { class: 'input', 'aria-label': 'Data usage' }, Object.entries(TW.Room.DATA_MODES).map(([k, v]) => h('option', { value: k, selected: TW.store.get('data.mode', 'auto') === k }, v.label)));
     dataSel.addEventListener('change', () => { TW.store.set('data.mode', dataSel.value); media.profile = TW.Room.DATA_MODES[dataSel.value].profile; });
 
@@ -7673,7 +9490,7 @@ var qrcode = function() {
     }
     micBtn.addEventListener('click', () => { if (my.mic) { media.stop('mic'); my.mic = false; refreshPreview(); } else turnOn('mic'); });
     camBtn.addEventListener('click', () => { if (my.cam) { media.stop('cam'); my.cam = false; refreshPreview(); } else turnOn('cam'); });
-    startMedia.addEventListener('click', () => turnOn('both'));
+    startMedia.addEventListener('click', () => turnOn(firstMedia));
     name.addEventListener('input', () => { avatar.textContent = TW.initials(name.value || '?'); });
     if (!TW.env.media) showMediaErrors({ mic: new TypeError('no media') });
 
@@ -7690,13 +9507,15 @@ var qrcode = function() {
       joinBtn.disabled = true;
       joinBtn.textContent = '⏳ Joining…';
       try {
-        const res = await state.backend.join(id, { name: n, lang: lang.value, password: pw.value || undefined, hostKey: hostKey || undefined });
+        const res = await state.backend.join(id, { name: n, lang: lang.value, password: pw.value || undefined, hostKey: hostKey || undefined, asOwner: (mine && !hostKey) || undefined, invite });
         if (res.status === 'waiting') {
           stopPreviewMeter();
           return waitingRoom(id, res.requestId, n, lang.value, { mic: my.mic, cam: my.cam }, info);
         }
         stopPreviewMeter();
-        await enterRoom(res, { mic: my.mic, cam: my.cam }, hostKey);
+        // the owner on a new device is given the host key with the join
+        if (res.role === 'host' && res.hostKey) saveHostKey(id, res.hostKey);
+        await enterRoom(res, { mic: my.mic, cam: my.cam }, res.role === 'host' ? res.hostKey || hostKey : null);
       } catch (e) {
         err.textContent = '⚠️ ' + (e.message || 'Could not join.');
         if (e.code === 'password_required' || e.code === 'password_wrong') pw.focus();
@@ -7719,11 +9538,13 @@ var qrcode = function() {
         h('section', { class: 'card' },
           h('h2', null, (info.hasPassword ? '🔒 ' : '') + info.title),
           h('div', { class: 'row wrap', style: { marginBottom: '6px' } },
+            voice ? h('span', { class: 'chip' }, '📞 Voice call') : null,
             h('span', { class: 'chip' }, '👑 ' + info.hostName), h('span', { class: 'chip' }, '🔑 ' + info.id),
             info.waitingRoom ? h('span', { class: 'chip' }, '🚪 Waiting room') : null,
             when ? h('span', { class: 'chip' }, '📅 ' + when.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })) : null,
             info.locked ? h('span', { class: 'chip' }, '🔒 Locked') : null),
-          asHost ? h('div', { class: 'note' }, '👑 You are the host of this meeting (on this browser).') : null,
+          asHost ? h('div', { class: 'note' }, hostKey ? '👑 You are the host of this meeting (on this browser).' : '👑 You are the host of this meeting (signed in).') : null,
+          info.history && info.keepLog !== false && !asHost ? h('div', { class: 'note', style: { margin: '8px 0' } }, '🗂️ The host’s account keeps the meeting name and the names of people who join.') : null,
           h('label', { class: 'field' }, h('span', null, '👤 Your name'), name),
           h('label', { class: 'field' }, h('span', null, '🌐 I speak'), lang),
           info.hasPassword && !asHost ? h('label', { class: 'field' }, h('span', null, '🔒 Password'), pw) : null,
@@ -7737,7 +9558,7 @@ var qrcode = function() {
       ),
     ));
     refreshPreview();
-    if (TW.env.media && TW.store.get('media.ok', false)) turnOn('both');
+    if (TW.env.media && TW.store.get('media.ok', false)) turnOn(firstMedia);
   }
 
   /* ---------------------------------------------------------------- waiting room */
@@ -7773,7 +9594,7 @@ var qrcode = function() {
       if (res.mode === 'livekit') await ensureLiveKit();
     } catch (e) { return errorScreen(e.message, () => route()); }
     const room = new TW.Room({
-      backend: state.backend, join: res, hostKey, media: state.media, initial, link: linkFor(res.meeting.id), cfg: state.cfg,
+      backend: state.backend, join: res, hostKey, media: state.media, initial, link: shareLink(res.meeting.id), cfg: state.cfg,
       onExit: (info) => { state.room = null; left(res, info); },
     });
     state.room = room;
@@ -7806,7 +9627,14 @@ var qrcode = function() {
     if (state.room) return;
     const id = routeId();
     if (!TW.env.rtc) { lobby(); return; }
-    if (id) prejoin(id); else lobby();
+    if (id) { prejoin(id); return; }
+    lobby();
+    // shortcuts of the installed app: /meet?instant=1 and /meet?voice=1
+    const q = new URLSearchParams(location.search);
+    if (q.get('instant') === '1' || q.get('voice') === '1') {
+      try { history.replaceState({}, '', '/meet'); } catch { /* sandboxed */ }
+      quickCreate({ voice: q.get('voice') === '1' });
+    }
   }
 
   async function boot() {
@@ -7820,6 +9648,13 @@ var qrcode = function() {
         state.cfg = await state.backend.config();
       } catch (e) {
         return errorScreen(e.message || 'Cannot reach the TalkWorld server.', () => boot());
+      }
+      if (TW.account) {
+        TW.account.onChange = (user) => {
+          const n = app.querySelector('#lb-name');
+          if (user && n && !n.value) n.value = user.name;
+        };
+        TW.account.init(state.backend, state.cfg);
       }
       global.addEventListener('popstate', route);
       global.addEventListener('hashchange', route);

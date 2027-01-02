@@ -4,3 +4,9 @@ data/
 *.log
 .DS_Store
 coverage/
+
+# Android build output and signing keys
+android/build/
+*.keystore
+*.jks
+*.idsig

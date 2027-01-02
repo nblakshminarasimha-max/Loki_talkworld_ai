@@ -158,3 +158,14 @@
     if (slot && window.TW && window.TW.i18n) slot.replaceWith(window.TW.i18n.picker());
   } catch (e) { console.warn('[TW] language picker unavailable', e); }
 })();
+
+/* the Android app link appears only when the server really has the file */
+(function () {
+  const link = document.getElementById('apk-link');
+  if (!link || !window.fetch) return;
+  if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return;
+  fetch('/api/config')
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (c) { if (c && c.apk) link.hidden = false; })
+    .catch(function () { /* the link just stays hidden */ });
+})();

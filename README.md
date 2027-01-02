@@ -1,11 +1,11 @@
 # 🌍 TalkWorld AI — One World. Every Language. One Voice.
 
-Free video meetings: meeting link + QR, camera/mic, screen share, chat, emojis, groups (breakout rooms), host controls, data saver, live captions with **translation into each person's language (beta)**, **Telugu / Hindi / English interface**, recording on your own device, and a **host-only meeting record (who joined, who chatted with whom)**.
+Free video and voice meetings: one-tap link + QR, camera/mic, screen share, chat with **voice messages and files**, emojis, **effects and stickers**, video looks and themes, groups (breakout rooms), host controls, data saver, live captions with **translation into each person's language (beta)**, **AI explain / summary (beta)**, optional accounts with meeting history, **Telugu / Hindi / English interface**, recording on your own device, a **host-only meeting record**, and an **Android app (APK)**.
 Works on phones first, then tablet and desktop.
 
 > 🌍 **Live translation (beta, text-based) works now**: captions and chat are translated into each person's language, with optional read-aloud. **Voice-to-voice translation (speaker's own voice) is the next big step and is not built yet** (see section 9).
 
-> **Honest status (చదవండి):** ✅ చేసినవి నిజంగా పనిచేస్తాయి & test చేశాను. ❌ **Voice-to-voice translation, accounts, cloud recording, admin panel — ఇంకా build చేయలేదు** (README చివర "Not built yet" చూడండి).
+> **Honest status (చదవండి):** ✅ చేసినవి test చేశాను (unit/API tests + real Chrome browser tests). ❌ **సొంత గొంతుతో voice-to-voice translation, cloud recording, payments — ఇంకా build చేయలేదు.** Real phones మీద నేను test చేయలేదు (చివర "Not built yet" చూడండి).
 
 ---
 
@@ -72,6 +72,22 @@ Mode తనిఖీ: `http://localhost:3000/api/config`.
   - ⚠️ పరిమితులు: record "best-effort" — ప్రతి వ్యక్తి తన actions ని server కి report చేస్తాడు (పేరు signed session నుండి వస్తుంది, కాబట్టి వేరే వారి పేరుతో రాయలేరు, కానీ internet పోతే/browser crash అయితే *left* సమయం రాకపోవచ్చు). Server లో record గరిష్టం 48 గంటలు (meeting end చేస్తే 1 గంట) ఉంటుంది — అందుకే download చేసుకోండి. ఒక meeting కి 3000 events వరకు. అతిథి తన screen ని వేరే app తో record చేయకుండా టెక్నికల్ గా ఆపలేం.
 - **Keyboard**: `M` mic, `V` camera, `S` share, `H` hand, `E` reactions, `C` chat, `P` people, `I` invite, `F` full screen, `?` help
 
+- **⚡ తక్షణ లింక్ / వాయిస్ కాల్**: start screen లో *Instant link* (ఒక్క tap లో meeting + లింక్), *Voice call* (ఆడియో మాత్రమే, డేటా ఆదా). Share sheet: Copy, **WhatsApp**, **SMS**, phone **Share**, QR, మరియు *Send to a phone number* (contacts నుండి ఎంచుకోవచ్చు, dialer కూడా). ఇవి మీ phone యొక్క సొంత SMS/WhatsApp/dialer ని తెరుస్తాయి — app నుండి సాధారణ phone number కి call చేయదు (అది free కాదు).
+- **🎉 Effects & stickers**: More → *Effects and stickers* (లేదా reaction bar లో ✨). 10 effects (confetti, hearts, fireworks…) శబ్దంతో, 10 కదిలే stickers. Settings లో effects/శబ్దం ఆఫ్ చేయవచ్చు; "reduce motion" ఉన్న ఫోన్లలో సాదాగా కనిపిస్తాయి.
+- **🎨 Looks**: 6 colour themes; మీ video కి colour looks + frames (ఇతరులకు కూడా అలాగే కనిపిస్తుంది; ఇది display effect మాత్రమే, పంపే video మారదు).
+- **🎤 Voice messages & 📎 files**: chat లో గరిష్టం 60 సెకన్ల voice message (వినేటప్పుడు deep / chipmunk / robot effects), photos/files (5 MB వరకు). అందరికీ లేదా private. 🔒 Files server **memory లో మాత్రమే** ఉంటాయి (meeting కి 30 MB / 60 files, గరిష్టం 6 గంటలు); meeting *End for everyone* చేస్తే వెంటనే తొలగిపోతాయి; server restart అయినా పోతాయి.
+- **🤖 AI help (beta)**: message మీద *Explain*, లేదా *Explain what was just said*, *Summarize this meeting*. అడిగినప్పుడు మాత్రమే text మీ Cloudflare relay Worker కి వెళ్తుంది (pop-up చెబుతుంది). రోజువారీ limits: `ASSIST_DAILY_EXPLAIN` (200), `ASSIST_DAILY_SUMMARY` (30). `ASSIST=off` తో ఆపవచ్చు; `ASSIST_PROBE` (`off` = start-up check లేదు, `full` = ఒక చిన్న నిజమైన request).
+- **👤 Accounts (optional)**: register / sign in, **recovery code** (పాస్‌వర్డ్ మర్చిపోతే ఇదే ఆధారం — save చేసుకోండి; email పంపదు), meeting history, tracked invitations, saved links, చిన్న admin view. Guests కి account అవసరం లేదు. Setup: `cloudflare/data-worker/` (D1 database `schema.sql` + Worker `worker.js`, binding `DB`, secret `DATA_KEY_SHA256` = data key యొక్క SHA-256; key `APP_SECRET` నుండి తయారవుతుంది), తర్వాత server లో `DATA_URL=https://…workers.dev`. `ACCOUNTS=off` తో ఆపవచ్చు. Admin కావాలంటే D1 లో ఆ user కి `is_admin = 1` పెట్టాలి.
+
+## 📱 Android app (APK)
+
+- Download: `https://YOUR-APP.onrender.com/talkworld.apk` (home page మరియు start screen లో button కూడా ఉంటుంది).
+- Install: download అయిన file నొక్కండి → Android "unknown apps" అనుమతి అడుగుతుంది → మీ browser కి allow చేయండి → *Install*. Play Store లో లేని app కాబట్టి Play Protect హెచ్చరిక చూపవచ్చు.
+- ఇది **Trusted Web Activity**: మీ live site నే Chrome లో full screen app లా చూపిస్తుంది. కాబట్టి phone లో **Chrome ఉండాలి**, internet కావాలి, site update చేస్తే app కూడా update అయినట్టే. Camera/mic అనుమతులు Chrome అడుగుతుంది. `/.well-known/assetlinks.json` సరిగా verify కాకపోతే పైన address bar కనిపిస్తుంది (app పని చేస్తుంది).
+- మళ్లీ build: `KEYSTORE=… KEYSTORE_PASS_FILE=… android/build.sh` (packages: `aapt apksigner zipalign dalvik-exchange android-sdk-platform-23 aidl`). Site address మారితే `android/AndroidManifest.xml`, `res/values/values.xml`, `LauncherActivity.java` లో host మార్చాలి.
+- 🔑 **Keystore + password ని repo బయట భద్రంగా ఉంచండి.** అవి పోతే update install కాదు (పాత app uninstall చేయాలి) మరియు `public/assetlinks.json` లో fingerprint మార్చాలి.
+- ⚠️ నేను APK ని build చేసి, signature/manifest తనిఖీ చేశాను; **నిజమైన Android phone లేదా emulator లో run చేసి చూడలేదు.**
+
 ### Demo file (server అవసరం లేదు)
 
 `dist/talkworld-meet.html` — ఒక్క file. బ్రౌజర్ లో తెరిస్తే **ఒకే browser లోని tabs మధ్య** నిజమైన meeting నడుస్తుంది (ఇతర devices తో కాదు). ఇతరులతో మాట్లాడాలంటే server కావాలి. మార్చిన తర్వాత మళ్లీ build: `npm run build:standalone`.
@@ -79,7 +95,7 @@ Mode తనిఖీ: `http://localhost:3000/api/config`.
 ## 🧪 5) Tests
 
 ```bash
-npm test                      # 156 tests: API 20, request log 2, WebSocket hub 13, LiveKit adapter 7, LiveKit client 18, language table 6, meeting record 14, record report 6, translation server 22, translation client 7, translation error reasons 10, settings checks 9, start-up log 7, Cloudflare relay 15
+npm test                      # 197 unit/API tests
 npm run doctor                # setup check
 npm run typecheck             # type-check the LiveKit client code
 
@@ -91,6 +107,9 @@ python3 test/e2e_i18n.py      # Telugu / Hindi / English
 python3 test/e2e_record.py    # host + 2 guests: meeting record, downloads, recording policy, auto-save on end (uses DATA_DIR=/tmp/twdata)
 python3 test/e2e_translate.py   # translation: starts its own mock translation service + server (port 3112), fake speech engine; consent, captions, chat, read-aloud, quota, off
 python3 test/e2e_standalone.py dist/talkworld-meet.html   # the single-file demo
+python3 test/e2e_assist.py    # AI explain / summary (own mock server)
+python3 test/e2e_accounts.py  # accounts (own mock data service)
+python3 test/e2e_express.py   # instant link, voice call, effects, stickers, looks, voice messages, files
 ```
 
 ## 🔒 6) Security notes
@@ -133,12 +152,12 @@ git push -u origin main
 
 ## 🚧 9) Not built yet (నిజాయితీగా)
 
-- ❌ **Voice-to-voice translation / dubbing / మాట్లాడేవారి సొంత voice తో** (master prompt లోని ముఖ్య ఫీచర్) — తదుపరి దశ. ఇప్పుడున్నది *text* translation (captions + chat) + మీ device voice తో read-aloud. "Help me understand" signals AI కాదు.
-- ❌ AI explanations ("explain simply" అని AI చెప్పడం), Chrome లో on-device translation API వాడకం
-- ❌ Accounts / login, invitation tracking, history
-- ❌ Cloud recording, file sharing, admin panel, payments
+- ❌ **మాట్లాడేవారి సొంత గొంతుతో voice-to-voice translation / dubbing.** ఇప్పుడున్నది *text* translation (captions + chat) + మీ device voice తో read-aloud. సహజమైన AI తెలుగు voice ఉచితంగా దొరకలేదు.
+- ❌ Server లో cloud recording (Cloudflare R2 కి card కావాలి), payments
+- ❌ సాధారణ phone numbers కి (SIM) calls — internet calls మాత్రమే
+- ❌ Play Store లో publish (developer account కి ఒకసారి $25), iPhone app
 - ⚠️ **LiveKit mode**: కోడ్ type-check అయింది, 18 client tests (fake LiveKit తో), server adapter 7 tests (mock API తో) పాస్. కానీ **నిజమైన LiveKit server తో end-to-end video test చేయలేదు** (నా sandbox నుండి సాధ్యం కాలేదు). మీ key తో `npm run doctor` + ఒక real call తో నిర్ధారించుకోండి.
 - ✅ Render: `render.yaml` Blueprint తో free web service deploy అయింది, `/api/health`, `/api/config`, home page నిజంగా live లో ఓపెన్ అయ్యాయి. ⚠️ Free plan: 15 నిమిషాల తర్వాత sleep, restart అయితే meetings/records పోతాయి (disk erased). Dockerfile, docker-compose — test చేయలేదు.
-- ⚠️ Real phones (iOS Safari, వివిధ Android) పై test చేయలేదు; desktop Chrome + mobile-size emulation మాత్రమే.
+- ⚠️ Real phones (iOS Safari, వివిధ Android) పై test చేయలేదు; desktop Chrome + mobile-size emulation మాత్రమే. Voice messages, video looks, contacts picker, Android app ని నిజమైన ఫోన్‌లో ప్రయత్నించండి.
 
 © TalkWorld AI. Built to be free-first.
